@@ -1,0 +1,161 @@
+---
+title: "Project 4. Variational ground state of the transverse-field Ising chain"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This project builds on Lecture [12](../lectures/lecture-12.qmd). The rules and the grading are on the page [Rules and grading](rules.qmd), and the report is written in the [report template](template.qmd). The text below is the project description; the PDF has the same content.
+
+[Description (PDF)](files/project-04/project-04-description.pdf){.btn .btn-outline-primary} [Starter notebook in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-04/project-04-starter.ipynb){.btn .btn-outline-primary} [Download the starter notebook](files/project-04/project-04-starter.ipynb){.btn .btn-outline-primary download="project-04-starter.ipynb"}
+
+## 1 Introduction
+
+### 1.1 The problem
+
+The ground state of a many-body Hamiltonian determines the low-temperature physics of a system, yet its description requires $2^N$ amplitudes for $N$ spins one-half. A quantum computer stores such a state in $N$ qubits, but it cannot diagonalise a Hamiltonian directly. It can prepare a state with a circuit of gates whose angles are adjustable and measure the energy of that state. The variational quantum eigensolver (VQE) \[[1](#ref-peruzzo), [2](#ref-mcclean)\] uses this to search for the ground state. A classical optimiser changes the angles so that the measured energy decreases, and the state with the lowest energy reached is the approximation of the ground state.
+
+In this project we apply VQE to the transverse-field Ising chain with four spins, and with six as an extension. Such chains have $16$ and $64$ basis states, so the exact ground state is available by diagonalisation, and each variational result can be judged by two numbers, its energy error and its overlap with the exact ground state. The circuit is simulated exactly as a state vector in NumPy. The question of the project is how deep the circuit must be to reach a given accuracy at different fields, and why.
+
+### 1.2 The transverse-field Ising chain
+
+Each spin $i=0,\dots,N-1$ is a qubit, with $|0\rangle$ the state of spin up along $z$ and $|1\rangle$ that of spin down. The Pauli matrices $\hat X_i$ and $\hat Z_i$ act on spin $i$. The chain is open, and its Hamiltonian is $$\hat H=-J\sum_{i=0}^{N-2}\hat Z_i\hat Z_{i+1}-h\sum_{i=0}^{N-1}\hat X_i ,
+\tag{1}$$ with the coupling $J>0$, which sets the unit of energy, $J=1$, and the transverse field $h\ge0$. The two terms do not commute, since $\hat X_i$ anticommutes with $\hat Z_i$, and the ground state is a compromise between them.
+
+At $h=0$ the Hamiltonian is diagonal in the basis of $\hat Z_i$ and the energy is lowest when all neighbouring spins are parallel. The two states $|0000\rangle$ and $|1111\rangle$ both have the energy $-(N-1)J$. This is the ferromagnet. A small field mixes the two through $N$ successive spin flips, so for finite $N$ the degeneracy is lifted only at order $h^N$. The ground state becomes the symmetric superposition, close to the cat state $(|0000\rangle+|1111\rangle)/\sqrt2$, and the first excited state is the antisymmetric one, separated by a gap $\Delta=E_1-E_0$ that decreases rapidly as $h\to0$. For $N=4$ it is about $0.09J$ at $h=0.5J$.
+
+At $h\gg J$ the field dominates, and every spin points along $+x$, in the eigenstate $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$ of $\hat X$. This is the paramagnet, a product state with a gap of about $2h$ to the first excitation, a single flipped spin. In the infinite chain the two phases are separated by a quantum phase transition at $h=J$, where the gap closes \[[6](#ref-pfeuty), [7](#ref-sachdev)\]. For $N=4$ there is a smooth crossover near $h=J$ instead.
+
+Three observables characterise the ground state $|\psi_0\rangle$. The transverse magnetisation per spin $m_x=\frac1N\sum_i\langle \hat X_i\rangle$ goes from $0$ at $h=0$ to $1$ at $h\to\infty$. The nearest-neighbour correlation $C_{zz}=\frac1{N-1}\sum_i\langle \hat Z_i\hat Z_{i+1}\rangle$ measures local ferromagnetic order. The end-to-end correlation $\langle \hat Z_0\hat Z_{N-1}\rangle$ measures order across the whole chain and is equal to one in the cat state. The magnetisation $\langle \hat Z_i\rangle$ itself vanishes in the exact ground state at every $h>0$, because $\hat H$ commutes with the spin flip $\hat P=\prod_i\hat X_i$ and the ground state of a finite chain is an eigenstate of $\hat P$.
+
+![**Figure 1.** The open chain of $N=4$ spins with the couplings $-J\hat Z_i\hat Z_{i+1}$ on the three bonds and the field $-h\hat X_i$ on every spin, and the ground states in the two limits.](figures/project-04/fig-1.png)
+
+### 1.3 The variational principle
+
+Every normalised state $|\psi\rangle$ can be expanded in the eigenstates $|\psi_n\rangle$ of $\hat H$, with energies $E_0\le E_1\le\dots$, as $|\psi\rangle=\sum_nc_n|\psi_n\rangle$ with $\sum_n|c_n|^2=1$. Its energy is $$\langle\psi|\hat H|\psi\rangle=\sum_n|c_n|^2E_n=E_0+\sum_{n\ge1}|c_n|^2(E_n-E_0)\ \ge\ E_0 ,
+\tag{2}$$ with equality only when $|\psi\rangle$ is a ground state. Any trial state thus gives an upper bound to $E_0$, and minimising the energy over a family of trial states gives the best bound that the family allows. Since every $E_n-E_0$ with $n\ge1$ is at least the gap $\Delta$, equation (2) also gives $E-E_0\ge(1-F)\Delta$, with the fidelity $F=|c_0|^2=|\langle \psi_0|\psi\rangle|^2$ when $E_0$ is not degenerate. Hence $$F\ \ge\ 1-\frac{E-E_0}{\Delta},
+\tag{3}$$ the Eckart bound. A small energy error implies a high fidelity only if it is small compared with the gap. In the ferromagnet the gap is tiny, so a state with a small energy error can still have a fidelity far below one.
+
+### 1.4 The circuit
+
+The trial states are produced by a hardware-efficient circuit \[[3](#ref-kandala)\], built from the gates that a device offers natively. The rotation of one qubit about the $y$ axis, $$\hat R_y(\theta)=e^{-i\theta\hat Y/2}=\begin{pmatrix}\cos\frac\theta2&-\sin\frac\theta2\\ \sin\frac\theta2&\cos\frac\theta2\end{pmatrix},
+\tag{4}$$ turns $|0\rangle$ into $\cos\frac\theta2|0\rangle+\sin\frac\theta2|1\rangle$. The controlled-NOT gate (CNOT) on a pair of qubits flips the second, the target, when the first, the control, is in $|1\rangle$, and so creates correlations between them. Both gates are real matrices, so the circuit produces states with real amplitudes, which suffices here because $\hat H$ is a real symmetric matrix with a real ground state.
+
+The circuit starts from $|0\dots 0\rangle$, the state with all spins up. A layer $\hat B_0$ of rotations acts on every qubit, and then, $p$ times, a chain $\hat C$ of CNOT gates on the pairs $(0,1),(1,2),\dots,(N-2,N-1)$ in this order is followed by a further rotation layer, $$|\psi(\boldsymbol\theta)\rangle=\hat B_p\hat C\,\hat B_{p-1}\cdots\hat B_1\hat C\,\hat B_0|0\dots 0\rangle,\qquad \hat B_\ell=\prod_{i=0}^{N-1}\hat R_y(\theta_{\ell i}) .
+\tag{5}$$ The parameters are the $(p+1)N$ angles $\boldsymbol\theta=(\theta_{\ell i})$, and the depth $p$ counts the CNOT chains (Figure 2). At $\boldsymbol\theta=0$ the state is $|0\dots 0\rangle$. With $p=1$, $\theta_{00}=\pi/2$ and all other angles zero, qubit 0 is put in $(|0\rangle+|1\rangle)/\sqrt2$ and the CNOT chain copies its bit along the chain, which gives the cat state of Section 1.2. The cost function is the energy $$E(\boldsymbol\theta)=\langle\psi(\boldsymbol\theta)|\hat H|\psi(\boldsymbol\theta)\rangle\ \ge\ E_0 ,
+\tag{6}$$ computed here exactly from the state vector. On a device it would be estimated from repeated measurements of $\hat Z_i\hat Z_{i+1}$ and of $\hat X_i$.
+
+![**Figure 2.** The circuit (5) for $N=4$. A layer of rotations $\hat R_y$ on all qubits is followed $p$ times by a chain of three CNOT gates (control $\bullet$, target $\oplus$) and a further rotation layer. The parameters are the $4(p+1)$ angles, and the cost is the energy of the final state.](figures/project-04/fig-2.png)
+
+### 1.5 Gradients and optimisation
+
+Each angle $\theta_k$ enters the circuit through one gate (4). Since $\hat Y^2=\mathds{1}$, the gate is $\hat R_y(\theta_k)=\cos\frac{\theta_k}2\mathds{1}-i\sin\frac{\theta_k}2\hat Y$, so the state is linear in $\cos\frac{\theta_k}2$ and $\sin\frac{\theta_k}2$, and the energy is a quadratic form in them. With $\cos^2\frac{\theta}2=\frac{1+\cos\theta}2$, $\sin^2\frac{\theta}2=\frac{1-\cos\theta}2$ and $2\sin\frac\theta2\cos\frac\theta2=\sin\theta$, the energy as a function of one angle, with all others fixed, is a sinusoid, $$E(\theta_k)=a+b\cos\theta_k+c\sin\theta_k .
+\tag{7}$$ Its derivative, $-b\sin\theta_k+c\cos\theta_k$, equals one half of the difference of the energies at $\theta_k\pm\pi/2$, as follows from $\cos(\theta\pm\frac\pi2)=\mp\sin\theta$ and $\sin(\theta\pm\frac\pi2)=\pm\cos\theta$. This is the parameter-shift rule \[[4](#ref-mitarai), [5](#ref-schuld)\], $$\frac{\partial E}{\partial\theta_k}=\frac12\Big[E\big(\boldsymbol\theta+\tfrac\pi2\boldsymbol e_k\big)-E\big(\boldsymbol\theta-\tfrac\pi2\boldsymbol e_k\big)\Big],
+\tag{8}$$ where $\boldsymbol e_k$ is the unit vector of parameter $k$. It is exact, it needs two energies per parameter, and it works on a device, where only energies can be measured. A finite difference with a small step $\epsilon$ is an approximation, with an error of order $\epsilon^2$ and a rounding error of order $10^{-16}/\epsilon$, which makes it a useful test of equation (8).
+
+The angles are optimised with the quasi-Newton method L-BFGS \[[9](#ref-nocedal)\], which builds an approximation of the inverse Hessian from recent gradients and converges in tens to hundreds of iterations for the circuits of this project. The energy landscape of a circuit is not convex. An optimisation can stop at a local minimum, so each optimisation is repeated from several starting angles and the run with the lowest final energy is kept. This choice uses only the energy, which is available in an experiment.
+
+### 1.6 Evaluation
+
+Two numbers judge a variational state $|\psi(\boldsymbol\theta)\rangle$, the relative energy error and the fidelity, $$\varepsilon=\frac{E(\boldsymbol\theta)-E_0}{|E_0|},\qquad F=|\langle \psi_0|\psi(\boldsymbol\theta)\rangle|^2 .
+\tag{9}$$ A result is called successful when $\varepsilon<10^{-3}$ and $F>0.99$. The fidelity uses the exact ground state, which is not available in an experiment, so it serves only for evaluation and never for the choice of a run. Beyond these two numbers, $m_x$, $C_{zz}$ and $\langle \hat Z_0\hat Z_{N-1}\rangle$ of the variational state show which physical features are reproduced.
+
+### 1.7 Literature
+
+The variational quantum eigensolver was introduced in Ref. \[[1](#ref-peruzzo)\] and its theory developed in Ref. \[[2](#ref-mcclean)\]. Hardware-efficient circuits were used for small molecules and magnets in Ref. \[[3](#ref-kandala)\]. The parameter-shift rule was derived in Refs. \[[4](#ref-mitarai), [5](#ref-schuld)\]. The transverse-field Ising chain was solved exactly in Ref. \[[6](#ref-pfeuty)\], and its quantum phase transition is discussed in Ref. \[[7](#ref-sachdev)\]. The review \[[8](#ref-cerezo)\] covers variational algorithms and their difficulties, including local minima.
+
+## 2 Tasks
+
+The seven tasks lead from the exact ground state, through the tested circuit and gradient, to VQE at three fields, a scan in the field and a study of the depth needed. The starter notebook provides the tools outside the subject of the project. These are the Pauli matrices, the Hamiltonian (1) as a dense matrix, the operators of the three observables, the gates $\hat R_y$ and CNOT on a state vector, an L-BFGS optimiser that records the energy at every iteration, and a plotting helper. It also provides the data workflow. The exact reference is a pandas table with one row per field, holding $E_0$, $E_1$, the gap, the observables and the half-chain entropy, with the ground-state vectors stored separately in a `.npz` file keyed by the index of the field. The function that fills this table is provided except for the diagonalisation and the entanglement entropy, two marked gaps that Task 1 fills. The tables are written as Parquet files through the package `pyarrow`, which Colab includes. A results table receives one row per optimisation run, with $N$, $h$, $p$, the start and its seed, cold or warm start, the number of iterations, $E$, $\varepsilon$, $F$ and the run time, and the optimal angles are stored in a `.npz` file keyed by the run index. Both tables are saved, reloaded and checked, together with a file of settings and library versions. All runs of Tasks 4 to 7 are recorded in the results table, so that runs are compared, averaged over starts and plotted again from the saved file without being repeated. The exact diagonalisation, the circuit, the energy, the gradient, the optimisation runs and the analysis are the work of the project. One optimisation with $N=4$ takes about a second, and the whole project runs in a few minutes on a CPU.
+
+### Task 1. Exact diagonalisation
+
+Every later comparison is made with the exact ground state, so it is computed first. The task begins with the two gaps of the starter, the diagonalisation inside `exact_table` and the function `half_chain_entropy`. On a grid of fields from $0.05$ to $3$ the Hamiltonian (1) with $N=4$ is diagonalised, giving $E_0$, $E_1$, the gap $\Delta$ and the ground state $|\psi_0\rangle$, from which $m_x$, $C_{zz}$ and $\langle \hat Z_0\hat Z_3\rangle$ follow. Two limits test the code. At $h=0$ the lowest level is twofold, at $-3J$. At large $h$, second-order perturbation theory gives $E_0\approx-Nh-(N-1)J^2/(4h)$, because each bond term flips two neighbouring spins of the state $|{+}{+}{+}{+}\rangle$ at the energy cost $4h$, and at $h=20$ the two agree to better than $10^{-3}$.
+
+The table of exact data is saved and reloaded, and the VQE runs of the later tasks take $E_0$, $E_1$ and $|\psi_0\rangle$ from it, with the row of a field found by `np.isclose`, since a test of floating-point fields with `==` can miss. Grouping the fields into the ferromagnetic, crossover and paramagnetic regions summarises the two phases. The figure shows $E_0/N$ and $E_1/N$, the gap on a logarithmic axis, and the three observables against $h$. The analysis describes the two limiting phases in the observables, locates the crossover, and explains the behaviour of the gap at small $h$ from the order in $h$ at which the two ferromagnetic states are coupled.
+
+### Task 2. The circuit and its tests
+
+The circuit is tested with chosen angles before any optimisation, so that a later failure can only come from the optimisation. The function `ansatz_state(theta, N, p)` implements equation (5) with the provided `apply_1q`, `ry` and `apply_cnot`, and returns the state vector. The number of parameters is printed for $p=1,2,3$.
+
+A random state has norm one. At $\boldsymbol\theta=0$ the state is $|0000\rangle$, whose energy is $-3J$ for every $h$. A random circuit agrees with the same circuit built from explicit $16\times16$ matrices, a Kronecker product of four matrices (4) per rotation layer and a permutation matrix per CNOT. With $p=1$, $\theta_{00}=\pi/2$ and all other angles zero, the state is the cat state with amplitudes $1/\sqrt2$ on $|0000\rangle$ and $|1111\rangle$.
+
+### Task 3. Energy and the parameter-shift gradient
+
+The function `energy(theta, H, N, p)` computes the energy (6) from the state vector, and the function `grad_shift(theta, H, N, p)` computes its gradient by the parameter-shift rule (8). Task 4 calls both. At random angles with $p=3$ and $h=1$, the gradient agrees with central finite differences of step $\epsilon=10^{-5}$ to better than $10^{-8}$. Three energies at $\theta_k=0,\pi/2,\pi$ fix $a$, $b$ and $c$ in equation (7), and the sinusoid then predicts the energy at any other value of $\theta_k$. The analysis states the cost of one gradient in energy evaluations and explains why the shift rule is exact while finite differences are not.
+
+### Task 4. VQE at three fields
+
+The circuit with $p=3$, 16 parameters, is optimised at $h=0.5$, $1$ and $2$ from three starts each, one with angles uniform in $[-0.1,0.1]$ and two with angles uniform in $[0,2\pi)$. The run with the lowest final energy is kept. For every run the final energy, $\varepsilon$, $F$, the Eckart bound (3) and the number of iterations are printed, and the figure shows $E-E_0$ of the kept runs during the optimisation on a logarithmic axis.
+
+The kept runs meet $\varepsilon<10^{-3}$ and $F>0.99$ at all three fields, and the number of starts that meet the criterion is printed for each field. The analysis compares the three fields and the convergence histories of the kept runs, and identifies the field where the optimisation is slowest. With the bound (3) it explains which energy error a run with $F\approx0.5$ would have at $h=0.5$, where such a run has found one of the two ferromagnetic states with $\langle \hat Z_i\rangle\ne0$, whether the criterion $\varepsilon<10^{-3}$ rejects it, and how this changes at smaller fields, where the gap is smaller.
+
+::: {.callout-important icon=false}
+## Minimum for a pass
+
+
+1.  Tasks 1 to 4 executed, with every test printed and passed.
+
+2.  The kept VQE runs with $p=3$ of Task 4 reach $\varepsilon<10^{-3}$ and $F>0.99$ at $h=0.5$, $1$ and $2$. With $p=3$ every start of the reference solution, for ten different seeds, meets both thresholds with a wide margin, $\varepsilon$ at least fifty times below $10^{-3}$, so a failure points to an error in the code and not to an unlucky seed.
+
+3.  The figures of Tasks 1 and 4, each followed by a short written analysis, and a written explanation of the relation between the energy error, the fidelity and the gap.
+
+:::
+
+The minimum earns the grade 4.0, the minimum with a report earns 4.5, and a grade of 5.0 requires all tasks, Tasks 1 to 7, done end to end in the notebook, together with a very good report.
+
+### Task 5. Field scan with warm starts
+
+The ground state changes continuously with $h$, so the optimised angles at one field are a good start at the next. With $p=3$, the field is scanned from $2.5$ down to $0.1$ in steps of $0.1$. The first field uses the three starts of Task 4, and each later field starts from the optimised angles of the previous one. For comparison each field is also optimised from the small start alone.
+
+The figure shows $E$, $m_x$, $C_{zz}$ and $\langle \hat Z_0\hat Z_3\rangle$ of the variational states against the exact curves of Task 1, together with $\varepsilon$ and $1-F$ on a logarithmic axis. The analysis states the largest errors along the scan and where they occur, compares the numbers of iterations with and without warm starts, and explains why the scan runs from the paramagnet toward the ferromagnet.
+
+### Task 6. Depth needed for a given accuracy
+
+For $p=1,\dots,5$ and $h=0.25$, $0.5$, $0.75$, $1$, $1.5$ and $2$, the best of three starts gives $\varepsilon$ and $F$. The figure shows both against $p$, one curve per field. From the results table, a grouping by $(h,p)$ gives the minimum, mean and spread over the starts, a pivot gives the matrices of $\varepsilon$ and $F$ over $h$ and $p$, a filter lists the failed runs with $F<0.99$, and the smallest $p$ that meets the success criterion at each field follows from the same table. For this depth the number of the three starts that succeed and the factor by which $\varepsilon$ lies below $10^{-3}$ are reported, because where only some starts succeed the depth found with three starts depends on the seed.
+
+For comparison, the half-chain entanglement entropy $S=-\sum_k\lambda_k^2\ln\lambda_k^2$ of the exact ground state, the column of the table of Task 1, is computed from the singular values $\lambda_k$ of its amplitudes arranged as a $4\times4$ matrix, with the rows labelled by qubits 0 and 1 and the columns by qubits 2 and 3. A product state has $S=0$, and the cat state has $S=\ln2$. The analysis compares the depth needed with $S$ and with the gap, states how far six fields support such a relation, and discusses the structure of the ground state in the two phases and near $h=J$. It also uses the fact that one CNOT chain passes information from qubit 0 to qubit 3 only once.
+
+### Task 7. Six qubits and local minima
+
+With $N=6$, the depth study is repeated at $h=0.5$, $1$ and $2$ for $p=1,2,3$ with two starts each, and compared with $N=4$. At $h=0.5$ and $p=3$, the optimisation is then started from six starting points, and for each the final $E-E_0$, $F$, the norm of the gradient and $\langle \hat Z_0\hat Z_5\rangle$ are printed. The analysis identifies the states at which runs stop above $E_0$, compares their energy with the gap, and states how many starts the criterion requires.
+
+### Ideas for further work
+
+Neither idea is required for any grade.
+
+*A ring.* With the bond $(N-1,0)$ added, the chain becomes translation invariant. The open CNOT chain of the circuit breaks this symmetry, and the depth needed on the ring compared with the open chain tests how much the circuit layout matters.
+
+*Finite measurements.* On a device, $E(\boldsymbol\theta)$ is estimated from $M$ measured bit strings in the $z$ basis, for the $\hat Z_i\hat Z_{i+1}$ terms, and $M$ in the $x$ basis, for the $\hat X_i$ terms. Sampling these from the exact probabilities and optimising the noisy energy shows how the reachable $\varepsilon$ depends on $M$.
+
+## 3 Report
+
+The report is a short paper in the style of Physical Review A, written in the REVTeX template from the Projects page of the course website. The *Introduction* states the problem of preparing a ground state with a variational circuit, with citations. The *Preliminaries* define the Hamiltonian (1), its two phases and the observables, and the variational principle (2) with the bound (3). The *Methodology* describes the circuit (5), the cost (6), the parameter-shift rule (8), the optimiser with its starts and the evaluation by (9). Numerical details (tolerances, starts, seeds, run times) go into an appendix.
+
+The *Results* contain at least the exact ground state (Task 1), the tests of the circuit and the gradient (Tasks 2 and 3) and VQE at three fields (Task 4). For the grade 5.0 they also contain the field scan (Task 5), the depth study (Task 6) and the study with six qubits and local minima (Task 7). The *Conclusions* state, without formulas, what limits the variational circuit in each phase. The section *Use of AI tools* declares which parts were done with an AI language model.
+
+## 4 Submission
+
+The submission is one ZIP archive named `PROJECT_04_SURNAME_NAME.zip`, with the surname and the name in capitals and without Polish diacritics. For Jan Kowalski it is `PROJECT_04_KOWALSKI_JAN.zip`. The archive contains the executed notebook `PROJECT_04_KOWALSKI_JAN.ipynb`, the report `PROJECT_04_KOWALSKI_JAN.pdf` and the folder `PROJECT_04_KOWALSKI_JAN_report/` with the sources of the report. The archive is uploaded through the Dropbox file request given in the course rules. The file request closes on 17 January 2027, the final deadline for every project. Any e-mail about the submission carries the name of the archive as its subject.
+
+The notebook stores its outputs, runs from top to bottom on a CPU and produces every number and figure of the report. The report is required for the grades 4.5 and 5.0. The rules and the grading are on the page Rules and grading of the Projects section of the course website.
+
+## References
+
+1.  []{#ref-peruzzo}A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q. Zhou, P. J. Love, A. Aspuru-Guzik, and J. L. O'Brien, A variational eigenvalue solver on a photonic quantum processor, Nat. Commun. **5**, 4213 (2014), <https://doi.org/10.1038/ncomms5213>.
+
+2.  []{#ref-mcclean}J. R. McClean, J. Romero, R. Babbush, and A. Aspuru-Guzik, The theory of variational hybrid quantum-classical algorithms, New J. Phys. **18**, 023023 (2016), <https://doi.org/10.1088/1367-2630/18/2/023023>.
+
+3.  []{#ref-kandala}A. Kandala, A. Mezzacapo, K. Temme, M. Takita, M. Brink, J. M. Chow, and J. M. Gambetta, Hardware-efficient variational quantum eigensolver for small molecules and quantum magnets, Nature **549**, 242 (2017), <https://doi.org/10.1038/nature23879>.
+
+4.  []{#ref-mitarai}K. Mitarai, M. Negoro, M. Kitagawa, and K. Fujii, Quantum circuit learning, Phys. Rev. A **98**, 032309 (2018), <https://doi.org/10.1103/PhysRevA.98.032309>.
+
+5.  []{#ref-schuld}M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Killoran, Evaluating analytic gradients on quantum hardware, Phys. Rev. A **99**, 032331 (2019), <https://doi.org/10.1103/PhysRevA.99.032331>.
+
+6.  []{#ref-pfeuty}P. Pfeuty, The one-dimensional Ising model with a transverse field, Ann. Phys. **57**, 79 (1970), <https://doi.org/10.1016/0003-4916(70)90270-8>.
+
+7.  []{#ref-sachdev}S. Sachdev, *Quantum Phase Transitions*, 2nd ed. (Cambridge University Press, Cambridge, 2011), <https://doi.org/10.1017/CBO9780511973765>.
+
+8.  []{#ref-cerezo}M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin, S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan, L. Cincio, and P. J. Coles, Variational quantum algorithms, Nat. Rev. Phys. **3**, 625 (2021), <https://doi.org/10.1038/s42254-021-00348-9>.
+
+9.  []{#ref-nocedal}J. Nocedal and S. J. Wright, *Numerical Optimization*, 2nd ed. (Springer, New York, 2006), <https://doi.org/10.1007/978-0-387-40065-5>.

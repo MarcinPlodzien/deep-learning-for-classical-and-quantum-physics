@@ -1,0 +1,268 @@
+---
+title: "Project example: Ising phases with a supervised network"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lectures [4](../lectures/lecture-04.qmd)–[5](../lectures/lecture-05.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+This example also comes with an example report, and its statement keeps the grading box of a project, to show what a submission graded 5.0 contains.
+
+[Problem statement (PDF)](files/example-ising/example-ising-description.pdf){.btn .btn-outline-primary} [Worked solution in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-ising/example-ising-notebook.ipynb){.btn .btn-outline-primary} [Download the worked notebook](files/example-ising/example-ising-notebook.ipynb){.btn .btn-outline-primary download="example-ising-notebook.ipynb"} [Example report (PDF)](files/example-ising/example-ising-report.pdf){.btn .btn-outline-primary}
+
+::: {.callout-important icon=false}
+## The example project of the course
+
+
+This project is solved in full and published with its solution as a model of a very good submission, and it is not offered for credit. Its folder contains this description, the notebook `Example_project_notebook.ipynb` and the report `example_report.pdf`. The notebook and the report show the expected level of a submission graded 5.0. The description is read first, then the notebook task by task, and finally the report is compared with the criteria for the grade 5.0 on the page Rules and grading. The description has the same structure as the descriptions of the credit projects.
+
+:::
+
+## 1 Introduction
+
+### 1.1 Phases from snapshots
+
+A magnet heated above its critical temperature loses its magnetisation. In the Ising model this happens at a temperature known since Onsager's exact solution \[[1](#ref-onsager)\], and the quantity that tells the two phases apart, the magnetisation, is known as well. For frustrated magnets or quantum materials neither the transition point nor the order parameter is known in general. The available data are then snapshots of the system at different temperatures or couplings. A neural network can be trained to tell the phases apart from such raw snapshots, with labels that only state on which side of the transition each snapshot was taken \[[6](#ref-cm)\]. Two questions follow, whether the network locates the transition correctly and what it has learned in order to do so. The project answers both for the Ising model, where every answer can be checked against exact results.
+
+### 1.2 The Ising model
+
+Spins $s_i=\pm1$ sit on the sites $i$ of an $L\times L$ square lattice with periodic boundaries, $N=L^2$ spins in all. The energy of a configuration $\boldsymbol s=(s_1,\dots,s_N)$ is $$E(\boldsymbol s)=-J\sum_{\langle i,j\rangle}s_is_j ,
+\tag{1}$$ where $\langle i,j\rangle$ runs over the $2N$ nearest-neighbour bonds, each counted once. We set $J=1$ and measure the temperature $T$ in units of $J$, with Boltzmann's constant equal to one. In thermal equilibrium a configuration occurs with the Boltzmann probability $$P(\boldsymbol s)=\frac{e^{-E(\boldsymbol s)/T}}{Z},\qquad Z=\sum_{\boldsymbol s}e^{-E(\boldsymbol s)/T}.
+\tag{2}$$ For one configuration we measure the magnetisation per spin and the energy per spin, $$m(\boldsymbol s)=\frac1N\sum_{i=1}^Ns_i ,\qquad e(\boldsymbol s)=\frac{E(\boldsymbol s)}N .
+\tag{3}$$ The energy is unchanged when all spins are flipped, $E(-\boldsymbol s)=E(\boldsymbol s)$, so $\boldsymbol s$ and $-\boldsymbol s$ are equally likely. Below the critical temperature $$T_c=\frac{2}{\ln\big(1+\sqrt2\big)}\approx2.2692
+\tag{4}$$ most spins are parallel, either mostly up ($m>0$) or mostly down ($m<0$), which is the ordered phase. Above $T_c$ the spins form small domains of both signs and $m$ is close to zero, which is the disordered phase (Figure 1). On a finite lattice both signs of $m$ occur equally often, so the useful order parameter is $|m|$. Onsager \[[1](#ref-onsager)\] computed the energy per spin $u(T)=\langle e\rangle$ of the infinite lattice, and Yang \[[2](#ref-yang)\] its spontaneous magnetisation, $$M(T)=\Big[1-\sinh^{-4}(2/T)\Big]^{1/8}\quad(T<T_c),\qquad M(T)=0\quad(T>T_c).
+\tag{5}$$ On a finite lattice the transition is rounded. The correlation length $\xi$, the distance over which spins are correlated, grows as $|T-T_c|^{-\nu}$ with $\nu=1$ and cannot exceed $L$. Temperatures closer to $T_c$ than about $L^{-1/\nu}$ therefore look alike on the lattice \[[3](#ref-fisherbarber)\]. The functions `u_onsager(T)` and `m_yang(T)` of the notebook evaluate $u(T)$ and $M(T)$.
+
+![**Figure 1.** Snapshots of the $32\times32$ Ising model, navy $s_i=+1$, white $s_i=-1$. (a) to (c) Metropolis snapshots below, close to and above $T_c$. (d) A random configuration, each spin $\pm1$ with probability $1/2$, which is the limit $T\to\infty$. The magnetisation per spin is given above each snapshot.](figures/example-ising/fig-1.png)
+
+### 1.3 Metropolis sampling
+
+The Metropolis algorithm \[[4](#ref-metropolis)\] produces configurations with the probability (2). It proposes to flip one spin $s_i$, which changes the energy by $$\Delta E_i=2s_in_i,\qquad n_i=\sum_{j\in\partial i}s_j ,
+\tag{6}$$ where $\partial i$ are the four nearest neighbours of site $i$, and accepts the flip with probability $\min\big(1,e^{-\Delta E_i/T}\big)$. A flip of one spin of the all-up lattice has $n_i=4$ and costs $\Delta E_i=8$, accepted with probability $e^{-8/T}$, about $0.02$ at $T=2$. The lattice is coloured like a chessboard. The four neighbours of a black site are white, so all black spins can be updated at the same time, and then all white spins. This double update is one sweep, one attempted flip per spin. A chain started from an arbitrary configuration needs some sweeps, the burn-in, before its configurations follow (2). Consecutive configurations of a chain are correlated, so one stores a configuration only every few sweeps and runs many independent chains.
+
+::: {.callout-important icon=false}
+## Algorithm: Metropolis sampling of the Ising model at temperature $T$ ($J=1$)
+
+
+1.  Start from all spins up, $s_i=+1$.
+
+2.  Perform one sweep, that is, repeat $N=L^2$ times:
+
+    (a) choose a site $i=(r,q)$ uniformly at random;
+
+    (b) compute the neighbour sum $n_i$ with periodic boundaries, the indices taken modulo $L$;
+
+    (c) compute the energy change of the flip, $\Delta E_i=2s_in_i$;
+
+    (d) if $\Delta E_i\le0$, flip the spin, $s_i\to-s_i$; otherwise draw $u$ uniformly from $[0,1)$ and flip it only if $u<e^{-\Delta E_i/T}$.
+
+3.  Repeat step 2 for $n_{\rm burn}$ sweeps without storing anything (burn-in).
+
+4.  Continue the sweeps and store the configuration after every $n_{\rm between}$ sweeps, until $n_{\rm samples}$ configurations are stored.
+
+:::
+
+The algorithm translates line by line into Python. The function below is a direct implementation, slow but transparent: each pass of the inner loop is one attempted flip, step 2 of the box.
+
+    import numpy as np
+
+    def metropolis_simple(L, T, n_burn, n_samples, n_between, rng):
+        """Single-spin Metropolis sampler of the L x L Ising model, J = 1,
+        periodic boundaries. Returns n_samples configurations (L, L),
+        one every n_between sweeps after the burn-in."""
+        s = np.ones((L, L), dtype=int)                    # step 1: all spins up
+        samples = []
+        for sweep in range(n_burn + n_samples * n_between):
+            for _ in range(L * L):                        # step 2: N attempted flips
+                r, q = rng.integers(L), rng.integers(L)   # (a) random site
+                n_i = (s[(r + 1) 
+                       + s[r, (q + 1) 
+                dE = 2 * s[r, q] * n_i                     # (c) energy change
+                if dE <= 0 or rng.random() < np.exp(-dE / T):
+                    s[r, q] = -s[r, q]                     # (d) accept the flip
+            if sweep >= n_burn and (sweep - n_burn + 1) 
+                samples.append(s.copy())                   # steps 3 and 4
+        return np.array(samples)
+
+    rng = np.random.default_rng(0)
+    X = metropolis_simple(L=16, T=2.0, n_burn=500, n_samples=100, n_between=10, rng=rng)
+
+The notebook uses the chessboard version of the same algorithm. It updates all black sites at once and then all white sites, for many chains stored in one array, which gives the same distribution and is about two orders of magnitude faster in NumPy. Both versions reproduce the exact mean energy of the $4\times4$ lattice, obtained by summing over all $2^{16}$ configurations, within the statistical error.
+
+    def neighbour_sum(s):
+        """n_i of every site, periodic boundaries; s has shape (..., L, L)."""
+        return np.roll(s, 1, -1) + np.roll(s, -1, -1) + np.roll(s, 1, -2) + np.roll(s, -1, -2)
+
+    def metropolis_checkerboard(L, T, n_chains, n_burn, n_samples, n_between, rng):
+        """The same algorithm for n_chains independent chains (L even).
+        Returns n_chains * n_samples configurations of shape (L, L)."""
+        r, q = np.indices((L, L))
+        black = (r + q) 
+        s = np.ones((n_chains, L, L))
+        samples = []
+        for sweep in range(n_burn + n_samples * n_between):
+            for mask in (black, ~black):                   # one sweep = two half-sweeps
+                dE = 2 * s * neighbour_sum(s)
+                accept = rng.random(s.shape) < np.exp(-dE / T)   # dE <= 0: always accepted
+                s = np.where(mask & accept, -s, s)
+            if sweep >= n_burn and (sweep - n_burn + 1) 
+                samples.append(s.copy())
+        return np.concatenate(samples)
+
+### 1.4 Labels, network and loss
+
+Every snapshot generated at temperature $T$ gets the label $$y=\begin{cases}0\quad(\text{ordered}) & T<T_c,\\ 1\quad(\text{disordered}) & T>T_c .\end{cases}
+\tag{7}$$ The label depends only on the temperature of the chain (Figure 2). The network never sees the temperature, only the spins.
+
+![**Figure 2.** The labels (7) on the temperature axis. Top, training on the whole grid. Bottom, training only far from $T_c$ (Task 8), where the snapshots of the hatched interval are not used for training.](figures/example-ising/fig-2.png)
+
+The snapshot, an $L\times L$ array of $\pm1$, is flattened to a vector $\boldsymbol s$ of $N$ spins. A dense network with one hidden layer of $H$ units and one output unit computes $$\boldsymbol h=\mathrm{ReLU}(\mathsf W\boldsymbol s+\boldsymbol b),\qquad z=\boldsymbol v\cdot\boldsymbol h+c,\qquad \hat y(\boldsymbol s)=\sigma(z) ,
+\tag{8}$$ with the activation $\mathrm{ReLU}(x)=\max(0,x)$ applied to every component, the sigmoid $\sigma(z)=1/(1+e^{-z})$, an $H\times N$ weight matrix $\mathsf W$, vectors $\boldsymbol b$ and $\boldsymbol v$ of $H$ numbers and a number $c$ (Figure 3). Row $k$ of $\mathsf W$, which we write $\boldsymbol w_k$, holds the $N$ weights of hidden unit $k$, one for every lattice site, and $a_k=\boldsymbol w_k\cdot\boldsymbol s+b_k$ is its pre-activation. The output $\hat y(\boldsymbol s)$ is the probability, according to the network, that $\boldsymbol s$ is disordered. It equals a two-class softmax written with one number, the logit $z=z_1-z_0$. The main network has $H=32$, and Task 7 uses $H=2$.
+
+![**Figure 3.** The dense classifier (8). The snapshot is flattened to $N$ spins and processed by $H$ hidden ReLU units with weights $\mathsf W$ and biases $\boldsymbol b$. One output unit with weights $\boldsymbol v$ and bias $c$ gives the probability $\hat y$ that the snapshot is disordered.](figures/example-ising/fig-3.png)
+
+For $M_{\rm d}$ training snapshots $\boldsymbol s_n$ with labels $y_n$ the binary cross-entropy is $$\mathcal L=-\frac1{M_{\rm d}}\sum_{n=1}^{M_{\rm d}}\Big[y_n\ln\hat y(\boldsymbol s_n)+(1-y_n)\ln\big(1-\hat y(\boldsymbol s_n)\big)\Big] .
+\tag{9}$$ Each snapshot contributes $-\ln\hat y$ if it is disordered and $-\ln(1-\hat y)$ if it is ordered, so the loss is small when the network gives a high probability to the correct class. It is minimised with the Adam optimiser \[[5](#ref-adam)\]. A network that ignores the snapshot and always outputs the fraction $p$ of disordered training snapshots reaches the loss $-p\ln p-(1-p)\ln(1-p)$ and the accuracy $\max(p,1-p)$. This constant classifier is the trivial baseline that a trained network must beat.
+
+### 1.5 Reading the trained network
+
+At each test temperature $T_k$ we have $M$ test snapshots $\boldsymbol s_1,\dots,\boldsymbol s_M$. The mean output and the accuracy are $$P_L(T_k)=\frac1M\sum_{n=1}^M\hat y(\boldsymbol s_n),\qquad A_L(T_k)=\frac1M\sum_{n=1}^M\mathbf 1\Big[\big(\hat y(\boldsymbol s_n)>\tfrac12\big)=\big(T_k>T_c\big)\Big],
+\tag{10}$$ where $\mathbf 1[\cdot]$ is one when the statement holds and zero otherwise, so $A_L$ is the fraction of snapshots put into the correct class. The accuracy is a fraction of $M$ trials and carries the binomial error $\sqrt{A_L(1-A_L)/M}$. At $A_L=1$ this error vanishes, and an interval that stays finite there, such as the Wilson score interval, describes the uncertainty better. The *crossing temperature* $T^*$ is where $P_L$ reaches $1/2$. If $T_k<T_{k+1}$ are the neighbouring grid temperatures with $P_L(T_k)<\tfrac12\le P_L(T_{k+1})$, linear interpolation between them gives $$T^*=T_k+\frac{\tfrac12-P_L(T_k)}{P_L(T_{k+1})-P_L(T_k)}\,\big(T_{k+1}-T_k\big).
+\tag{11}$$ The same interpolation at the levels $0.2$ and $0.8$ gives the temperatures $T_{0.2}$ and $T_{0.8}$, and the *width* of the switch is $$\Delta T_L=T_{0.8}-T_{0.2} .
+\tag{12}$$
+
+### 1.6 A network that computes the magnetisation
+
+The simplest classifier built on the order parameter calls a snapshot disordered when its magnetisation is small, $$\hat y_{\rm thr}(\boldsymbol s)=\begin{cases}1 & |m(\boldsymbol s)|<m^*,\\ 0 & |m(\boldsymbol s)|\ge m^*,\end{cases}
+\tag{13}$$ with one parameter, the threshold $m^*$, chosen to maximise the accuracy on the training snapshots. A network of the form (8) with only two hidden units can represent a smooth version of this rule. The identity $$|x|=\mathrm{ReLU}(x)+\mathrm{ReLU}(-x)
+\tag{14}$$ holds for every real $x$, because one of the two terms is zero and the other is $|x|$. Give all $N$ weights of hidden unit 1 the value $+1/N$ and all weights of hidden unit 2 the value $-1/N$, with zero biases. Then $a_1=m$ and $a_2=-m$, so $h_1+h_2=|m|$. With the output weights $v_1=v_2=-\beta$ and the bias $c=\beta m^*$, $$z=\beta\big(m^*-|m(\boldsymbol s)|\big),\qquad \hat y(\boldsymbol s)=\sigma\big(\beta(m^*-|m(\boldsymbol s)|)\big),
+\tag{15}$$ which approaches the rule (13) for large $\beta>0$. A trained network that uses the magnetisation should therefore have hidden units whose weights are nearly the same at every site. We split the weights of unit $k$ into their mean and the rest, $$\bar w_k=\frac1N\sum_{i=1}^NW_{ki},\qquad a_k=\boldsymbol w_k\cdot\boldsymbol s+b_k=\underbrace{N\bar w_k\,m(\boldsymbol s)}_{\text{uniform part}}+\underbrace{\sum_{i=1}^N\big(W_{ki}-\bar w_k\big)s_i}_{\text{scatter of the weights}}+b_k .
+\tag{16}$$ The first term depends on the snapshot only through $m$. If the second term is small, $a_k$ is a straight line in $m$ with slope $N\bar w_k$.
+
+A single forward pass shows how the construction works. We take the $4\times4$ snapshot of Figure 4 with two flipped spins, $m=12/16=0.75$, and the illustrative values $m^*=0.5$ and $\beta=10$. Unit 1 gives $h_1=\mathrm{ReLU}(0.75)=0.75$ and unit 2 gives $h_2=\mathrm{ReLU}(-0.75)=0$. The logit is $z=-10\cdot0.75-10\cdot0+10\cdot0.5=-2.5$ and the output $\hat y=\sigma(-2.5)=0.076$, so the snapshot is called ordered. Flipping all sixteen spins gives $m=-0.75$, $h_1=0$, $h_2=0.75$ and the same output. A snapshot with eight spins up and eight down has $h_1=h_2=0$, $z=5$ and $\hat y=0.993$, disordered.
+
+![**Figure 4.** The network (15) with two hidden units on a $4\times4$ lattice with two flipped spins, for the illustrative values $m^*=0.5$ and $\beta=10$. Unit 1 sums all spins with weight $+1/N$, unit 2 with weight $-1/N$, and the sum of their activations is $|m|$.](figures/example-ising/fig-4.png)
+
+### 1.7 Data and success criteria
+
+The temperature grid has $32$ points from $1.0$ to $3.5$, in steps of $0.1$ for $T<2.0$ and $T\ge2.6$, and in steps of $0.05$ from $2.0$ to $2.55$. $T_c$ lies between the grid points $2.25$ and $2.30$, so every snapshot has a label. For every lattice size and every temperature the training set contains $400$ snapshots, from $20$ independent chains with $20$ stored snapshots each, and the test set $200$ snapshots from $10$ further chains. At every temperature $4$ of the $20$ training chains, drawn at random, form a validation set. The networks train on the remaining $16$ fit chains, the validation chains follow the training and select among runs, and the test chains are used once, after training. Chains start from all spins up, run $500$ sweeps of burn-in for $L\le16$ and $1000$ for larger $L$, and store a snapshot every $10$ sweeps. Each stored snapshot is flipped as a whole, $\boldsymbol s\to-\boldsymbol s$, with probability $1/2$. The main lattice size is $L=16$, and Task 5 adds $L=8$ and $L=32$.
+
+The network (8) with $H=32$ is trained with the loss (9), Adam at learning rate $10^{-3}$, batches of $128$ and $20$ epochs, for three random seeds.
+
+The project succeeds when the following four criteria hold.
+
+(i) For $L=16$ the test accuracy $A_{16}(T_k)$ is at least $0.95$ at every grid temperature with $|T_k-T_c|\ge0.4$.
+
+(ii) For $L=16$ the crossing (11), averaged over the three seeds, satisfies $|T^*-T_c|\le0.05$.
+
+(iii) The output for all spins up and for all spins down is below $0.05$, and the mean output for random configurations is above $0.9$. The mean of $|\hat y(\boldsymbol s)-\hat y(-\boldsymbol s)|$ over all test snapshots is below $0.1$.
+
+(iv) The width (12) decreases with $L$, and the constructed network of Section 1.6 agrees with equation (15) to better than $10^{-5}$ on every test snapshot.
+
+### 1.8 Literature
+
+Supervised classification of phases from raw snapshots was introduced in Ref. \[[6](#ref-cm)\], where dense and convolutional networks were trained on Ising configurations labelled by temperature and located $T_c$ from the switch of the output. Unsupervised methods, principal component analysis and autoencoders, find the same transition without labels \[[7](#ref-wang)\]. Learning by confusion \[[8](#ref-confusion)\] trains networks with labels placed at trial temperatures and finds the transition where the accuracy is highest. Several studies opened trained networks and found that, for the Ising model, the decision is made on the magnetisation \[[9](#ref-wetzelscherzer), [10](#ref-suchsland)\]. The reviews \[[11](#ref-carleo), [12](#ref-mehta)\] place these methods in the wider use of machine learning in physics. This project repeats the supervised method on lattices small enough to train in seconds. It reduces the network to two hidden units and compares it with a one-parameter rule on the magnetisation, so that every statement about what the network learned is tested against an exact construction.
+
+### 1.9 Project statement
+
+A dense network is trained on Ising snapshots labelled ordered or disordered. The project determines where its output switches, how the switch depends on the lattice size, and whether the network classifies configurations with a known answer correctly. It then determines what the network has learned, by a comparison with a threshold on the magnetisation and by opening a network with two hidden units, and which training snapshots fix the location of the switch.
+
+## 2 Tasks
+
+The tasks follow the order of the work. Tasks 1 to 4 build and check the classifier at one lattice size, Task 5 studies the lattice size, and Tasks 6 to 8 open the network. Each task starts from the results of the previous ones. The runtimes quoted below were measured on a shared, loaded CPU with two threads, which is comparable with a Colab CPU, and the whole core route runs in about four minutes.
+
+### Task 1. Snapshots and thermalisation
+
+Every later task trains or tests on the Monte Carlo snapshots, so the sampler is checked first against exact values. Write the checkerboard sampler for a batch of lattices at all temperatures at once, keeping all chains and temperatures in one array of shape `(chains, temperatures, L, L)` and letting `np.roll` provide the periodic boundaries. The checkerboard update needs an even $L$. The functions for $m$ and $e$ of equation (3) count every bond once, through the right and the lower neighbour of each site. The first check of the code uses three exact values. The energy per spin is $-2$ for all spins up and $+2$ for the chessboard $s_{(r,q)}=(-1)^{r+q}$, and one flipped spin of the all-up lattice costs $\Delta E=8$.
+
+To see how long a chain needs to forget its start, follow $|m|$ and $e$ along $1000$ sweeps at $T=2.0$, $2.3$ and $3.0$ for $L=16$, and plot both against the sweep. Eight chains start from all spins up (cold start) and eight from random spins (hot start). Find after how many sweeps the two starts agree at the three temperatures. Then compute the integrated autocorrelation time $\tau=\tfrac12+\sum_{t\ge1}C(t)$ of $|m|$ from the normalised autocorrelation function $C(t)$ of the equilibrated cold chains, cutting the sum where $C(t)$ falls below $0.05$, and explain why $\tau$ is largest at $T=2.3$. A hot start below $T_c$ can end in a stripe state with two domains, whose $|m|$ stays small although the temperature is low. If this happens, describe the last configuration and explain why it does not decay. The data are therefore generated from the cold start.
+
+Generate the training and the test set for $L=16$ as described in Section 1.7, from different chains. Snapshots of one chain $10$ sweeps apart are correlated, and a random split of one set would put near copies into both. Keep the random global flip, without which every ordered training snapshot has $m>0$. Plot $\langle e\rangle$ and $\langle|m|\rangle$ of the training set against $T$ together with $u(T)$ and $M(T)$ of equation (5), and show one snapshot below, near and above $T_c$. For $|T-T_c|>0.3$ the mean energies lie within $0.02$ of $u(T)$, $\langle|m|\rangle$ exceeds $0.99$ at $T=1.0$, and about half of the low-temperature snapshots have $m>0$. Explain why $\langle|m|\rangle$ of the $16\times16$ lattice stays clearly above zero above $T_c$, where $M(T)=0$. The thermalisation check takes about $10$ seconds and the $L=16$ data about $15$ seconds.
+
+### Task 2. Labels and training
+
+With the data checked, the network is trained on them and compared with a classifier that ignores the snapshot. Give every snapshot its label (7), flatten the snapshots to `float32` tensors of shape `(n, N)`, and implement the network (8) with `nn.Linear` layers. The network returns the logit $z$, and `nn.BCEWithLogitsLoss()` applies the sigmoid inside the loss, with labels of type `float32`. Train the network with $H=32$ with the settings of Section 1.7, fixing the seed with `torch.manual_seed` before the network is created. Train on the fit chains through a `DataLoader` and record the loss and the accuracy on the fit and the validation chains after every epoch. Evaluate the test set once, after training. Repeat the training with the seeds $1$ and $2$, and compute the loss and the accuracy of the constant baseline. Each training takes about $5$ seconds.
+
+Plot the fit and validation loss and accuracy of seed 0 against the epoch, with the constant baseline as a horizontal line. The network has $8257$ parameters, and its validation loss flattens within the first few epochs at less than half of the baseline loss, with a test accuracy above $0.9$ over the whole grid. Count the training snapshots and explain why the accuracy cannot reach $1$, even on the training set. Decide whether a loss well above zero after training signals a failed training, and explain why the fit loss keeps falling after the validation loss has stopped decreasing.
+
+### Task 3. Output against temperature and the crossing
+
+The trained networks now give the location of the switch. Write a function `crossing(T, P, level)` that implements equation (11) for any level, and test it on the straight line $P=T-2$, for which it must return $2.5$ on the grid. Compute the output of every test snapshot, the mean output $P_{16}(T_k)$ and the accuracy $A_{16}(T_k)$ of equation (10), and $T^*$ for each of the three seeds. The network returns the logit, so the sigmoid is applied before the comparison with $1/2$. A crossing far from $T_c$ usually comes from a missing sigmoid, from reversed labels, for which `crossing` fails because it assumes an increasing $P_L$, or from outputs that were not averaged per temperature. These computations take a few seconds.
+
+Plot $P_{16}(T)$ with a band showing the spread of the single outputs, for example the 16th to 84th percentile at each temperature from `np.percentile`. Plot $A_{16}(T)$ with binomial error bars, and mark $T_c$ in both plots. The test set is ordered chain by chain, so the standard error of the accuracies of the $10$ single chains is easy to compute. Its comparison with the binomial error shows whether the snapshots of one chain are correlated. Give $T^*$ of every seed, their mean and their standard deviation. The output is close to $0$ at $T=1.0$ and close to $1$ at $T=3.5$, and criteria (i) and (ii) are met. Locate the lowest accuracy and explain its position. Near $T_c$ the band of single outputs is very wide, so state what a mean output of $1/2$ says about the single snapshots at that temperature. The labels already contain $T_c$, so state what the crossing then tests, and predict the outcome of a training with the label boundary placed at $T=1.8$.
+
+### Task 4. Configurations with a known phase
+
+So far the network has been judged on snapshots like its training data, and configurations with a known phase test it beyond them. Apply the trained networks to the configurations with all spins up and all spins down, to $500$ random configurations and to every test snapshot after a global flip, $-\boldsymbol s$. For later use in Task 6, apply them also to the chessboard and to a configuration with two straight stripes, left half up and right half down. Give the outputs for the ground states and the mean output for the random configurations, plot the mean of $|\hat y(\boldsymbol s)-\hat y(-\boldsymbol s)|$ over the test snapshots against $T$, and compute $T^*$ from the flipped test set. These numbers satisfy criterion (iii) and take a few seconds to compute.
+
+Explain why all spins up and all spins down must be classified as ordered and a random configuration as disordered. Decide whether the network (8) is symmetric under $\boldsymbol s\to-\boldsymbol s$ by construction, and if it is not, find where the approximate symmetry of the trained network comes from. Locate the temperatures with the largest asymmetry and explain their position.
+
+### Task 5. Several lattice sizes
+
+A finite lattice rounds the transition, so the switch of the network must depend on $L$, and this task measures how. Generate the data for $L=8$ and $L=32$ and repeat Tasks 2 and 3 for both sizes with three seeds each. The data of $L=32$ take about one and a half minutes, those of $L=8$ a few seconds, and the trainings under a minute. Plot $P_L(T)$ and $A_L(T)$ for $L=8$, $16$ and $32$ in one figure each. Make a table of $T^*$ and of the width $\Delta T_L$ of equation (12) for every size with the standard deviation over the seeds, and plot $\Delta T_L$ against $L$ on logarithmic axes.
+
+The width decreases with $L$, which is criterion (iv), and every crossing lies within $0.1$ of $T_c$. For $L=32$ the switch spans only two or three grid points of spacing $0.05$, so its width is resolved poorly. Find the factor by which the width shrinks when $L$ doubles, and explain it with the correlation length and the exponent $\nu=1$. Decide whether the crossing moves with $L$ by more than its spread over the seeds, and explain why the accuracy dip near $T_c$ becomes narrower.
+
+### Task 6. A threshold on the magnetisation
+
+The tests of Task 4 point to $|m|$ as the quantity that the network uses, and the simplest classifier built on $|m|$ makes this precise. For every size find the threshold $m^*$ of the rule (13) that maximises the accuracy on the fit chains, by scanning all midpoints between consecutive distinct values of $|m|$ in these data. Apply the rule to the test set and compute its accuracy and its crossing. Both classifiers see the same test snapshots, so compare their accuracies chain by chain. The standard error of the mean difference over the $32\times10$ test chains then includes the correlations within a chain. These computations take a few seconds.
+
+For $L=16$ plot the network output of every test snapshot against its $|m|$, coloured by temperature, with a vertical line at $m^*$. Compare the accuracies $A_L(T)$ of the network and of the rule in one plot. Give for every size $m^*$, the mean test accuracy and $T^*$ of both classifiers, and count the test snapshots on which they disagree. The two give the same class for more than nine in ten test snapshots. Decide whether the network output depends on anything other than $|m|$. Compare the accuracy of the rule with one parameter with that of the network with thousands, and state what the comparison says about what the network has learned. Describe how $m^*$ changes with $L$, report the network output for the chessboard and the two stripes of Task 4, and judge whether it is correct.
+
+### Task 7. Inside a network with two hidden units
+
+Task 6 shows what the network computes, and a network with two hidden units is small enough to show how its weights do it. Create the network (8) with $H=2$ for $L=16$ and set its weights inside `torch.no_grad()` to the values of Section 1.6, with $\beta=50$ and the $m^*$ of Task 6. This constructed network reproduces equation (15) on every test snapshot to better than $10^{-5}$, which is criterion (iv), and its accuracy equals that of the rule of Task 6 within a few thousandths.
+
+Then train the network with $H=2$ from six random seeds, with learning rate $10^{-2}$ and $40$ epochs, and keep the run with the lowest validation loss. Some of the initialisations end in a poor solution, for example with one unit inactive for every input, which never recovers because its gradient vanishes, so several seeds are needed. The fraction of snapshots with $a_k>0$ shows whether a unit is ever active. For every run compute $N\bar w_k$ of both units, equation (16), and replace every weight of the kept network by the mean $\bar w_k$ of its unit to recompute the outputs. This replacement is done on the network with $H=2$ only, since in the wide network the scatter of its many units changes the output through the curvature of the ReLU. The six trainings take about $40$ seconds.
+
+Show the weights $\boldsymbol w_1$ and $\boldsymbol w_2$ of the kept network as two $16\times16$ images with a colour scale symmetric around zero. Plot the pre-activations $a_1$, $a_2$ and the logit $z$ of every test snapshot against $m$. Plot $P_{16}(T)$ of the trained network, of the network with uniform weights and of the rule of Task 6 in one figure. Describe what the two weight images have in common and how they differ. The single weights scatter around their mean $\bar w_k$ by more than $|\bar w_k|$ itself, yet $a_k$ is close to a straight line in $m$. Explain this by comparing the size of the two sums in equation (16), and identify the slope. Check whether the logit is an even function of $m$. Show that also $|x|=2\mathrm{ReLU}(x)-x$, describe how a trained network with two units could use this second identity, and explain why some of the six runs end with a clearly higher loss.
+
+### Task 8. Training far from the transition
+
+In Tasks 2 to 7 the labels contained $T_c$, and this task removes the snapshots near $T_c$ from training to find what still fixes the switch. Train the network with $H=32$ for $L=16$ only on the snapshots with $T\le1.5$ and $T\ge3.0$ (Figure 2, bottom), with three seeds, and apply it to the whole test grid, which takes about $5$ seconds. The training accuracy reaches $1$, and the mean test output at the training temperatures is below $0.05$ or above $0.95$.
+
+Plot $P_{16}(T)$ of these networks together with that of the networks of Task 2, and give their $T^*$ and $\Delta T_{16}$. Find the largest $|m|$ among the fit snapshots with $T\ge3.0$ and the smallest $|m|$ among those with $T\le1.5$, and compute the crossing of the rule (13) for the two ends and the middle of this gap. Report the training loss and explain its value. Every threshold in the gap classifies the training data perfectly, so identify the part of the training data that fixed $m^*$ in Task 6. Explain why the crossing still lies near $T_c$, and predict the outcome on a much larger lattice.
+
+::: {.callout-important icon=false}
+## Minimum for a pass
+
+
+A pass requires Tasks 1 to 6 with criteria (i) to (iii) and the width part of criterion (iv).
+
+:::
+
+A grade of 5.0 requires all core tasks, Tasks 1 to 8, done end to end in the notebook, including the constructed network of Task 7 with the second part of criterion (iv), together with a very good report.
+
+## 3 What goes into the report
+
+The report is a short paper in the style of Physical Review A, written in the REVTeX template available on the Projects page of the course website. The *Introduction* states the problem of finding phases from snapshots and the idea of supervised classification, with citations. The *Preliminaries* define the Ising model (1), the magnetisation (3), $T_c$ and the Metropolis algorithm. The *Methodology* describes the labels (7), the network (8), the loss (9), the crossing (11), the width (12), the threshold rule (13) and the constructed network (15). The *Results* contain at least the comparison of the data with Onsager and Yang, and $P_L(T)$ and $A_L(T)$ for the three sizes with $T^*$ and $\Delta T_L$. They further contain the tests on configurations with a known phase and the flip symmetry and the comparison with the threshold rule. The last results are the weights of the two-unit network with $a_k$ and $z$ against $m$ and the result of training far from $T_c$. A report for the grade 4.5 may be limited to the results of the minimum for a pass. The *Conclusions* say, without formulas, what the network learned and what fixes the location and the sharpness of its switch. The appendix on numerical methods lists the data sizes, burn-in, optimiser, learning rate, epochs, seeds and runtimes. The section "Use of AI tools" declares any AI assistance. The file `example_report.pdf` of this folder is a report of this kind.
+
+## 4 What to submit
+
+For a credit project the executed notebook is submitted by e-mail to the lecturer, named with the surname and the project number, for example `Kowalski_Project3.ipynb`. It stores its outputs, runs from top to bottom on a CPU and produces every number and figure of the report. The report, a PDF named `Kowalski_Project3.pdf`, is required for the grades 4.5 and 5.0. The executed notebook that reaches the minimum for a pass gives the grade 4.0. The minimum together with a report, even a weak one, gives 4.5, and 5.0 requires all core tasks done end to end in the notebook and a very good report. The example project itself is not submitted. The rules and the grading are on the page Rules and grading of the Projects section of the course website.
+
+## References
+
+1.  []{#ref-onsager}L. Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, Phys. Rev. **65**, 117 (1944), <https://doi.org/10.1103/PhysRev.65.117>.
+
+2.  []{#ref-yang}C. N. Yang, The spontaneous magnetization of a two-dimensional Ising model, Phys. Rev. **85**, 808 (1952), <https://doi.org/10.1103/PhysRev.85.808>.
+
+3.  []{#ref-fisherbarber}M. E. Fisher and M. N. Barber, Scaling theory for finite-size effects in the critical region, Phys. Rev. Lett. **28**, 1516 (1972), <https://doi.org/10.1103/PhysRevLett.28.1516>.
+
+4.  []{#ref-metropolis}N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, and E. Teller, Equation of state calculations by fast computing machines, J. Chem. Phys. **21**, 1087 (1953), <https://doi.org/10.1063/1.1699114>.
+
+5.  []{#ref-adam}D. P. Kingma and J. Ba, Adam: A method for stochastic optimization, arXiv:1412.6980 (2014), <https://arxiv.org/abs/1412.6980>.
+
+6.  []{#ref-cm}J. Carrasquilla and R. G. Melko, Machine learning phases of matter, Nat. Phys. **13**, 431 (2017), <https://doi.org/10.1038/nphys4035>.
+
+7.  []{#ref-wang}L. Wang, Discovering phase transitions with unsupervised learning, Phys. Rev. B **94**, 195105 (2016), <https://doi.org/10.1103/PhysRevB.94.195105>.
+
+8.  []{#ref-confusion}E. P. L. van Nieuwenburg, Y.-H. Liu, and S. D. Huber, Learning phase transitions by confusion, Nat. Phys. **13**, 435 (2017), <https://doi.org/10.1038/nphys4037>.
+
+9.  []{#ref-wetzelscherzer}S. J. Wetzel and M. Scherzer, Machine learning of explicit order parameters: From the Ising model to SU(2) lattice gauge theory, Phys. Rev. B **96**, 184410 (2017), <https://doi.org/10.1103/PhysRevB.96.184410>.
+
+10. []{#ref-suchsland}P. Suchsland and S. Wessel, Parameter diagnostics of phases and phase transition learning by neural networks, Phys. Rev. B **97**, 174435 (2018), <https://doi.org/10.1103/PhysRevB.97.174435>.
+
+11. []{#ref-carleo}G. Carleo, I. Cirac, K. Cranmer, L. Daudet, M. Schuld, N. Tishby, L. Vogt-Maranto, and L. Zdeborová, Machine learning and the physical sciences, Rev. Mod. Phys. **91**, 045002 (2019), <https://doi.org/10.1103/RevModPhys.91.045002>.
+
+12. []{#ref-mehta}P. Mehta, M. Bukov, C.-H. Wang, A. G. R. Day, C. Richardson, C. K. Fisher, and D. J. Schwab, A high-bias, low-variance introduction to machine learning for physicists, Phys. Rep. **810**, 1 (2019), <https://doi.org/10.1016/j.physrep.2019.03.001>.

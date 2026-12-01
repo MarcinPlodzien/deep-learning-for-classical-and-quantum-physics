@@ -1,0 +1,246 @@
+---
+title: "Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This project builds on Lecture [12](../lectures/lecture-12.qmd). The rules and the grading are on the page [Rules and grading](rules.qmd), and the report is written in the [report template](template.qmd). The text below is the project description; the PDF has the same content.
+
+[Description (PDF)](files/project-03/project-03-description.pdf){.btn .btn-outline-primary} [Starter notebook in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-03/project-03-starter.ipynb){.btn .btn-outline-primary} [Download the starter notebook](files/project-03/project-03-starter.ipynb){.btn .btn-outline-primary download="project-03-starter.ipynb"}
+
+## 1 Introduction
+
+### 1.1 A quantum circuit as a generative model
+
+A generative model learns a probability distribution from samples and then produces new samples from it. In statistical physics the samples are configurations of a system in thermal equilibrium, and the distribution is the Boltzmann distribution, whose weights $e^{-E/T}$ are known up to the partition function. Sampling it efficiently is the central difficulty of Monte Carlo simulations, which motivates models that learn the distribution once and then generate independent configurations.
+
+A quantum circuit acting on qubits that are measured at the end is such a model. Each measurement of all qubits returns one bit string, and by the Born rule of quantum mechanics its probability is the squared modulus of the corresponding amplitude of the final state. A circuit with trainable gate angles therefore defines a trainable distribution over bit strings, the quantum circuit Born machine \[[1](#ref-benedetti), [2](#ref-liu)\]. Its distribution is never written down in a quantum device, which only returns samples, whereas a simulation on a classical computer can store all amplitudes for a few qubits.
+
+In this project we train a Born machine on configurations of the classical Ising model on a lattice of $3\times3$ spins, one qubit per spin. The lattice has only $2^9=512$ configurations, so the exact Boltzmann distribution follows by enumeration and every trained model is compared with it exactly. This makes the small lattice a test bed in which the effect of the temperature, of the circuit depth, of the arrangement of the entangling gates and of the number of training samples can be separated.
+
+### 1.2 The Ising model on a $3\times3$ lattice
+
+Each site $i=0,\dots,8$ of the square lattice carries a classical spin $s_i=\pm1$, and a configuration is the vector $\boldsymbol s=(s_0,\dots,s_8)$. Site $i$ sits in row $y$ and column $x$ with $i=3y+x$. The energy of a configuration is $$E(\boldsymbol s)=-J\sum_{\langle ij\rangle}s_is_j ,
+\tag{1}$$ where the sum runs over the pairs of nearest neighbours $\langle ij\rangle$, each counted once, and $J>0$ makes parallel neighbours favourable. We set $J=1$ and $k_B=1$, so that energies and temperatures are given in units of $J$. Every bond with parallel spins contributes $-J$ and every broken bond $+J$ (Figure 1).
+
+We use open boundaries, with 12 bonds. A corner site then has two neighbours, an edge site three and the centre four. Periodic boundaries would remove these differences between sites, but on a lattice of width three they connect every site to all other sites of its row and of its column, so that each row and each column becomes a closed triangle of bonds, a geometry far from that of a square lattice. Open boundaries keep the lattice planar. Its bonds are also the nearest-neighbour couplings of a planar $3\times3$ grid of qubits, which matters for the entangling gates of Section 1.6.
+
+![**Figure 1.** The open $3\times3$ Ising lattice of equation (1). (a) One of the two ground states. (b) A flipped corner spin breaks its two bonds (dashed red) and raises the energy by $4J$. (c) Energy of a bond and the coordination numbers of the open lattice.](figures/project-03/fig-1.png)
+
+### 1.3 Boltzmann distribution, symmetry and observables
+
+In thermal equilibrium at temperature $T$ the probability of a configuration is $$p(\boldsymbol s)=\frac{e^{-E(\boldsymbol s)/T}}{Z},\qquad Z=\sum_{\boldsymbol s}e^{-E(\boldsymbol s)/T},
+\tag{2}$$ where the partition function $Z$ normalises the distribution. On the $3\times3$ lattice the sum has 512 terms, so $p$ and every average under it are computed exactly by enumeration. The energy (1) does not change when all spins are flipped, $E(-\boldsymbol s)=E(\boldsymbol s)$, and hence $$p(-\boldsymbol s)=p(\boldsymbol s).
+\tag{3}$$ This $Z_2$ symmetry holds at every temperature.
+
+Four observables describe the physics of the distribution. The mean energy $\langle E\rangle=\sum_{\boldsymbol s}p(\boldsymbol s)E(\boldsymbol s)$ falls from zero at high temperature to the ground-state energy $-12J$ at $T\to0$. The specific heat per spin follows from the energy fluctuations, $$c=\frac{\langle E^2\rangle-\langle E\rangle^2}{N\,T^2},
+\tag{4}$$ with $N=9$, and is largest where the energy changes fastest with temperature. The magnetisation $m(\boldsymbol s)=\frac1N\sum_is_i$ takes the ten values $\pm1,\pm\frac79,\dots,\pm\frac19$, and its distribution $P(m)=\sum_{\boldsymbol s}p(\boldsymbol s)\,\delta_{m(\boldsymbol s),m}$ shows directly whether the spins are disordered or aligned. Since $P(m)=P(-m)$ by equation (3), the mean magnetisation vanishes at every temperature, and the order is measured by $\langle |m|\rangle$. Finally, the spin correlation at distance $r$, $$C(r)=\frac1{n_r}\sum_{|\mathbf r_i-\mathbf r_j|=r}\langle s_is_j\rangle,
+\tag{5}$$ averages $\langle s_is_j\rangle$ over the $n_r$ pairs of sites whose positions $\mathbf r_i$ and $\mathbf r_j$ are a distance $r$ apart. On the $3\times3$ lattice $r$ takes the values $1,\sqrt2,2,\sqrt5$ and $2\sqrt2$.
+
+The infinite square lattice has a continuous phase transition at the critical temperature $T_c=2J/\ln(1+\sqrt2)\approx2.269\,J$ \[[5](#ref-onsager)\]. Below $T_c$ the $Z_2$ symmetry is spontaneously broken and $\langle |m|\rangle$ stays finite in the thermodynamic limit, and at $T_c$ the specific heat diverges. A lattice of nine spins has no phase transition. Its specific heat has a smooth maximum at a temperature $T^*$, and the change from disordered to aligned configurations happens in a broad crossover around $T^*$. Boundaries and the small number of bonds shift $T^*$ away from $T_c$, so the value $2.269$ serves only as a reference. Task 1 locates $T^*$ by enumeration for lattices of increasing size.
+
+The shape of $p$ changes qualitatively with temperature (Figure 2). Far above $T^*$ the spins are nearly independent and $P(m)$ is a single peak at $m=0$. Far below $T^*$ almost all probability sits on the two ferromagnetic configurations with all spins up or all spins down, and $P(m)$ has two peaks at $m=\pm1$ of equal height by equation (3). In the limit $T\to0$ the distribution becomes $p(\boldsymbol s)=\frac12$ on these two configurations and zero elsewhere.
+
+![**Figure 2.** Schematic distribution $P(m)$ of the magnetisation of the $3\times3$ lattice with typical configurations. (a) High temperature, one peak at $m=0$. (b) Near the crossover temperature $T^*$, a broad distribution. (c) Low temperature, two ferromagnetic peaks at $m=\pm1$ related by the flip $\boldsymbol s\to-\boldsymbol s$.](figures/project-03/fig-2.png)
+
+### 1.4 Training data from Metropolis sampling
+
+For larger lattices the sum (2) cannot be enumerated, and configurations are generated by a Markov chain whose stationary distribution is $p$. The Metropolis algorithm \[[6](#ref-metropolis), [7](#ref-hastings)\] proposes to flip one spin, $s_i\to-s_i$, and accepts the proposal with the probability $$W(\boldsymbol s\to\boldsymbol s')=\min\!\big(1,e^{-\Delta E/T}\big),\qquad \Delta E=E(\boldsymbol s')-E(\boldsymbol s)=2Js_ih_i,\qquad h_i=\sum_{j\in\partial i}s_j ,
+\tag{6}$$ where $\partial i$ is the set of neighbours of site $i$ and $h_i$ their spin sum. The ratio of the forward and backward acceptance probabilities is $e^{-\Delta E/T}=p(\boldsymbol s')/p(\boldsymbol s)$, which is the detailed-balance condition $p(\boldsymbol s)W(\boldsymbol s\to\boldsymbol s')=p(\boldsymbol s')W(\boldsymbol s'\to\boldsymbol s)$. A chain that satisfies it and can reach every configuration converges to the Boltzmann distribution from any start.
+
+::: {.callout-important icon=false}
+## Algorithm: Metropolis sampling of the open $3\times3$ Ising lattice at temperature $T$
+
+
+1.  Choose a starting configuration $\boldsymbol s$, for example random spins.
+
+2.  Perform one sweep, that is, repeat $N=9$ times:
+
+    (a) choose a site $i$, uniformly at random or in a fixed order $0,1,\dots,8$;
+
+    (b) compute the neighbour sum $h_i=\sum_{j\in\partial i}s_j$ over the two, three or four neighbours of the open lattice;
+
+    (c) compute the energy change of the flip, $\Delta E=2Js_ih_i$;
+
+    (d) if $\Delta E\le0$, flip the spin, $s_i\to-s_i$; otherwise draw $u$ uniformly from $[0,1)$ and flip the spin only if $u<e^{-\Delta E/T}$.
+
+3.  Optionally flip all spins, $\boldsymbol s\to-\boldsymbol s$, with probability $\frac12$; this move has $\Delta E=0$.
+
+4.  Repeat steps 2 and 3 and discard the configurations until the chain has equilibrated.
+
+5.  Continue the sweeps and store a configuration every $\Delta\gtrsim2\tau_{\rm int}$ sweeps, with $\tau_{\rm int}$ of equation (7).
+
+On the open lattice $h_i$ takes the values $0,\pm2$ at a corner, $\pm1,\pm3$ on an edge and $0,\pm2,\pm4$ at the centre, so a flip that raises the energy has $\Delta E\in\{2J,4J,6J,8J\}$, and the four factors $e^{-2J/T},\dots,e^{-8J/T}$ can be computed once before the loop. Many independent chains stored as one array of shape $(n_{\rm ch},N)$ are updated together with a few NumPy operations.
+
+:::
+
+Consecutive configurations of a chain are correlated. For an observable $O_t$ recorded after every sweep $t$, the normalised autocorrelation function and the integrated autocorrelation time are $$\rho(t)=\frac{\langle O_{t'}O_{t'+t}\rangle-\langle O\rangle^2}{\langle O^2\rangle-\langle O\rangle^2},\qquad \tau_{\rm int}=\frac12+\sum_{t=1}^{W}\rho(t),
+\tag{7}$$ where the sum stops at the first lag $W$ at which $\rho$ drops below $0.05$. A mean over $n$ consecutive configurations has the statistical error of $n/(2\tau_{\rm int})$ independent ones. At low temperature a single-spin-flip chain changes the sign of $m$ only by growing a domain of reversed spins across the whole lattice through configurations of high energy. Such events are rare, so the chain spends long stretches in one ferromagnetic peak, an effect that mirrors spontaneous symmetry breaking. The global flip of step 3 does not change the energy, satisfies detailed balance, and moves the chain between the two peaks in one step.
+
+A data set of $N_s$ stored configurations $\boldsymbol s^{(1)},\dots,\boldsymbol s^{(N_s)}$ defines the empirical distribution $$\hat p(\boldsymbol s)=\frac{n(\boldsymbol s)}{N_s},
+\tag{8}$$ where $n(\boldsymbol s)$ counts how often $\boldsymbol s$ occurs. It approaches $p$ as $N_s$ grows, with relative fluctuations of order $1/\sqrt{n(\boldsymbol s)}$. On the small lattice the data can also be drawn directly from the enumerated $p$, which gives independent samples and serves as a comparison for the Metropolis data.
+
+### 1.5 Qubits, measurement and the Born rule
+
+A qubit is a two-level quantum system with the orthonormal computational basis $|0\rangle$, $|1\rangle$, the eigenstates of the Pauli operator $\hat Z$ with eigenvalues $+1$ and $-1$. A general state is $\alpha|0\rangle+\beta|1\rangle$ with complex amplitudes and $|\alpha|^2+|\beta|^2=1$, and a measurement in the computational basis gives $0$ with probability $|\alpha|^2$ and $1$ with probability $|\beta|^2$.
+
+We assign qubit $i$ to site $i$ and read the measured bit $b_i$ as the spin $$s_i=1-2b_i,\qquad |0\rangle\leftrightarrow s_i=+1,\quad |1\rangle\leftrightarrow s_i=-1 ,
+\tag{9}$$ so that $s_i$ is the eigenvalue of $\hat Z_i$. Nine qubits have the $2^9$ basis states $|b_0b_1\dots b_8\rangle$, one for each spin configuration, which we write as $|\boldsymbol s\rangle$. We order them like binary numbers with qubit 0 as the leftmost bit, so $|0\dots 0\rangle$ is the first basis state (all spins up) and $|1\dots 1\rangle$ the last (all spins down). A state of the nine qubits is a vector of 512 complex amplitudes, $|\psi\rangle=\sum_{\boldsymbol s}\psi(\boldsymbol s)|\boldsymbol s\rangle$. A measurement of all qubits returns the configuration $\boldsymbol s$ with the probability given by the Born rule, $$P_\psi(\boldsymbol s)=|\psi(\boldsymbol s)|^2=|\langle\boldsymbol s|\psi\rangle|^2 ,
+\tag{10}$$ and repeated preparations and measurements produce independent samples from this distribution. The phases of the amplitudes do not enter equation (10), but they decide how amplitudes interfere when further gates act before the measurement.
+
+### 1.6 The circuit Born machine
+
+The circuit is built from three kinds of gates. The one-qubit rotations about the $y$ and $z$ axes, $$\hat R_y(\vartheta)=e^{-i\vartheta\hat Y/2}=\begin{pmatrix}\cos\frac\vartheta2&-\sin\frac\vartheta2\\ \sin\frac\vartheta2&\cos\frac\vartheta2\end{pmatrix},\qquad
+\hat R_z(\varphi)=e^{-i\varphi\hat Z/2}=\begin{pmatrix}e^{-i\varphi/2}&0\\0&e^{i\varphi/2}\end{pmatrix},
+\tag{11}$$ act on one qubit. $\hat R_y(\vartheta)$ turns $|0\rangle$ into $\cos\frac\vartheta2|0\rangle+\sin\frac\vartheta2|1\rangle$ and so sets the probability of spin down to $\sin^2\frac\vartheta2$, whereas $\hat R_z(\varphi)$ changes only the relative phase. The two-qubit entangling gate on a pair $(i,j)$ is the time evolution under an Ising coupling of the two qubits, $$e^{-i\gamma\hat Z_i\hat Z_j/2}|\boldsymbol s\rangle=e^{-i\gamma s_is_j/2}|\boldsymbol s\rangle,
+\tag{12}$$ which multiplies each basis state by a phase that depends on whether the two spins are parallel. At $\gamma=\pi/2$ it is equivalent to a controlled-$Z$ gate up to one-qubit $\hat R_z$ rotations.
+
+An entangling layer applies the gate (12) to every pair of a chosen set, $$\hat E_\ell=\prod_{(i,j)}e^{-i\gamma_{\ell,ij}\hat Z_i\hat Z_j/2} .
+\tag{13}$$ All factors are diagonal in the computational basis and commute. We compare two sets of pairs (Figure 3). The chain uses the eight pairs $(i,i+1)$ along the site index, six of which are horizontal bonds of the lattice and two of which link the end of one row to the start of the next. The lattice uses the 12 bonds $\langle ij\rangle$ of equation (1). With all angles equal to $\gamma$, the lattice layer multiplies $|\boldsymbol s\rangle$ by $e^{i\gamma E(\boldsymbol s)/(2J)}$, so it writes the Ising energy of each configuration into its phase. The rotations that follow turn such phases into probabilities through interference.
+
+The circuit starts from $|0\dots 0\rangle$ and applies a block of rotations, first $\hat R_y(\vartheta_{\ell i})$ and then $\hat R_z(\varphi_{\ell i})$, on every qubit, followed $L$ times by an entangling layer and a further block, $$|\psi(\boldsymbol\theta)\rangle=\hat B_L\hat E_L\cdots\hat B_1\hat E_1\hat B_0|0\dots 0\rangle,\qquad \hat B_\ell=\prod_{i=0}^{8}\hat R_z(\varphi_{\ell i})\hat R_y(\vartheta_{\ell i}),
+\tag{14}$$ and the model distribution is the Born rule (10) of the final state, $$p_{\boldsymbol\theta}(\boldsymbol s)=|\langle\boldsymbol s|\psi(\boldsymbol\theta)\rangle|^2 .
+\tag{15}$$ The parameters $\boldsymbol\theta$ are the $18(L+1)$ rotation angles and the $8L$ (chain) or $12L$ (lattice) entangler angles. The rotations $\hat R_z$ of the last block do not change $p_{\boldsymbol\theta}$, since a diagonal gate before the measurement only multiplies amplitudes by phases. The depth $L$ counts the entangling layers, and $L=0$ is a product state of independent spins.
+
+![**Figure 3.** Architecture of the Born machine. (a) Site $i$ of the lattice is qubit $i$, and the measured bit $b_i$ gives the spin $s_i=1-2b_i$. (b) The eight chain pairs and (c) the 12 lattice bonds on which the entanglers (12) act. Bottom, the circuit (14) with rotation blocks $\ell=0,\dots,L$ and entangling layers $\hat E_1,\dots,\hat E_L$, the measurement of all qubits, which returns one configuration with probability $p_{\boldsymbol\theta}(\boldsymbol s)$, and the loss (16) on the training data.](figures/project-03/fig-3.png)
+
+As an example of one forward pass, consider the two spins of the bond $(0,1)$ with all other angles zero, so that the other seven qubits stay in $|0\rangle$. Block 0 applies $\hat R_y(\frac\pi2)$ to both qubits, which gives $\frac12(|0\rangle+|1\rangle)(|0\rangle+|1\rangle)$, and $\hat R_z(-\frac\pi2)$ to qubit 1. The entangler with $\gamma=\frac\pi2$ gives the phase $e^{-i\pi/4}$ to the parallel pairs $00$, $11$ and $e^{+i\pi/4}$ to the antiparallel pairs $01$, $10$. Up to a global phase the two qubits are then in the state $\frac1{\sqrt2}\big(|0\rangle\otimes|+\rangle+i|1\rangle\otimes|-\rangle\big)$ with $|\pm\rangle=(|0\rangle\pm|1\rangle)/\sqrt2$, where the state of qubit 1 depends on that of qubit 0. Block 1 applies $\hat R_y(-\frac\pi2)$ to qubit 1, which maps $|+\rangle\to|0\rangle$ and $|-\rangle\to-|1\rangle$. The result $\frac1{\sqrt2}(|00\rangle-i|11\rangle)$ gives the two configurations with $s_0=s_1$, all other spins up, the probability $\frac12$ each, the zero-temperature distribution of a single bond. Its two spins are perfectly correlated although each of them alone is a fair coin. The zero-temperature distribution of the whole lattice, with weight $\frac12$ on all spins up and on all spins down, requires the same correlation among all nine qubits. Every state that produces it has $|\psi(\boldsymbol s)|=1/\sqrt2$ on these two configurations, the Greenberger--Horne--Zeilinger state $\frac1{\sqrt2}(|0\dots 0\rangle+e^{i\chi}|1\dots 1\rangle)$ with some phase $\chi$, which is entangled across all nine qubits.
+
+### 1.7 Loss, gradients and evaluation
+
+The circuit is trained by maximum likelihood, which makes the observed configurations as probable as possible under the model. The negative log-likelihood per sample is $$\mathcal L(\boldsymbol\theta)=-\frac1{N_s}\sum_{k=1}^{N_s}\ln p_{\boldsymbol\theta}(\boldsymbol s^{(k)})=-\sum_{\boldsymbol s}\hat p(\boldsymbol s)\ln p_{\boldsymbol\theta}(\boldsymbol s),
+\tag{16}$$ where the second form groups equal configurations with the empirical distribution (8). Adding and subtracting $\sum_{\boldsymbol s}\hat p\ln\hat p$ gives $$\mathcal L(\boldsymbol\theta)=\underbrace{\sum_{\boldsymbol s}\hat p(\boldsymbol s)\ln\frac{\hat p(\boldsymbol s)}{p_{\boldsymbol\theta}(\boldsymbol s)}}_{D_{\rm KL}(\hat p\,\|\,p_{\boldsymbol\theta})}\;\underbrace{-\sum_{\boldsymbol s}\hat p(\boldsymbol s)\ln\hat p(\boldsymbol s)}_{H(\hat p)} ,
+\tag{17}$$ the Kullback--Leibler divergence \[[8](#ref-kullback)\] of the model from the data plus the Shannon entropy of the data. The divergence is non-negative and vanishes only for $p_{\boldsymbol\theta}=\hat p$, so $\mathcal L\ge H(\hat p)$, and the entropy of the data is the floor of the loss. The divergence weights each configuration by its frequency in the data, so a model that gives a frequent configuration a tiny probability pays a large penalty $-\ln p_{\boldsymbol\theta}$.
+
+The gradient of $\mathcal L$ with respect to all angles comes from automatic differentiation of the simulated circuit in JAX. On a quantum device the amplitudes are not accessible. There each derivative follows from the parameter-shift rule \[[9](#ref-mitarai), [10](#ref-schuld)\], which holds for every gate $e^{-i\alpha\hat G/2}$ whose generator $\hat G$ has the eigenvalues $\pm1$, as $\hat Y$, $\hat Z$ and $\hat Z_i\hat Z_j$ do, $$\frac{\partial p_{\boldsymbol\theta}(\boldsymbol s)}{\partial\alpha}=\frac12\Big[p_{\boldsymbol\theta}(\boldsymbol s)\big|_{\alpha+\pi/2}-p_{\boldsymbol\theta}(\boldsymbol s)\big|_{\alpha-\pi/2}\Big] ,
+\tag{18}$$ with both shifted probabilities estimated from measured bit strings. The parameters are updated by Adam \[[11](#ref-adam)\], a gradient descent whose step for each parameter is scaled by running averages of the gradient and of its square.
+
+Since the exact $p$ is known, the trained model is judged by the exact divergence $$D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})=\sum_{\boldsymbol s}p(\boldsymbol s)\ln\frac{p(\boldsymbol s)}{p_{\boldsymbol\theta}(\boldsymbol s)} ,
+\tag{19}$$ which is zero only for a perfect model and also counts the errors that the model inherits from the finite sample. A model that ignores the data and returns the uniform distribution $1/512$ has $D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})=9\ln2-H(p)$, the reference value for a useless model. The exact divergence uses information that a device experiment would not have, so it serves only for evaluation and never for training or for the choice of a run. The negative log-likelihood of an independent test set, a second Metropolis sample, is the quantity that is also available in an experiment. Beyond the divergence, the observables of Section 1.3 computed from $p_{\boldsymbol\theta}$, and from configurations sampled from it, show which physical features the model reproduces.
+
+![**Figure 4.** Course of the project. Exact enumeration gives $p$, which tests the Metropolis data and the trained model. The data define the loss, the circuit is trained on it, and the configurations measured from the trained circuit give the observables.](figures/project-03/fig-4.png)
+
+### 1.8 Literature
+
+The Born machine was introduced as a generative model with shallow circuits in Ref. \[[1](#ref-benedetti)\] and trained with gradients from the parameter-shift rule and a kernel-based loss in Ref. \[[2](#ref-liu)\]. Reference \[[3](#ref-cheng)\] compared Born machines with Boltzmann machines from the viewpoint of information theory and entanglement. Reference \[[4](#ref-coyle)\] studied Born machines whose entangling gates are Ising couplings and argued that sampling from them is hard for classical computers. The parameter-shift rule was derived in Refs. \[[9](#ref-mitarai), [10](#ref-schuld)\]. The Ising model was solved on the infinite square lattice by Onsager \[[5](#ref-onsager)\], and the Metropolis algorithm was introduced in Ref. \[[6](#ref-metropolis)\] and generalised in Ref. \[[7](#ref-hastings)\].
+
+This project trains a Born machine by maximum likelihood on Monte Carlo data of the two-dimensional Ising model, on a lattice small enough for an exact comparison at every temperature. It asks how the temperature of the data, the depth and the connectivity of the circuit and the number of samples decide whether the circuit reproduces the Boltzmann distribution and its physics, including the $Z_2$ symmetry and the two ferromagnetic peaks at low temperature.
+
+## 2 Tasks
+
+The eight tasks lead from the exact physics of the small lattice and the data, through the simulator, to the trained Born machine and the factors that limit it. The starter notebook provides the tools outside the subject of the project. These are the lattice and its configurations, the exact distribution and all observables of Section 1.3, the Metropolis sampler with the global flip, the empirical distribution and $\tau_{\rm int}$, the one-qubit gates and their application to a state vector, the diagonal phases of the entanglers, the Adam loop, the initial parameters, sampling from a model and the plotting helpers. The circuit, the loss, the training runs and the analysis are the work of the project. Each training run of 2000 Adam steps takes one to three seconds on a CPU, and all eight tasks of the reference solution together ran in 4.3 minutes on two cores.
+
+### Task 1. Exact thermodynamics of small lattices
+
+Every later comparison is made with the exact distribution, so it is computed and tested first. The energies of all 512 configurations follow from the provided helpers. The number of configurations per energy level sums to 512, the lowest energy is $-12J$ with the two ferromagnetic configurations, and at very high temperature $c\,T^2$ approaches $N_b/N$, where $N_b$ is the number of bonds. The last limit holds because at $T\to\infty$ the products $s_is_j$ of different bonds are independent random signs, so that $\langle E^2\rangle-\langle E\rangle^2\to N_bJ^2$.
+
+The figures show $\langle E\rangle/N$, $c$ and $\langle |m|\rangle$ as functions of $T$ for the open lattices $3\times3$, $3\times4$ and $4\times4$, the largest with $65\,536$ configurations, together with $T_c$ of the infinite lattice. A second figure shows the exact $P(m)$ and $C(r)$ of the $3\times3$ lattice at the four temperatures used for training, $T=1.0$, $1.5$, $2.3$ and $3.5$.
+
+The analysis locates the maximum $T^*$ of $c$ for each lattice and relates its shift and the width of the crossover to the boundaries and to the size. It also places the four training temperatures relative to $T^*$ and describes how the shape of $P(m)$ and the decay of $C(r)$ change between them.
+
+### Task 2. Metropolis data and their validation
+
+The circuit learns only from data, so the data must be shown to come from the Boltzmann distribution. Along one long chain at each training temperature, $\tau_{\rm int}$ of equation (7) is measured for $E$, $|m|$ and $m$, once with single-spin flips only and once with the global flip. Twenty short single-chain runs at $T=1.0$, each storing 500 consecutive configurations, show how far the fraction of configurations with $m>0$ scatters with and without the global flip. The binomial error of a fraction from 500 independent samples is about $0.02$.
+
+The training and test sets then contain $N_s=5000$ configurations each at the four temperatures, from 50 chains with the global flip after 200 equilibration sweeps, stored every five sweeps. The thinning must exceed $2\tau_{\rm int}$ of the slowest observable. The sample means of $E$ and $|m|$ agree with the exact values within a few standard errors $\sigma/\sqrt{N_s}$, the fraction with $m>0$ lies within a few binomial errors of $\frac12$, and the empirical $P(m)$ agrees with the exact one. The total variation distance $\frac12\sum_{\boldsymbol s}|\hat p(\boldsymbol s)-p(\boldsymbol s)|$ of the Metropolis data is close to that of $N_s$ configurations drawn directly from $p$.
+
+The analysis explains the temperature dependence of $\tau_{\rm int}(m)$ by the way a single-spin-flip chain moves between the two ferromagnetic peaks, and states what an unbalanced data set would teach a generative model. It also compares the number of distinct configurations in the data with 512 at each temperature.
+
+### Task 3. The circuit simulator
+
+The circuit is tested with chosen parameters before any training, so that a later failure can only come from the training. The function `born_probs(params, zz)` implements equations (14) and (15). It starts from $|0\dots 0\rangle$, applies $\hat R_y$ to every qubit with the provided `apply_1q`, the rotations $\hat R_z$ as one diagonal phase $e^{-i\sum_i\varphi_{\ell i}s_i/2}$, and the entangling layer as the phase $e^{-i\sum_{(i,j)}\gamma_{\ell,ij}s_is_j/2}$, computed from the provided arrays `ZZ_CHAIN` or `ZZ_BONDS`. It returns the 512 probabilities. Only `jax.numpy` operations can be differentiated. After the definition, a printed summary lists the rotation blocks, the entangling layers and the number of parameters of both circuits, in agreement with Figure 3.
+
+The probabilities sum to one. With $L=0$ they equal the product $\prod_i\cos^2\frac{\vartheta_{0i}}2$ or $\sin^2\frac{\vartheta_{0i}}2$ for $s_i=+1$ or $-1$. The forward pass of Section 1.6 gives the probability $\frac12$ to the all-up configuration and to the configuration with $s_0=s_1=-1$. A random circuit agrees with the same circuit built from explicit $512\times512$ Kronecker products of gate matrices, and the derivative of one probability from `jax.grad` agrees with the parameter-shift rule (18) for rotation and entangler angles, all to numerical precision.
+
+### Task 4. Training at four temperatures
+
+The lattice circuit with $L=3$ is trained on the $5000$ Metropolis configurations at each of the four temperatures, from three starts near the all-up configuration with the provided `init_params`, with Adam at learning rate $0.03$ for 2000 steps. The loss (16) is evaluated with $\hat p$, so one step costs the same for any $N_s$. At every step the exact cross entropy $-\sum_{\boldsymbol s}p\ln p_{\boldsymbol\theta}$ is recorded as well, from which $D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})$ follows by subtracting $H(p)$. The run with the lowest final training loss is kept, a choice that uses no exact information.
+
+The final loss of every run lies above the entropy $H(\hat p)$ of its data, and the exact divergence of the kept run lies far below the value $9\ln2-H(p)$ of the uniform distribution. The figure shows $D_{\rm KL}(\hat p\,\|\,p_{\boldsymbol\theta})$ and $D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})$ during training of the kept runs, and a table collects the training loss, the test loss and the exact divergence of all runs.
+
+The analysis compares the difficulty of the four temperatures and the spread over the three starts, and relates the gap between the training and the test loss to the number of distinct configurations found in Task 2.
+
+### Task 5. Physics of the learned distributions
+
+A small divergence alone does not show which physical features are reproduced. For the kept model at each temperature, $\langle E\rangle$, $c$, $\langle |m|\rangle$, $P(m)$, $C(r)$ and the fraction $P(m>0)$ are computed exactly from $p_{\boldsymbol\theta}$ and from $5000$ configurations sampled from it, and compared with the exact values and with the data. The figures show $P(m)$ and $C(r)$ of the model against the exact ones at the four temperatures.
+
+The $Z_2$ symmetry (3) is not built into the circuit. A scatter plot of $p_{\boldsymbol\theta}(-\boldsymbol s)$ against $p_{\boldsymbol\theta}(\boldsymbol s)$ for the 256 pairs of configurations, at the lowest and the highest temperature, shows how well the model respects it, and the asymmetry $A=\frac12\sum_{\boldsymbol s}|p_{\boldsymbol\theta}(\boldsymbol s)-p_{\boldsymbol\theta}(-\boldsymbol s)|$ measures it. The same plot for the training data shows the asymmetry that the finite sample itself contains.
+
+A model that reproduces one ferromagnetic peak and misses the other is said to suffer mode collapse. At low temperature it would have $P(m>0)$ and $A$ close to one, and its divergence (19) would be large, since the missing peak carries $p\approx0.45$ at $T=1$ and its term $p\ln(p/p_{\boldsymbol\theta})$ grows without bound as $p_{\boldsymbol\theta}\to0$ on that peak. The value $\ln2$ belongs to the reverse divergence $D_{\rm KL}(p_{\boldsymbol\theta}\,\|\,p)$ of a model that doubles one peak and drops the other, a quantity that maximum likelihood does not minimise. To test for it, the circuit is trained at $T=1.0$ on the exact distribution from five starts near the all-up configuration, $|0\dots 0\rangle$, and from five starts near the uniform distribution. The analysis states whether the two peaks keep equal weights and explains the result from the form of the divergence in the loss (17). It separates the asymmetry inherited from the data from asymmetry created by the training.
+
+### Task 6. Depth and connectivity of the entanglers
+
+The divergences of Task 4 contain the noise of the data and the limits of the circuit. Training on the exact distribution, $\hat p=p$, removes the first and leaves the second. The chain and the lattice circuits are trained with $L=1,\dots,5$ at $T=1.0$, $2.3$ and $3.5$, three starts each, and the best and the median exact divergence are plotted against $L$ and against the number of parameters.
+
+The analysis finds the smallest depth at which each circuit represents the distribution at each temperature and relates it to the distance, counted in entangler pairs, between qubits that are neighbours on the lattice. It explains why the depth needed grows as the temperature falls, using the zero-temperature limit of Section 1.6. Runs that stop at a divergence near $\ln2$ are examined through their most probable configurations, and the analysis identifies the distribution they have found.
+
+::: {.callout-important icon=false}
+## Minimum for a pass
+
+
+1.  Tasks 1 to 6 executed, with every test printed and passed.
+
+2.  The lattice circuit with $L=3$ of Task 4, averaged over its converged starts, reaches $D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})<0.05$ at every training temperature, and its mean $\langle E\rangle/N$ and $\langle |m|\rangle$ differ from the exact values by less than $0.03$. A start counts as converged when its final training loss lies less than $0.2$ above the entropy $H(\hat p)$ of the data. At least two starts must converge at each temperature, and further starts with new seeds are added when fewer do.
+
+3.  The figures of Tasks 1, 2, 4, 5 and 6, each followed by a short written analysis, and written explanations of the mode-collapse test of Task 5 and of the depth needed at low temperature in Task 6.
+
+:::
+
+The minimum earns the grade 4.0, the minimum with a report earns 4.5, and a grade of 5.0 requires all tasks, Tasks 1 to 8, done end to end in the notebook, together with a very good report.
+
+### Task 7. Number of samples
+
+With finite data the circuit fits $\hat p$, which differs from $p$ by sampling noise. The lattice circuit with $L=3$ is trained on $N_s=200$, $1000$, $5000$ and $20\,000$ Metropolis configurations at $T=1.0$, $2.3$ and $3.5$, with three independent data sets for each $N_s$. The figure shows, against $N_s$, the exact divergence, the training divergence $D_{\rm KL}(\hat p\,\|\,p_{\boldsymbol\theta})$ and the test estimate $$\hat D_{\rm test}=\sum_{\boldsymbol s}\hat p_{\rm test}(\boldsymbol s)\ln\frac{p(\boldsymbol s)}{p_{\boldsymbol\theta}(\boldsymbol s)},$$ with the divergence after training on the exact distribution from Task 6 as the limit $N_s\to\infty$.
+
+The estimate $\hat D_{\rm test}$ is the test loss minus the test loss of the exact distribution. Since the mean of $\hat p_{\rm test}$ is $p$, it has the mean $D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})$, as has the test loss minus $H(p)$, but the subtracted term removes most of the sampling noise of the test set, which does not depend on the model. A training divergence below the exact one signals that the model has learned features of the particular sample. The analysis compares the temperatures at which data are the limiting factor with those at which the circuit is, using the entropy $H(p)$ of Task 1 as the number that sets how many configurations carry the probability. It also relates the asymmetry $A$ of the models to the asymmetry of their data.
+
+### Task 8. Temperature scan
+
+The lattice circuit with $L=3$ is trained at ten temperatures between $1.0$ and $4.0$, on $5000$ Metropolis configurations each and from two starts, and the run with the lower training loss is kept. The exact divergence and the model values of $\langle E\rangle/N$, $c$ and $\langle |m|\rangle$ are plotted against $T$ together with the exact curves of Task 1, and the specific heat of the data is shown for comparison.
+
+The analysis states where in temperature the model is least accurate, relative to $T^*$, and compares the error of $c$, a fluctuation, with the error of $\langle E\rangle$, a mean.
+
+### Ideas for further work
+
+Neither idea is required for any grade.
+
+*A $3\times4$ lattice.* Twelve qubits have $4096$ basis states, which the same simulator handles in seconds per run. The depth needed by the chain and the lattice entanglers at low temperature on the wider lattice tests the relation between depth and distance found in Task 6.
+
+*A loss from samples only.* The maximum mean discrepancy $\sum_{\boldsymbol s,\boldsymbol s'}[p_{\boldsymbol\theta}(\boldsymbol s)-\hat p(\boldsymbol s)]\,K(\boldsymbol s,\boldsymbol s')\,[p_{\boldsymbol\theta}(\boldsymbol s')-\hat p(\boldsymbol s')]$ with a Gaussian kernel $K$ of the Hamming distance can be estimated from configurations measured on the circuit, without the probabilities $p_{\boldsymbol\theta}(\boldsymbol s)$ that a device does not provide \[[2](#ref-liu)\]. Training with it and testing for mode collapse at low temperature compares a sample-based loss with the likelihood.
+
+## 3 Report
+
+The report is a short paper in the style of Physical Review A, written in the REVTeX template from the Projects page of the course website. The *Introduction* states the problem of learning a Boltzmann distribution with a quantum circuit, with citations. The *Preliminaries* define the Ising energy (1) with its boundaries, the Boltzmann distribution (2) and its symmetry, the observables, the encoding (9) and the Born rule (10). The *Methodology* describes the Metropolis data, the circuit (14) with its two sets of entanglers, the loss (16) and its relation (17) to the divergence, the gradients and the evaluation by (19). Numerical details (learning rate, steps, seeds, run times) go into an appendix.
+
+The *Results* contain at least the exact thermodynamics (Task 1), the validation of the data (Task 2), the training at four temperatures (Task 4), the observables, the symmetry and the mode-collapse test (Task 5), and the depth and connectivity study (Task 6). They also contain the dependence on the number of samples (Task 7) and the temperature scan (Task 8). The *Conclusions* state, without formulas, what limits the Born machine at high and at low temperature. The section *Use of AI tools* declares which parts were done with an AI language model.
+
+## 4 Submission
+
+The submission is one ZIP archive named `PROJECT_03_SURNAME_NAME.zip`, with the surname and the name in capitals and without Polish diacritics. For Jan Kowalski it is `PROJECT_03_KOWALSKI_JAN.zip`. The archive contains the executed notebook `PROJECT_03_KOWALSKI_JAN.ipynb`, the report `PROJECT_03_KOWALSKI_JAN.pdf` and the folder `PROJECT_03_KOWALSKI_JAN_report/` with the sources of the report. The archive is uploaded through the Dropbox file request given in the course rules. The file request closes on 17 January 2027, the final deadline for every project. Any e-mail about the submission carries the name of the archive as its subject.
+
+The notebook stores its outputs, runs from top to bottom on a CPU and produces every number and figure of the report. The report is required for the grades 4.5 and 5.0. The rules and the grading are on the page Rules and grading of the Projects section of the course website.
+
+## References
+
+1.  []{#ref-benedetti}M. Benedetti, D. Garcia-Pintos, O. Perdomo, V. Leyton-Ortega, Y. Nam, and A. Perdomo-Ortiz, A generative modeling approach for benchmarking and training shallow quantum circuits, npj Quantum Inf. **5**, 45 (2019), <https://doi.org/10.1038/s41534-019-0157-8>.
+
+2.  []{#ref-liu}J.-G. Liu and L. Wang, Differentiable learning of quantum circuit Born machines, Phys. Rev. A **98**, 062324 (2018), <https://doi.org/10.1103/PhysRevA.98.062324>.
+
+3.  []{#ref-cheng}S. Cheng, J. Chen, and L. Wang, Information perspective to probabilistic modeling: Boltzmann machines versus Born machines, Entropy **20**, 583 (2018), <https://doi.org/10.3390/e20080583>.
+
+4.  []{#ref-coyle}B. Coyle, D. Mills, V. Danos, and E. Kashefi, The Born supremacy: quantum advantage and training of an Ising Born machine, npj Quantum Inf. **6**, 60 (2020), <https://doi.org/10.1038/s41534-020-00288-9>.
+
+5.  []{#ref-onsager}L. Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, Phys. Rev. **65**, 117 (1944), <https://doi.org/10.1103/PhysRev.65.117>.
+
+6.  []{#ref-metropolis}N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, and E. Teller, Equation of state calculations by fast computing machines, J. Chem. Phys. **21**, 1087 (1953), <https://doi.org/10.1063/1.1699114>.
+
+7.  []{#ref-hastings}W. K. Hastings, Monte Carlo sampling methods using Markov chains and their applications, Biometrika **57**, 97 (1970), <https://doi.org/10.1093/biomet/57.1.97>.
+
+8.  []{#ref-kullback}S. Kullback and R. A. Leibler, On information and sufficiency, Ann. Math. Stat. **22**, 79 (1951), <https://doi.org/10.1214/aoms/1177729694>.
+
+9.  []{#ref-mitarai}K. Mitarai, M. Negoro, M. Kitagawa, and K. Fujii, Quantum circuit learning, Phys. Rev. A **98**, 032309 (2018), <https://doi.org/10.1103/PhysRevA.98.032309>.
+
+10. []{#ref-schuld}M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Killoran, Evaluating analytic gradients on quantum hardware, Phys. Rev. A **99**, 032331 (2019), <https://doi.org/10.1103/PhysRevA.99.032331>.
+
+11. []{#ref-adam}D. P. Kingma and J. Ba, Adam: A method for stochastic optimization, arXiv:1412.6980 (2014), <https://arxiv.org/abs/1412.6980>.

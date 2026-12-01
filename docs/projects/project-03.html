@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.2.280">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Deep Learning in Classical and Quantum Physics - Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1.6em;
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../projects/project-04.html" rel="next">
+<link href="../projects/project-02.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 20,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit"
+  }
+}</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-dark ">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/course_logo.svg" alt="Deep Learning in Classical and Quantum Physics" class="navbar-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Deep Learning in Classical and Quantum Physics</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page">
+ <span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lectures" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Lectures</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-01.html">
+ <span class="dropdown-text">1 · From Artificial Intelligence to Neural Networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-02.html">
+ <span class="dropdown-text">2 · Elements of Deep Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-03.html">
+ <span class="dropdown-text">3 · Training a Network on MNIST</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-04.html">
+ <span class="dropdown-text">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-05.html">
+ <span class="dropdown-text">5 · Unsupervised Learning and Phase Diagrams without Labels</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-06.html">
+ <span class="dropdown-text">6 · Generative Models: Variational Autoencoders and Disentanglement</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-07.html">
+ <span class="dropdown-text">7 · Time Series: Dynamical Systems, Chaos and Embedding</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-08.html">
+ <span class="dropdown-text">8 · Forecasting Models: Linear, Neural and Physics-Informed</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-09.html">
+ <span class="dropdown-text">9 · Reservoir Computing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-10.html">
+ <span class="dropdown-text">10 · Reinforcement Learning for Quantum State Preparation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-11.html">
+ <span class="dropdown-text">11 · Quantum Information for Newcomers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-12.html">
+ <span class="dropdown-text">12 · Parametrised Quantum Circuits as Variational Ansätze</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-13.html">
+ <span class="dropdown-text">13 · Learning Quantum States and Hamiltonians</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-14.html">
+ <span class="dropdown-text">14 · Energy-Based Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-15.html">
+ <span class="dropdown-text">15 · Neural Quantum States and Entanglement Certification</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-16.html">
+ <span class="dropdown-text">16 · Ground States and Time Evolution with Neural Quantum States</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-17.html">
+ <span class="dropdown-text">17 · Recurrent Neural Network Quantum States</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-hands-on-sessions" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Hands-on sessions</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-hands-on-sessions">    
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-01.html">
+ <span class="dropdown-text">Hands-on session 1 · Working with data and ground-state phase diagrams</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-02.html">
+ <span class="dropdown-text">Hands-on session 2 · Finite-temperature phase diagrams</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-project-examples" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Project examples</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-project-examples">    
+        <li>
+    <a class="dropdown-item" href="../projects/solved.html">
+ <span class="dropdown-text">All project examples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-ising.html">
+ <span class="dropdown-text">Ising phases with a supervised network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-ising-energy.html">
+ <span class="dropdown-text">Learning the Ising energy with a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-inverse-ising.html">
+ <span class="dropdown-text">Ising couplings learned by a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-equations-of-motion.html">
+ <span class="dropdown-text">Discovering equations of motion</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-siamese.html">
+ <span class="dropdown-text">Discovering invariants with siamese networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-rbm.html">
+ <span class="dropdown-text">Thermodynamics with restricted Boltzmann machines</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-potts.html">
+ <span class="dropdown-text">The order of the phase transition in the Potts model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-qgrnn.html">
+ <span class="dropdown-text">Learning quantum dynamics with a quantum graph recurrent network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-scinet-quantum.html">
+ <span class="dropdown-text">SciNet finds how many parameters a quantum state has</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-credit-projects" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Credit projects</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-credit-projects">    
+        <li>
+    <a class="dropdown-item" href="../projects/index.html">
+ <span class="dropdown-text">All credit projects</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-01.html">
+ <span class="dropdown-text">Project 1: Physical parameters of an oscillator from its trajectory</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-02.html">
+ <span class="dropdown-text">Project 2: Data re-uploading circuit against a classical network on measured ANNNI features</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-03.html">
+ <span class="dropdown-text">Project 3: Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-04.html">
+ <span class="dropdown-text">Project 4: Variational ground state of the transverse-field Ising chain</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/rules.html">
+ <span class="dropdown-text">Rules and grading</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/template.html">
+ <span class="dropdown-text">Report template</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../resources.html">
+ <span class="menu-text">Resources</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html">
+ <span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics"><i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://marcinplodzien.github.io/"><i class="bi bi-house" role="img" aria-label="Homepage">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+</ul>
+              <div class="quarto-toggle-container">
+                  <a href="" class="quarto-color-scheme-toggle nav-link" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+              </div>
+              <div id="quarto-search" class="" title="Search"></div>
+          </div> <!-- /navcollapse -->
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+    <div class="container-fluid d-flex justify-content-between">
+      <h1 class="quarto-secondary-nav-title">Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</h1>
+      <button type="button" class="quarto-btn-toggle btn" aria-label="Show secondary navigation">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/course_logo.svg" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+      </div>
+      <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">Start here</a>
+  </div>
+</li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">Lectures</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-01.html" class="sidebar-item-text sidebar-link">1 · From Artificial Intelligence to Neural Networks</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-001-python-matplotlib-pandas.html" class="sidebar-item-text sidebar-link">Lab 001: Python, Matplotlib and Pandas</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-002-numpy.html" class="sidebar-item-text sidebar-link">Lab 002: NumPy, thinking in arrays</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003: PyTorch tensors, devices and layers</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003c-jax.html" class="sidebar-item-text sidebar-link">Lab 003c: JAX, arrays, randomness, compilation, differentiation and vectorisation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003a-trained-networks-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003a: Working with trained networks in PyTorch</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003b-trained-networks-jax.html" class="sidebar-item-text sidebar-link">Lab 003b: Working with trained networks in JAX and Flax NNX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003d-framework-benchmark.html" class="sidebar-item-text sidebar-link">Lab 003d: NumPy, JAX, PyTorch and Keras on the same tasks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/nonlinearity-and-universal-approximation.html" class="sidebar-item-text sidebar-link">Non-linear activations and universal approximation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-02.html" class="sidebar-item-text sidebar-link">2 · Elements of Deep Learning</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-004-automatic-differentiation.html" class="sidebar-item-text sidebar-link">Lab 004: Automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-005-n-pendulum.html" class="sidebar-item-text sidebar-link">Lab 005: The N-link pendulum with SymPy and automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-006-uat-and-minimisers.html" class="sidebar-item-text sidebar-link">Lab 006: Universal approximation and the choice of minimiser</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-007-building-and-training.html" class="sidebar-item-text sidebar-link">Lab 007: Building and training neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-008-analysing-networks.html" class="sidebar-item-text sidebar-link">Lab 008: Analysing a neural network</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-03.html" class="sidebar-item-text sidebar-link">3 · Training a Network on MNIST</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-03/lab-009-mnist.html" class="sidebar-item-text sidebar-link">Lab 009: MNIST, regression versus cross-entropy</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-04.html" class="sidebar-item-text sidebar-link">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-010-ising-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 010: Monte Carlo samples of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-011-cnn-tc.html" class="sidebar-item-text sidebar-link">Lab 011: Tc of the 2D Ising model from the confidence of a CNN</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-012-onsager.html" class="sidebar-item-text sidebar-link">Lab 012: Onsager’s exact solution of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/ising-2d-monte-carlo-and-cnn.html" class="sidebar-item-text sidebar-link">The 2D Ising model and a CNN</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-05.html" class="sidebar-item-text sidebar-link">5 · Unsupervised Learning and Phase Diagrams without Labels</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-016-pca-tsne-clustering.html" class="sidebar-item-text sidebar-link">Lab 016: PCA, t-SNE and clustering in JAX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-017-autoencoders-anomaly-detection.html" class="sidebar-item-text sidebar-link">Lab 017: Autoencoders and anomaly detection</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-018-spin-models-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 018: Classical spin models in JAX, the 2D Ising and the J1–J2 model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-019-ising-without-labels.html" class="sidebar-item-text sidebar-link">Lab 019: The 2D Ising transition without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-020-j1j2-without-labels.html" class="sidebar-item-text sidebar-link">Lab 020: The J1–J2 phase diagram without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-021-xy-without-labels.html" class="sidebar-item-text sidebar-link">Lab 021: The 2D XY model without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-022-gauge-without-labels.html" class="sidebar-item-text sidebar-link">Lab 022: Ising gauge theory without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-023-sk-without-labels.html" class="sidebar-item-text sidebar-link">Lab 023: The SK spin glass without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-029-physics-j1j2.html" class="sidebar-item-text sidebar-link">Lab 029: Physics of the frustrated J1–J2 Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-030-physics-2d-xy.html" class="sidebar-item-text sidebar-link">Lab 030: Physics of the 2D XY model and the Berezinskii–Kosterlitz–Thouless transition</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-031-physics-ising-gauge.html" class="sidebar-item-text sidebar-link">Lab 031: Physics of the Ising lattice gauge theory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-032-physics-sk-spin-glass.html" class="sidebar-item-text sidebar-link">Lab 032: Physics of the Sherrington–Kirkpatrick spin glass</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-06.html" class="sidebar-item-text sidebar-link">6 · Generative Models: Variational Autoencoders and Disentanglement</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-024-vae-cvae.html" class="sidebar-item-text sidebar-link">Lab 024: Variational and conditional autoencoders</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-025-cvae-physics.html" class="sidebar-item-text sidebar-link">Lab 025: Synthetic spin configurations from a conditional VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-026-beta-vae.html" class="sidebar-item-text sidebar-link">Lab 026: Disentangled representations and the β-VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-028-trajectories.html" class="sidebar-item-text sidebar-link">Lab 028: Physical parameters from trajectories</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-027-galaxy-morphology.html" class="sidebar-item-text sidebar-link">Lab 027: Galaxy morphology with a β-VAE</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-07.html" class="sidebar-item-text sidebar-link">7 · Time Series: Dynamical Systems, Chaos and Embedding</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-07/lab-033-signal-characterisation.html" class="sidebar-item-text sidebar-link">Lab 033: Signal characterisation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-08.html" class="sidebar-item-text sidebar-link">8 · Forecasting Models: Linear, Neural and Physics-Informed</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-034-linear-models-nvar.html" class="sidebar-item-text sidebar-link">Lab 034: Forecasting with linear models and NVAR</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-035-koopman.html" class="sidebar-item-text sidebar-link">Lab 035: Lifting and the Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-036-recurrent-networks.html" class="sidebar-item-text sidebar-link">Lab 036: Recurrent neural networks and reservoirs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-037-mlp-forecaster.html" class="sidebar-item-text sidebar-link">Lab 037: MLP forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-038-rnn-forecaster.html" class="sidebar-item-text sidebar-link">Lab 038: RNN forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-039-lstm-forecaster.html" class="sidebar-item-text sidebar-link">Lab 039: LSTM forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-041-pinn.html" class="sidebar-item-text sidebar-link">Lab 041: Physics-informed neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-042-neural-ode.html" class="sidebar-item-text sidebar-link">Lab 042: Neural ordinary differential equations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-043-pendulum-friction.html" class="sidebar-item-text sidebar-link">Lab 043: Pendulum with unknown friction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-044-predator-prey.html" class="sidebar-item-text sidebar-link">Lab 044: Predator–prey with unknown interaction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-045-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Lab 045: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-01-rossler-oscillators.html" class="sidebar-item-text sidebar-link">Exercise 01: Rössler system and superimposed oscillators</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-02-stock-market-returns.html" class="sidebar-item-text sidebar-link">Exercise 02: Stock market returns</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-03-koopman.html" class="sidebar-item-text sidebar-link">Exercise 03: Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-04-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Exercise 04: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-09.html" class="sidebar-item-text sidebar-link">9 · Reservoir Computing</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-046-echo-state-networks.html" class="sidebar-item-text sidebar-link">Lab 046: Echo state networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-047-quantum-reservoir-computing.html" class="sidebar-item-text sidebar-link">Lab 047: Quantum reservoir computing</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-049-reservoir-climate.html" class="sidebar-item-text sidebar-link">Lab 049: Weather and climate of an echo state network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-050-cellular-automaton-reservoir.html" class="sidebar-item-text sidebar-link">Lab 050: Cellular automaton reservoir</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-10.html" class="sidebar-item-text sidebar-link">10 · Reinforcement Learning for Quantum State Preparation</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-063-bellman-from-experience.html" class="sidebar-item-text sidebar-link">Lab 063: Bellman equations from sampled experience</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-061-cartpole.html" class="sidebar-item-text sidebar-link">Lab 061: Balancing a pole on a cart</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-062-lunarlander.html" class="sidebar-item-text sidebar-link">Lab 062: Landing with discrete engine commands</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-057-ghz-w-dicke-target-states.html" class="sidebar-item-text sidebar-link">Lab 057: GHZ, W and Dicke target states</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-058-finite-budget-ghz.html" class="sidebar-item-text sidebar-link">Lab 058: Finite-budget GHZ compilation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-059-continuous-angles.html" class="sidebar-item-text sidebar-link">Lab 059: Continuous angles with REINFORCE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-060-cavity-checks.html" class="sidebar-item-text sidebar-link">Lab 060: Cavity feedback checks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-056a-pendulum-planning.html" class="sidebar-item-text sidebar-link">Lab 056a: Pendulum swing-up by planning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-052-quantum-circuit-compilation.html" class="sidebar-item-text sidebar-link">Lab 052: Quantum circuit compilation (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-055-continuous-state-compilation.html" class="sidebar-item-text sidebar-link">Lab 055: Compilation with continuous angles (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-054-quantum-state-preparation.html" class="sidebar-item-text sidebar-link">Lab 054: Preparation with Hamiltonian evolutions (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-053-fock-state-cavity.html" class="sidebar-item-text sidebar-link">Lab 053: One photon in a leaky cavity (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-056-pendulum-swing-up.html" class="sidebar-item-text sidebar-link">Lab 056: Pendulum swing-up with Q-learning (full study)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-11.html" class="sidebar-item-text sidebar-link">11 · Quantum Information for Newcomers</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-064-one-qubit.html" class="sidebar-item-text sidebar-link">Lab 064: One qubit, measurements and gates as rotations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-065-two-spin-register.html" class="sidebar-item-text sidebar-link">Lab 065: The two-spin register</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-066-density-matrices-noise.html" class="sidebar-item-text sidebar-link">Lab 066: Density matrices, measurement and noise</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-066a-allows-and-forbids.html" class="sidebar-item-text sidebar-link">Lab 066a: What quantum information allows and forbids</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-067-atom-light-qubit.html" class="sidebar-item-text sidebar-link">Lab 067: An atom in laser light as a qubit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-068-interacting-qubits-gates.html" class="sidebar-item-text sidebar-link">Lab 068: Interactions and two-qubit gates</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-12.html" class="sidebar-item-text sidebar-link">12 · Parametrised Quantum Circuits as Variational Ansätze</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-068t-quantum-toolbox.html" class="sidebar-item-text sidebar-link">Lab 068T: Quantum toolbox (recap of Lecture 11)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-069-circuits-gradients.html" class="sidebar-item-text sidebar-link">Lab 069: Parametrised circuits and their gradients</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-069a-spsa-adam.html" class="sidebar-item-text sidebar-link">Lab 069a: SPSA and Adam with few circuit runs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070-vqe-ansatz.html" class="sidebar-item-text sidebar-link">Lab 070: VQE and the choice of ansatz</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070a-xxz-phase-diagram.html" class="sidebar-item-text sidebar-link">Lab 070a: VQE phase diagram of the XXZ chain in a field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070b-quantum-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070b: Quantum autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070c-qcnn.html" class="sidebar-item-text sidebar-link">Lab 070c: Quantum convolutional neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070d-qgrnn.html" class="sidebar-item-text sidebar-link">Lab 070d: Quantum graph recurrent neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070e-xyz-three-ansatze.html" class="sidebar-item-text sidebar-link">Lab 070e: VQE for the XYZ chain, three ansätze</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070f-circuit-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070f: Quantum circuit autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-071a-random-states.html" class="sidebar-item-text sidebar-link">Lab 071a: Random states and typicality</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-071-barren-plateaus.html" class="sidebar-item-text sidebar-link">Lab 071: Barren plateaus</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-072-born-machine.html" class="sidebar-item-text sidebar-link">Lab 072: Modelling probabilities with a quantum circuit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073a-data-reuploading.html" class="sidebar-item-text sidebar-link">Lab 073a: Data re-uploading classifier</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073b-quantum-kernels.html" class="sidebar-item-text sidebar-link">Lab 073b: Quantum kernels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073-qubo-qaoa.html" class="sidebar-item-text sidebar-link">Lab 073: QUBO and QAOA (at home)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-13.html" class="sidebar-item-text sidebar-link">13 · Learning Quantum States and Hamiltonians</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-074-state-tomography.html" class="sidebar-item-text sidebar-link">Lab 074: Quantum state tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-075-classical-shadows.html" class="sidebar-item-text sidebar-link">Lab 075: Classical shadows</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-076-nn-tomography.html" class="sidebar-item-text sidebar-link">Lab 076: Neural-network tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-077-hamiltonian-learning.html" class="sidebar-item-text sidebar-link">Lab 077: Hamiltonian learning</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-14.html" class="sidebar-item-text sidebar-link">14 · Energy-Based Models</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-078a-memory-of-images.html" class="sidebar-item-text sidebar-link">Lab 078a: Memory of images</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-078-hopfield.html" class="sidebar-item-text sidebar-link">Lab 078: The Hopfield network as an associative memory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-079-rbm-ising.html" class="sidebar-item-text sidebar-link">Lab 079: A restricted Boltzmann machine trained on Ising configurations</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-15.html" class="sidebar-item-text sidebar-link">15 · Neural Quantum States and Entanglement Certification</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-15/lab-080-rbm-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 080: A restricted Boltzmann machine as the wave function of a spin chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-15/lab-081-entanglement-depth.html" class="sidebar-item-text sidebar-link">Lab 081: Entanglement depth from cut networks</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-16.html" class="sidebar-item-text sidebar-link">16 · Ground States and Time Evolution with Neural Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-16/lab-080b-rbm-ground-state.html" class="sidebar-item-text sidebar-link">Lab 080b: Training a restricted Boltzmann machine towards the ground state</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-16/lab-088-nqs-ground-state-time-evolution.html" class="sidebar-item-text sidebar-link">Lab 088: Ground state and time evolution of a neural quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-17.html" class="sidebar-item-text sidebar-link">17 · Recurrent Neural Network Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-18" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-17/lab-089-rnn-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 089: Recurrent neural network quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="false">Hands-on sessions</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-19" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-01.html" class="sidebar-item-text sidebar-link">Hands-on session 1 · Working with data and ground-state phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-20" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-00/session-00a-ising-data-management.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1a: Working with an Ising data set</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-00/session-00b-experiment-practice.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1b: Experiment practice in deep learning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-01/session-01-einsum-quantum-many-body.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 2: A toolkit for many-qubit simulation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-02/session-02-xxz-transverse-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 3: Phase diagram of the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-03/session-03-starter-j1j2-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 4: Starter notebook for the J1–J2 chain in a magnetic field</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-02.html" class="sidebar-item-text sidebar-link">Hands-on session 2 · Finite-temperature phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-21" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-04/session-04-xxz-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 1: Finite temperature: the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-05/session-05-starter-j1j2-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 2: Starter notebook for the J1–J2 chain at finite temperature</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../projects/solved.html" class="sidebar-item-text sidebar-link">Project examples</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-22" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising phases with a supervised network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-ising-energy.html" class="sidebar-item-text sidebar-link">Project example: Learning the Ising energy with a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-inverse-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising couplings learned by a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-equations-of-motion.html" class="sidebar-item-text sidebar-link">Project example: Discovering equations of motion</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-siamese.html" class="sidebar-item-text sidebar-link">Project example: Discovering invariants with siamese networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-rbm.html" class="sidebar-item-text sidebar-link">Project example: Thermodynamics with restricted Boltzmann machines</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-potts.html" class="sidebar-item-text sidebar-link">Project example: The order of the phase transition in the Potts model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-qgrnn.html" class="sidebar-item-text sidebar-link">Project example: Learning quantum dynamics with a quantum graph recurrent network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-scinet-quantum.html" class="sidebar-item-text sidebar-link">Project example: SciNet finds how many parameters a quantum state has</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../projects/index.html" class="sidebar-item-text sidebar-link">Credit projects</a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-23" aria-expanded="true">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-23" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-01.html" class="sidebar-item-text sidebar-link">Project 1. Physical parameters of an oscillator from its trajectory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-02.html" class="sidebar-item-text sidebar-link">Project 2. Data re-uploading circuit against a classical network on measured ANNNI features</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-03.html" class="sidebar-item-text sidebar-link active">Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-04.html" class="sidebar-item-text sidebar-link">Project 4. Variational ground state of the transverse-field Ising chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/rules.html" class="sidebar-item-text sidebar-link">Rules and grading</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/template.html" class="sidebar-item-text sidebar-link">Report template</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resources.html" class="sidebar-item-text sidebar-link">Resources</a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">About</a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">1&nbsp;Introduction</a></li>
+  <li><a href="#tasks" id="toc-tasks" class="nav-link" data-scroll-target="#tasks">2&nbsp;Tasks</a></li>
+  <li><a href="#report" id="toc-report" class="nav-link" data-scroll-target="#report">3&nbsp;Report</a></li>
+  <li><a href="#submission" id="toc-submission" class="nav-link" data-scroll-target="#submission">4&nbsp;Submission</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><div><i class="bi bi-github"></i></div><div class="action-links"><p><a href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/project-03.qmd" class="toc-action">View source</a></p></div></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title d-none d-lg-block">Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+</header>
+
+<p>This project builds on Lecture <a href="../lectures/lecture-12.html">12</a>. The rules and the grading are on the page <a href="../projects/rules.html">Rules and grading</a>, and the report is written in the <a href="../projects/template.html">report template</a>. The text below is the project description; the PDF has the same content.</p>
+<p><a href="files/project-03/project-03-description.pdf" class="btn btn-outline-primary">Description (PDF)</a> <a href="https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-03/project-03-starter.ipynb" class="btn btn-outline-primary">Starter notebook in Colab</a> <a href="files/project-03/project-03-starter.ipynb" class="btn btn-outline-primary" download="project-03-starter.ipynb">Download the starter notebook</a></p>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">1&nbsp;Introduction</h2>
+<section id="a-quantum-circuit-as-a-generative-model" class="level3">
+<h3 class="anchored" data-anchor-id="a-quantum-circuit-as-a-generative-model">1.1&nbsp;A quantum circuit as a generative model</h3>
+<p>A generative model learns a probability distribution from samples and then produces new samples from it. In statistical physics the samples are configurations of a system in thermal equilibrium, and the distribution is the Boltzmann distribution, whose weights <span class="math inline">\(e^{-E/T}\)</span> are known up to the partition function. Sampling it efficiently is the central difficulty of Monte Carlo simulations, which motivates models that learn the distribution once and then generate independent configurations.</p>
+<p>A quantum circuit acting on qubits that are measured at the end is such a model. Each measurement of all qubits returns one bit string, and by the Born rule of quantum mechanics its probability is the squared modulus of the corresponding amplitude of the final state. A circuit with trainable gate angles therefore defines a trainable distribution over bit strings, the quantum circuit Born machine&nbsp;[<a href="#ref-benedetti">1</a>, <a href="#ref-liu">2</a>]. Its distribution is never written down in a quantum device, which only returns samples, whereas a simulation on a classical computer can store all amplitudes for a few qubits.</p>
+<p>In this project we train a Born machine on configurations of the classical Ising model on a lattice of <span class="math inline">\(3\times3\)</span> spins, one qubit per spin. The lattice has only <span class="math inline">\(2^9=512\)</span> configurations, so the exact Boltzmann distribution follows by enumeration and every trained model is compared with it exactly. This makes the small lattice a test bed in which the effect of the temperature, of the circuit depth, of the arrangement of the entangling gates and of the number of training samples can be separated.</p>
+</section>
+<section id="the-ising-model-on-a-3times3-lattice" class="level3">
+<h3 class="anchored" data-anchor-id="the-ising-model-on-a-3times3-lattice">1.2&nbsp;The Ising model on a <span class="math inline">\(3\times3\)</span> lattice</h3>
+<p>Each site <span class="math inline">\(i=0,\dots,8\)</span> of the square lattice carries a classical spin <span class="math inline">\(s_i=\pm1\)</span>, and a configuration is the vector <span class="math inline">\(\boldsymbol s=(s_0,\dots,s_8)\)</span>. Site <span class="math inline">\(i\)</span> sits in row <span class="math inline">\(y\)</span> and column <span class="math inline">\(x\)</span> with <span class="math inline">\(i=3y+x\)</span>. The energy of a configuration is <span class="math display">\[E(\boldsymbol s)=-J\sum_{\langle ij\rangle}s_is_j ,
+\tag{1}\]</span> where the sum runs over the pairs of nearest neighbours <span class="math inline">\(\langle ij\rangle\)</span>, each counted once, and <span class="math inline">\(J&gt;0\)</span> makes parallel neighbours favourable. We set <span class="math inline">\(J=1\)</span> and <span class="math inline">\(k_B=1\)</span>, so that energies and temperatures are given in units of <span class="math inline">\(J\)</span>. Every bond with parallel spins contributes <span class="math inline">\(-J\)</span> and every broken bond <span class="math inline">\(+J\)</span> (Figure&nbsp;1).</p>
+<p>We use open boundaries, with 12 bonds. A corner site then has two neighbours, an edge site three and the centre four. Periodic boundaries would remove these differences between sites, but on a lattice of width three they connect every site to all other sites of its row and of its column, so that each row and each column becomes a closed triangle of bonds, a geometry far from that of a square lattice. Open boundaries keep the lattice planar. Its bonds are also the nearest-neighbour couplings of a planar <span class="math inline">\(3\times3\)</span> grid of qubits, which matters for the entangling gates of Section&nbsp;1.6.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/project-03/fig-1.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 1.</strong> The open <span class="math inline">\(3\times3\)</span> Ising lattice of equation&nbsp;(1). (a) One of the two ground states. (b) A flipped corner spin breaks its two bonds (dashed red) and raises the energy by <span class="math inline">\(4J\)</span>. (c) Energy of a bond and the coordination numbers of the open lattice.</figcaption><p></p>
+</figure>
+</div>
+</section>
+<section id="boltzmann-distribution-symmetry-and-observables" class="level3">
+<h3 class="anchored" data-anchor-id="boltzmann-distribution-symmetry-and-observables">1.3&nbsp;Boltzmann distribution, symmetry and observables</h3>
+<p>In thermal equilibrium at temperature <span class="math inline">\(T\)</span> the probability of a configuration is <span class="math display">\[p(\boldsymbol s)=\frac{e^{-E(\boldsymbol s)/T}}{Z},\qquad Z=\sum_{\boldsymbol s}e^{-E(\boldsymbol s)/T},
+\tag{2}\]</span> where the partition function <span class="math inline">\(Z\)</span> normalises the distribution. On the <span class="math inline">\(3\times3\)</span> lattice the sum has 512 terms, so <span class="math inline">\(p\)</span> and every average under it are computed exactly by enumeration. The energy&nbsp;(1) does not change when all spins are flipped, <span class="math inline">\(E(-\boldsymbol s)=E(\boldsymbol s)\)</span>, and hence <span class="math display">\[p(-\boldsymbol s)=p(\boldsymbol s).
+\tag{3}\]</span> This <span class="math inline">\(Z_2\)</span> symmetry holds at every temperature.</p>
+<p>Four observables describe the physics of the distribution. The mean energy <span class="math inline">\(\langle E\rangle=\sum_{\boldsymbol s}p(\boldsymbol s)E(\boldsymbol s)\)</span> falls from zero at high temperature to the ground-state energy <span class="math inline">\(-12J\)</span> at <span class="math inline">\(T\to0\)</span>. The specific heat per spin follows from the energy fluctuations, <span class="math display">\[c=\frac{\langle E^2\rangle-\langle E\rangle^2}{N\,T^2},
+\tag{4}\]</span> with <span class="math inline">\(N=9\)</span>, and is largest where the energy changes fastest with temperature. The magnetisation <span class="math inline">\(m(\boldsymbol s)=\frac1N\sum_is_i\)</span> takes the ten values <span class="math inline">\(\pm1,\pm\frac79,\dots,\pm\frac19\)</span>, and its distribution <span class="math inline">\(P(m)=\sum_{\boldsymbol s}p(\boldsymbol s)\,\delta_{m(\boldsymbol s),m}\)</span> shows directly whether the spins are disordered or aligned. Since <span class="math inline">\(P(m)=P(-m)\)</span> by equation&nbsp;(3), the mean magnetisation vanishes at every temperature, and the order is measured by <span class="math inline">\(\langle |m|\rangle\)</span>. Finally, the spin correlation at distance <span class="math inline">\(r\)</span>, <span class="math display">\[C(r)=\frac1{n_r}\sum_{|\mathbf r_i-\mathbf r_j|=r}\langle s_is_j\rangle,
+\tag{5}\]</span> averages <span class="math inline">\(\langle s_is_j\rangle\)</span> over the <span class="math inline">\(n_r\)</span> pairs of sites whose positions <span class="math inline">\(\mathbf r_i\)</span> and <span class="math inline">\(\mathbf r_j\)</span> are a distance <span class="math inline">\(r\)</span> apart. On the <span class="math inline">\(3\times3\)</span> lattice <span class="math inline">\(r\)</span> takes the values <span class="math inline">\(1,\sqrt2,2,\sqrt5\)</span> and <span class="math inline">\(2\sqrt2\)</span>.</p>
+<p>The infinite square lattice has a continuous phase transition at the critical temperature <span class="math inline">\(T_c=2J/\ln(1+\sqrt2)\approx2.269\,J\)</span>&nbsp;[<a href="#ref-onsager">5</a>]. Below <span class="math inline">\(T_c\)</span> the <span class="math inline">\(Z_2\)</span> symmetry is spontaneously broken and <span class="math inline">\(\langle |m|\rangle\)</span> stays finite in the thermodynamic limit, and at <span class="math inline">\(T_c\)</span> the specific heat diverges. A lattice of nine spins has no phase transition. Its specific heat has a smooth maximum at a temperature <span class="math inline">\(T^*\)</span>, and the change from disordered to aligned configurations happens in a broad crossover around <span class="math inline">\(T^*\)</span>. Boundaries and the small number of bonds shift <span class="math inline">\(T^*\)</span> away from <span class="math inline">\(T_c\)</span>, so the value <span class="math inline">\(2.269\)</span> serves only as a reference. Task&nbsp;1 locates <span class="math inline">\(T^*\)</span> by enumeration for lattices of increasing size.</p>
+<p>The shape of <span class="math inline">\(p\)</span> changes qualitatively with temperature (Figure&nbsp;2). Far above <span class="math inline">\(T^*\)</span> the spins are nearly independent and <span class="math inline">\(P(m)\)</span> is a single peak at <span class="math inline">\(m=0\)</span>. Far below <span class="math inline">\(T^*\)</span> almost all probability sits on the two ferromagnetic configurations with all spins up or all spins down, and <span class="math inline">\(P(m)\)</span> has two peaks at <span class="math inline">\(m=\pm1\)</span> of equal height by equation&nbsp;(3). In the limit <span class="math inline">\(T\to0\)</span> the distribution becomes <span class="math inline">\(p(\boldsymbol s)=\frac12\)</span> on these two configurations and zero elsewhere.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/project-03/fig-2.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 2.</strong> Schematic distribution <span class="math inline">\(P(m)\)</span> of the magnetisation of the <span class="math inline">\(3\times3\)</span> lattice with typical configurations. (a) High temperature, one peak at <span class="math inline">\(m=0\)</span>. (b) Near the crossover temperature <span class="math inline">\(T^*\)</span>, a broad distribution. (c) Low temperature, two ferromagnetic peaks at <span class="math inline">\(m=\pm1\)</span> related by the flip <span class="math inline">\(\boldsymbol s\to-\boldsymbol s\)</span>.</figcaption><p></p>
+</figure>
+</div>
+</section>
+<section id="training-data-from-metropolis-sampling" class="level3">
+<h3 class="anchored" data-anchor-id="training-data-from-metropolis-sampling">1.4&nbsp;Training data from Metropolis sampling</h3>
+<p>For larger lattices the sum&nbsp;(2) cannot be enumerated, and configurations are generated by a Markov chain whose stationary distribution is <span class="math inline">\(p\)</span>. The Metropolis algorithm&nbsp;[<a href="#ref-metropolis">6</a>, <a href="#ref-hastings">7</a>] proposes to flip one spin, <span class="math inline">\(s_i\to-s_i\)</span>, and accepts the proposal with the probability <span class="math display">\[W(\boldsymbol s\to\boldsymbol s')=\min\!\big(1,e^{-\Delta E/T}\big),\qquad \Delta E=E(\boldsymbol s')-E(\boldsymbol s)=2Js_ih_i,\qquad h_i=\sum_{j\in\partial i}s_j ,
+\tag{6}\]</span> where <span class="math inline">\(\partial i\)</span> is the set of neighbours of site <span class="math inline">\(i\)</span> and <span class="math inline">\(h_i\)</span> their spin sum. The ratio of the forward and backward acceptance probabilities is <span class="math inline">\(e^{-\Delta E/T}=p(\boldsymbol s')/p(\boldsymbol s)\)</span>, which is the detailed-balance condition <span class="math inline">\(p(\boldsymbol s)W(\boldsymbol s\to\boldsymbol s')=p(\boldsymbol s')W(\boldsymbol s'\to\boldsymbol s)\)</span>. A chain that satisfies it and can reach every configuration converges to the Boltzmann distribution from any start.</p>
+<div class="callout-important callout callout-style-default no-icon callout-captioned">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-caption-container flex-fill">
+Algorithm: Metropolis sampling of the open <span class="math inline">\(3\times3\)</span> Ising lattice at temperature <span class="math inline">\(T\)</span>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><p>Choose a starting configuration <span class="math inline">\(\boldsymbol s\)</span>, for example random spins.</p></li>
+<li><p>Perform one sweep, that is, repeat <span class="math inline">\(N=9\)</span> times:</p>
+<ol type="a">
+<li><p>choose a site <span class="math inline">\(i\)</span>, uniformly at random or in a fixed order <span class="math inline">\(0,1,\dots,8\)</span>;</p></li>
+<li><p>compute the neighbour sum <span class="math inline">\(h_i=\sum_{j\in\partial i}s_j\)</span> over the two, three or four neighbours of the open lattice;</p></li>
+<li><p>compute the energy change of the flip, <span class="math inline">\(\Delta E=2Js_ih_i\)</span>;</p></li>
+<li><p>if <span class="math inline">\(\Delta E\le0\)</span>, flip the spin, <span class="math inline">\(s_i\to-s_i\)</span>; otherwise draw <span class="math inline">\(u\)</span> uniformly from <span class="math inline">\([0,1)\)</span> and flip the spin only if <span class="math inline">\(u&lt;e^{-\Delta E/T}\)</span>.</p></li>
+</ol></li>
+<li><p>Optionally flip all spins, <span class="math inline">\(\boldsymbol s\to-\boldsymbol s\)</span>, with probability <span class="math inline">\(\frac12\)</span>; this move has <span class="math inline">\(\Delta E=0\)</span>.</p></li>
+<li><p>Repeat steps&nbsp;2 and&nbsp;3 and discard the configurations until the chain has equilibrated.</p></li>
+<li><p>Continue the sweeps and store a configuration every <span class="math inline">\(\Delta\gtrsim2\tau_{\rm int}\)</span> sweeps, with <span class="math inline">\(\tau_{\rm int}\)</span> of equation&nbsp;(7).</p></li>
+</ol>
+<p>On the open lattice <span class="math inline">\(h_i\)</span> takes the values <span class="math inline">\(0,\pm2\)</span> at a corner, <span class="math inline">\(\pm1,\pm3\)</span> on an edge and <span class="math inline">\(0,\pm2,\pm4\)</span> at the centre, so a flip that raises the energy has <span class="math inline">\(\Delta E\in\{2J,4J,6J,8J\}\)</span>, and the four factors <span class="math inline">\(e^{-2J/T},\dots,e^{-8J/T}\)</span> can be computed once before the loop. Many independent chains stored as one array of shape <span class="math inline">\((n_{\rm ch},N)\)</span> are updated together with a few NumPy operations.</p>
+</div>
+</div>
+<p>Consecutive configurations of a chain are correlated. For an observable <span class="math inline">\(O_t\)</span> recorded after every sweep <span class="math inline">\(t\)</span>, the normalised autocorrelation function and the integrated autocorrelation time are <span class="math display">\[\rho(t)=\frac{\langle O_{t'}O_{t'+t}\rangle-\langle O\rangle^2}{\langle O^2\rangle-\langle O\rangle^2},\qquad \tau_{\rm int}=\frac12+\sum_{t=1}^{W}\rho(t),
+\tag{7}\]</span> where the sum stops at the first lag <span class="math inline">\(W\)</span> at which <span class="math inline">\(\rho\)</span> drops below <span class="math inline">\(0.05\)</span>. A mean over <span class="math inline">\(n\)</span> consecutive configurations has the statistical error of <span class="math inline">\(n/(2\tau_{\rm int})\)</span> independent ones. At low temperature a single-spin-flip chain changes the sign of <span class="math inline">\(m\)</span> only by growing a domain of reversed spins across the whole lattice through configurations of high energy. Such events are rare, so the chain spends long stretches in one ferromagnetic peak, an effect that mirrors spontaneous symmetry breaking. The global flip of step&nbsp;3 does not change the energy, satisfies detailed balance, and moves the chain between the two peaks in one step.</p>
+<p>A data set of <span class="math inline">\(N_s\)</span> stored configurations <span class="math inline">\(\boldsymbol s^{(1)},\dots,\boldsymbol s^{(N_s)}\)</span> defines the empirical distribution <span class="math display">\[\hat p(\boldsymbol s)=\frac{n(\boldsymbol s)}{N_s},
+\tag{8}\]</span> where <span class="math inline">\(n(\boldsymbol s)\)</span> counts how often <span class="math inline">\(\boldsymbol s\)</span> occurs. It approaches <span class="math inline">\(p\)</span> as <span class="math inline">\(N_s\)</span> grows, with relative fluctuations of order <span class="math inline">\(1/\sqrt{n(\boldsymbol s)}\)</span>. On the small lattice the data can also be drawn directly from the enumerated <span class="math inline">\(p\)</span>, which gives independent samples and serves as a comparison for the Metropolis data.</p>
+</section>
+<section id="qubits-measurement-and-the-born-rule" class="level3">
+<h3 class="anchored" data-anchor-id="qubits-measurement-and-the-born-rule">1.5&nbsp;Qubits, measurement and the Born rule</h3>
+<p>A qubit is a two-level quantum system with the orthonormal computational basis <span class="math inline">\(|0\rangle\)</span>, <span class="math inline">\(|1\rangle\)</span>, the eigenstates of the Pauli operator <span class="math inline">\(\hat Z\)</span> with eigenvalues <span class="math inline">\(+1\)</span> and <span class="math inline">\(-1\)</span>. A general state is <span class="math inline">\(\alpha|0\rangle+\beta|1\rangle\)</span> with complex amplitudes and <span class="math inline">\(|\alpha|^2+|\beta|^2=1\)</span>, and a measurement in the computational basis gives <span class="math inline">\(0\)</span> with probability <span class="math inline">\(|\alpha|^2\)</span> and <span class="math inline">\(1\)</span> with probability <span class="math inline">\(|\beta|^2\)</span>.</p>
+<p>We assign qubit <span class="math inline">\(i\)</span> to site <span class="math inline">\(i\)</span> and read the measured bit <span class="math inline">\(b_i\)</span> as the spin <span class="math display">\[s_i=1-2b_i,\qquad |0\rangle\leftrightarrow s_i=+1,\quad |1\rangle\leftrightarrow s_i=-1 ,
+\tag{9}\]</span> so that <span class="math inline">\(s_i\)</span> is the eigenvalue of <span class="math inline">\(\hat Z_i\)</span>. Nine qubits have the <span class="math inline">\(2^9\)</span> basis states <span class="math inline">\(|b_0b_1\dots b_8\rangle\)</span>, one for each spin configuration, which we write as <span class="math inline">\(|\boldsymbol s\rangle\)</span>. We order them like binary numbers with qubit&nbsp;0 as the leftmost bit, so <span class="math inline">\(|0\dots 0\rangle\)</span> is the first basis state (all spins up) and <span class="math inline">\(|1\dots 1\rangle\)</span> the last (all spins down). A state of the nine qubits is a vector of 512 complex amplitudes, <span class="math inline">\(|\psi\rangle=\sum_{\boldsymbol s}\psi(\boldsymbol s)|\boldsymbol s\rangle\)</span>. A measurement of all qubits returns the configuration <span class="math inline">\(\boldsymbol s\)</span> with the probability given by the Born rule, <span class="math display">\[P_\psi(\boldsymbol s)=|\psi(\boldsymbol s)|^2=|\langle\boldsymbol s|\psi\rangle|^2 ,
+\tag{10}\]</span> and repeated preparations and measurements produce independent samples from this distribution. The phases of the amplitudes do not enter equation&nbsp;(10), but they decide how amplitudes interfere when further gates act before the measurement.</p>
+</section>
+<section id="the-circuit-born-machine" class="level3">
+<h3 class="anchored" data-anchor-id="the-circuit-born-machine">1.6&nbsp;The circuit Born machine</h3>
+<p>The circuit is built from three kinds of gates. The one-qubit rotations about the <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span> axes, <span class="math display">\[\hat R_y(\vartheta)=e^{-i\vartheta\hat Y/2}=\begin{pmatrix}\cos\frac\vartheta2&amp;-\sin\frac\vartheta2\\ \sin\frac\vartheta2&amp;\cos\frac\vartheta2\end{pmatrix},\qquad
+\hat R_z(\varphi)=e^{-i\varphi\hat Z/2}=\begin{pmatrix}e^{-i\varphi/2}&amp;0\\0&amp;e^{i\varphi/2}\end{pmatrix},
+\tag{11}\]</span> act on one qubit. <span class="math inline">\(\hat R_y(\vartheta)\)</span> turns <span class="math inline">\(|0\rangle\)</span> into <span class="math inline">\(\cos\frac\vartheta2|0\rangle+\sin\frac\vartheta2|1\rangle\)</span> and so sets the probability of spin down to <span class="math inline">\(\sin^2\frac\vartheta2\)</span>, whereas <span class="math inline">\(\hat R_z(\varphi)\)</span> changes only the relative phase. The two-qubit entangling gate on a pair <span class="math inline">\((i,j)\)</span> is the time evolution under an Ising coupling of the two qubits, <span class="math display">\[e^{-i\gamma\hat Z_i\hat Z_j/2}|\boldsymbol s\rangle=e^{-i\gamma s_is_j/2}|\boldsymbol s\rangle,
+\tag{12}\]</span> which multiplies each basis state by a phase that depends on whether the two spins are parallel. At <span class="math inline">\(\gamma=\pi/2\)</span> it is equivalent to a controlled-<span class="math inline">\(Z\)</span> gate up to one-qubit <span class="math inline">\(\hat R_z\)</span> rotations.</p>
+<p>An entangling layer applies the gate&nbsp;(12) to every pair of a chosen set, <span class="math display">\[\hat E_\ell=\prod_{(i,j)}e^{-i\gamma_{\ell,ij}\hat Z_i\hat Z_j/2} .
+\tag{13}\]</span> All factors are diagonal in the computational basis and commute. We compare two sets of pairs (Figure&nbsp;3). The chain uses the eight pairs <span class="math inline">\((i,i+1)\)</span> along the site index, six of which are horizontal bonds of the lattice and two of which link the end of one row to the start of the next. The lattice uses the 12 bonds <span class="math inline">\(\langle ij\rangle\)</span> of equation&nbsp;(1). With all angles equal to <span class="math inline">\(\gamma\)</span>, the lattice layer multiplies <span class="math inline">\(|\boldsymbol s\rangle\)</span> by <span class="math inline">\(e^{i\gamma E(\boldsymbol s)/(2J)}\)</span>, so it writes the Ising energy of each configuration into its phase. The rotations that follow turn such phases into probabilities through interference.</p>
+<p>The circuit starts from <span class="math inline">\(|0\dots 0\rangle\)</span> and applies a block of rotations, first <span class="math inline">\(\hat R_y(\vartheta_{\ell i})\)</span> and then <span class="math inline">\(\hat R_z(\varphi_{\ell i})\)</span>, on every qubit, followed <span class="math inline">\(L\)</span> times by an entangling layer and a further block, <span class="math display">\[|\psi(\boldsymbol\theta)\rangle=\hat B_L\hat E_L\cdots\hat B_1\hat E_1\hat B_0|0\dots 0\rangle,\qquad \hat B_\ell=\prod_{i=0}^{8}\hat R_z(\varphi_{\ell i})\hat R_y(\vartheta_{\ell i}),
+\tag{14}\]</span> and the model distribution is the Born rule&nbsp;(10) of the final state, <span class="math display">\[p_{\boldsymbol\theta}(\boldsymbol s)=|\langle\boldsymbol s|\psi(\boldsymbol\theta)\rangle|^2 .
+\tag{15}\]</span> The parameters <span class="math inline">\(\boldsymbol\theta\)</span> are the <span class="math inline">\(18(L+1)\)</span> rotation angles and the <span class="math inline">\(8L\)</span> (chain) or <span class="math inline">\(12L\)</span> (lattice) entangler angles. The rotations <span class="math inline">\(\hat R_z\)</span> of the last block do not change <span class="math inline">\(p_{\boldsymbol\theta}\)</span>, since a diagonal gate before the measurement only multiplies amplitudes by phases. The depth <span class="math inline">\(L\)</span> counts the entangling layers, and <span class="math inline">\(L=0\)</span> is a product state of independent spins.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/project-03/fig-3.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 3.</strong> Architecture of the Born machine. (a) Site <span class="math inline">\(i\)</span> of the lattice is qubit <span class="math inline">\(i\)</span>, and the measured bit <span class="math inline">\(b_i\)</span> gives the spin <span class="math inline">\(s_i=1-2b_i\)</span>. (b) The eight chain pairs and (c) the 12 lattice bonds on which the entanglers&nbsp;(12) act. Bottom, the circuit&nbsp;(14) with rotation blocks <span class="math inline">\(\ell=0,\dots,L\)</span> and entangling layers <span class="math inline">\(\hat E_1,\dots,\hat E_L\)</span>, the measurement of all qubits, which returns one configuration with probability <span class="math inline">\(p_{\boldsymbol\theta}(\boldsymbol s)\)</span>, and the loss&nbsp;(16) on the training data.</figcaption><p></p>
+</figure>
+</div>
+<p>As an example of one forward pass, consider the two spins of the bond <span class="math inline">\((0,1)\)</span> with all other angles zero, so that the other seven qubits stay in <span class="math inline">\(|0\rangle\)</span>. Block&nbsp;0 applies <span class="math inline">\(\hat R_y(\frac\pi2)\)</span> to both qubits, which gives <span class="math inline">\(\frac12(|0\rangle+|1\rangle)(|0\rangle+|1\rangle)\)</span>, and <span class="math inline">\(\hat R_z(-\frac\pi2)\)</span> to qubit&nbsp;1. The entangler with <span class="math inline">\(\gamma=\frac\pi2\)</span> gives the phase <span class="math inline">\(e^{-i\pi/4}\)</span> to the parallel pairs <span class="math inline">\(00\)</span>, <span class="math inline">\(11\)</span> and <span class="math inline">\(e^{+i\pi/4}\)</span> to the antiparallel pairs <span class="math inline">\(01\)</span>, <span class="math inline">\(10\)</span>. Up to a global phase the two qubits are then in the state <span class="math inline">\(\frac1{\sqrt2}\big(|0\rangle\otimes|+\rangle+i|1\rangle\otimes|-\rangle\big)\)</span> with <span class="math inline">\(|\pm\rangle=(|0\rangle\pm|1\rangle)/\sqrt2\)</span>, where the state of qubit&nbsp;1 depends on that of qubit&nbsp;0. Block&nbsp;1 applies <span class="math inline">\(\hat R_y(-\frac\pi2)\)</span> to qubit&nbsp;1, which maps <span class="math inline">\(|+\rangle\to|0\rangle\)</span> and <span class="math inline">\(|-\rangle\to-|1\rangle\)</span>. The result <span class="math inline">\(\frac1{\sqrt2}(|00\rangle-i|11\rangle)\)</span> gives the two configurations with <span class="math inline">\(s_0=s_1\)</span>, all other spins up, the probability <span class="math inline">\(\frac12\)</span> each, the zero-temperature distribution of a single bond. Its two spins are perfectly correlated although each of them alone is a fair coin. The zero-temperature distribution of the whole lattice, with weight <span class="math inline">\(\frac12\)</span> on all spins up and on all spins down, requires the same correlation among all nine qubits. Every state that produces it has <span class="math inline">\(|\psi(\boldsymbol s)|=1/\sqrt2\)</span> on these two configurations, the Greenberger–Horne–Zeilinger state <span class="math inline">\(\frac1{\sqrt2}(|0\dots 0\rangle+e^{i\chi}|1\dots 1\rangle)\)</span> with some phase <span class="math inline">\(\chi\)</span>, which is entangled across all nine qubits.</p>
+</section>
+<section id="loss-gradients-and-evaluation" class="level3">
+<h3 class="anchored" data-anchor-id="loss-gradients-and-evaluation">1.7&nbsp;Loss, gradients and evaluation</h3>
+<p>The circuit is trained by maximum likelihood, which makes the observed configurations as probable as possible under the model. The negative log-likelihood per sample is <span class="math display">\[\mathcal L(\boldsymbol\theta)=-\frac1{N_s}\sum_{k=1}^{N_s}\ln p_{\boldsymbol\theta}(\boldsymbol s^{(k)})=-\sum_{\boldsymbol s}\hat p(\boldsymbol s)\ln p_{\boldsymbol\theta}(\boldsymbol s),
+\tag{16}\]</span> where the second form groups equal configurations with the empirical distribution&nbsp;(8). Adding and subtracting <span class="math inline">\(\sum_{\boldsymbol s}\hat p\ln\hat p\)</span> gives <span class="math display">\[\mathcal L(\boldsymbol\theta)=\underbrace{\sum_{\boldsymbol s}\hat p(\boldsymbol s)\ln\frac{\hat p(\boldsymbol s)}{p_{\boldsymbol\theta}(\boldsymbol s)}}_{D_{\rm KL}(\hat p\,\|\,p_{\boldsymbol\theta})}\;\underbrace{-\sum_{\boldsymbol s}\hat p(\boldsymbol s)\ln\hat p(\boldsymbol s)}_{H(\hat p)} ,
+\tag{17}\]</span> the Kullback–Leibler divergence&nbsp;[<a href="#ref-kullback">8</a>] of the model from the data plus the Shannon entropy of the data. The divergence is non-negative and vanishes only for <span class="math inline">\(p_{\boldsymbol\theta}=\hat p\)</span>, so <span class="math inline">\(\mathcal L\ge H(\hat p)\)</span>, and the entropy of the data is the floor of the loss. The divergence weights each configuration by its frequency in the data, so a model that gives a frequent configuration a tiny probability pays a large penalty <span class="math inline">\(-\ln p_{\boldsymbol\theta}\)</span>.</p>
+<p>The gradient of <span class="math inline">\(\mathcal L\)</span> with respect to all angles comes from automatic differentiation of the simulated circuit in JAX. On a quantum device the amplitudes are not accessible. There each derivative follows from the parameter-shift rule&nbsp;[<a href="#ref-mitarai">9</a>, <a href="#ref-schuld">10</a>], which holds for every gate <span class="math inline">\(e^{-i\alpha\hat G/2}\)</span> whose generator <span class="math inline">\(\hat G\)</span> has the eigenvalues <span class="math inline">\(\pm1\)</span>, as <span class="math inline">\(\hat Y\)</span>, <span class="math inline">\(\hat Z\)</span> and <span class="math inline">\(\hat Z_i\hat Z_j\)</span> do, <span class="math display">\[\frac{\partial p_{\boldsymbol\theta}(\boldsymbol s)}{\partial\alpha}=\frac12\Big[p_{\boldsymbol\theta}(\boldsymbol s)\big|_{\alpha+\pi/2}-p_{\boldsymbol\theta}(\boldsymbol s)\big|_{\alpha-\pi/2}\Big] ,
+\tag{18}\]</span> with both shifted probabilities estimated from measured bit strings. The parameters are updated by Adam&nbsp;[<a href="#ref-adam">11</a>], a gradient descent whose step for each parameter is scaled by running averages of the gradient and of its square.</p>
+<p>Since the exact <span class="math inline">\(p\)</span> is known, the trained model is judged by the exact divergence <span class="math display">\[D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})=\sum_{\boldsymbol s}p(\boldsymbol s)\ln\frac{p(\boldsymbol s)}{p_{\boldsymbol\theta}(\boldsymbol s)} ,
+\tag{19}\]</span> which is zero only for a perfect model and also counts the errors that the model inherits from the finite sample. A model that ignores the data and returns the uniform distribution <span class="math inline">\(1/512\)</span> has <span class="math inline">\(D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})=9\ln2-H(p)\)</span>, the reference value for a useless model. The exact divergence uses information that a device experiment would not have, so it serves only for evaluation and never for training or for the choice of a run. The negative log-likelihood of an independent test set, a second Metropolis sample, is the quantity that is also available in an experiment. Beyond the divergence, the observables of Section&nbsp;1.3 computed from <span class="math inline">\(p_{\boldsymbol\theta}\)</span>, and from configurations sampled from it, show which physical features the model reproduces.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/project-03/fig-4.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 4.</strong> Course of the project. Exact enumeration gives <span class="math inline">\(p\)</span>, which tests the Metropolis data and the trained model. The data define the loss, the circuit is trained on it, and the configurations measured from the trained circuit give the observables.</figcaption><p></p>
+</figure>
+</div>
+</section>
+<section id="literature" class="level3">
+<h3 class="anchored" data-anchor-id="literature">1.8&nbsp;Literature</h3>
+<p>The Born machine was introduced as a generative model with shallow circuits in Ref.&nbsp;[<a href="#ref-benedetti">1</a>] and trained with gradients from the parameter-shift rule and a kernel-based loss in Ref.&nbsp;[<a href="#ref-liu">2</a>]. Reference&nbsp;[<a href="#ref-cheng">3</a>] compared Born machines with Boltzmann machines from the viewpoint of information theory and entanglement. Reference&nbsp;[<a href="#ref-coyle">4</a>] studied Born machines whose entangling gates are Ising couplings and argued that sampling from them is hard for classical computers. The parameter-shift rule was derived in Refs.&nbsp;[<a href="#ref-mitarai">9</a>, <a href="#ref-schuld">10</a>]. The Ising model was solved on the infinite square lattice by Onsager&nbsp;[<a href="#ref-onsager">5</a>], and the Metropolis algorithm was introduced in Ref.&nbsp;[<a href="#ref-metropolis">6</a>] and generalised in Ref.&nbsp;[<a href="#ref-hastings">7</a>].</p>
+<p>This project trains a Born machine by maximum likelihood on Monte Carlo data of the two-dimensional Ising model, on a lattice small enough for an exact comparison at every temperature. It asks how the temperature of the data, the depth and the connectivity of the circuit and the number of samples decide whether the circuit reproduces the Boltzmann distribution and its physics, including the <span class="math inline">\(Z_2\)</span> symmetry and the two ferromagnetic peaks at low temperature.</p>
+</section>
+</section>
+<section id="tasks" class="level2">
+<h2 class="anchored" data-anchor-id="tasks">2&nbsp;Tasks</h2>
+<p>The eight tasks lead from the exact physics of the small lattice and the data, through the simulator, to the trained Born machine and the factors that limit it. The starter notebook provides the tools outside the subject of the project. These are the lattice and its configurations, the exact distribution and all observables of Section&nbsp;1.3, the Metropolis sampler with the global flip, the empirical distribution and <span class="math inline">\(\tau_{\rm int}\)</span>, the one-qubit gates and their application to a state vector, the diagonal phases of the entanglers, the Adam loop, the initial parameters, sampling from a model and the plotting helpers. The circuit, the loss, the training runs and the analysis are the work of the project. Each training run of 2000 Adam steps takes one to three seconds on a CPU, and all eight tasks of the reference solution together ran in 4.3 minutes on two cores.</p>
+<section id="task-1.-exact-thermodynamics-of-small-lattices" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.-exact-thermodynamics-of-small-lattices">Task 1. Exact thermodynamics of small lattices</h3>
+<p>Every later comparison is made with the exact distribution, so it is computed and tested first. The energies of all 512 configurations follow from the provided helpers. The number of configurations per energy level sums to 512, the lowest energy is <span class="math inline">\(-12J\)</span> with the two ferromagnetic configurations, and at very high temperature <span class="math inline">\(c\,T^2\)</span> approaches <span class="math inline">\(N_b/N\)</span>, where <span class="math inline">\(N_b\)</span> is the number of bonds. The last limit holds because at <span class="math inline">\(T\to\infty\)</span> the products <span class="math inline">\(s_is_j\)</span> of different bonds are independent random signs, so that <span class="math inline">\(\langle E^2\rangle-\langle E\rangle^2\to N_bJ^2\)</span>.</p>
+<p>The figures show <span class="math inline">\(\langle E\rangle/N\)</span>, <span class="math inline">\(c\)</span> and <span class="math inline">\(\langle |m|\rangle\)</span> as functions of <span class="math inline">\(T\)</span> for the open lattices <span class="math inline">\(3\times3\)</span>, <span class="math inline">\(3\times4\)</span> and <span class="math inline">\(4\times4\)</span>, the largest with <span class="math inline">\(65\,536\)</span> configurations, together with <span class="math inline">\(T_c\)</span> of the infinite lattice. A second figure shows the exact <span class="math inline">\(P(m)\)</span> and <span class="math inline">\(C(r)\)</span> of the <span class="math inline">\(3\times3\)</span> lattice at the four temperatures used for training, <span class="math inline">\(T=1.0\)</span>, <span class="math inline">\(1.5\)</span>, <span class="math inline">\(2.3\)</span> and <span class="math inline">\(3.5\)</span>.</p>
+<p>The analysis locates the maximum <span class="math inline">\(T^*\)</span> of <span class="math inline">\(c\)</span> for each lattice and relates its shift and the width of the crossover to the boundaries and to the size. It also places the four training temperatures relative to <span class="math inline">\(T^*\)</span> and describes how the shape of <span class="math inline">\(P(m)\)</span> and the decay of <span class="math inline">\(C(r)\)</span> change between them.</p>
+</section>
+<section id="task-2.-metropolis-data-and-their-validation" class="level3">
+<h3 class="anchored" data-anchor-id="task-2.-metropolis-data-and-their-validation">Task 2. Metropolis data and their validation</h3>
+<p>The circuit learns only from data, so the data must be shown to come from the Boltzmann distribution. Along one long chain at each training temperature, <span class="math inline">\(\tau_{\rm int}\)</span> of equation&nbsp;(7) is measured for <span class="math inline">\(E\)</span>, <span class="math inline">\(|m|\)</span> and <span class="math inline">\(m\)</span>, once with single-spin flips only and once with the global flip. Twenty short single-chain runs at <span class="math inline">\(T=1.0\)</span>, each storing 500 consecutive configurations, show how far the fraction of configurations with <span class="math inline">\(m&gt;0\)</span> scatters with and without the global flip. The binomial error of a fraction from 500 independent samples is about <span class="math inline">\(0.02\)</span>.</p>
+<p>The training and test sets then contain <span class="math inline">\(N_s=5000\)</span> configurations each at the four temperatures, from 50 chains with the global flip after 200 equilibration sweeps, stored every five sweeps. The thinning must exceed <span class="math inline">\(2\tau_{\rm int}\)</span> of the slowest observable. The sample means of <span class="math inline">\(E\)</span> and <span class="math inline">\(|m|\)</span> agree with the exact values within a few standard errors <span class="math inline">\(\sigma/\sqrt{N_s}\)</span>, the fraction with <span class="math inline">\(m&gt;0\)</span> lies within a few binomial errors of <span class="math inline">\(\frac12\)</span>, and the empirical <span class="math inline">\(P(m)\)</span> agrees with the exact one. The total variation distance <span class="math inline">\(\frac12\sum_{\boldsymbol s}|\hat p(\boldsymbol s)-p(\boldsymbol s)|\)</span> of the Metropolis data is close to that of <span class="math inline">\(N_s\)</span> configurations drawn directly from <span class="math inline">\(p\)</span>.</p>
+<p>The analysis explains the temperature dependence of <span class="math inline">\(\tau_{\rm int}(m)\)</span> by the way a single-spin-flip chain moves between the two ferromagnetic peaks, and states what an unbalanced data set would teach a generative model. It also compares the number of distinct configurations in the data with 512 at each temperature.</p>
+</section>
+<section id="task-3.-the-circuit-simulator" class="level3">
+<h3 class="anchored" data-anchor-id="task-3.-the-circuit-simulator">Task 3. The circuit simulator</h3>
+<p>The circuit is tested with chosen parameters before any training, so that a later failure can only come from the training. The function <code>born_probs(params, zz)</code> implements equations&nbsp;(14) and&nbsp;(15). It starts from <span class="math inline">\(|0\dots 0\rangle\)</span>, applies <span class="math inline">\(\hat R_y\)</span> to every qubit with the provided <code>apply_1q</code>, the rotations <span class="math inline">\(\hat R_z\)</span> as one diagonal phase <span class="math inline">\(e^{-i\sum_i\varphi_{\ell i}s_i/2}\)</span>, and the entangling layer as the phase <span class="math inline">\(e^{-i\sum_{(i,j)}\gamma_{\ell,ij}s_is_j/2}\)</span>, computed from the provided arrays <code>ZZ_CHAIN</code> or <code>ZZ_BONDS</code>. It returns the 512 probabilities. Only <code>jax.numpy</code> operations can be differentiated. After the definition, a printed summary lists the rotation blocks, the entangling layers and the number of parameters of both circuits, in agreement with Figure&nbsp;3.</p>
+<p>The probabilities sum to one. With <span class="math inline">\(L=0\)</span> they equal the product <span class="math inline">\(\prod_i\cos^2\frac{\vartheta_{0i}}2\)</span> or <span class="math inline">\(\sin^2\frac{\vartheta_{0i}}2\)</span> for <span class="math inline">\(s_i=+1\)</span> or <span class="math inline">\(-1\)</span>. The forward pass of Section&nbsp;1.6 gives the probability <span class="math inline">\(\frac12\)</span> to the all-up configuration and to the configuration with <span class="math inline">\(s_0=s_1=-1\)</span>. A random circuit agrees with the same circuit built from explicit <span class="math inline">\(512\times512\)</span> Kronecker products of gate matrices, and the derivative of one probability from <code>jax.grad</code> agrees with the parameter-shift rule&nbsp;(18) for rotation and entangler angles, all to numerical precision.</p>
+</section>
+<section id="task-4.-training-at-four-temperatures" class="level3">
+<h3 class="anchored" data-anchor-id="task-4.-training-at-four-temperatures">Task 4. Training at four temperatures</h3>
+<p>The lattice circuit with <span class="math inline">\(L=3\)</span> is trained on the <span class="math inline">\(5000\)</span> Metropolis configurations at each of the four temperatures, from three starts near the all-up configuration with the provided <code>init_params</code>, with Adam at learning rate <span class="math inline">\(0.03\)</span> for 2000 steps. The loss&nbsp;(16) is evaluated with <span class="math inline">\(\hat p\)</span>, so one step costs the same for any <span class="math inline">\(N_s\)</span>. At every step the exact cross entropy <span class="math inline">\(-\sum_{\boldsymbol s}p\ln p_{\boldsymbol\theta}\)</span> is recorded as well, from which <span class="math inline">\(D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})\)</span> follows by subtracting <span class="math inline">\(H(p)\)</span>. The run with the lowest final training loss is kept, a choice that uses no exact information.</p>
+<p>The final loss of every run lies above the entropy <span class="math inline">\(H(\hat p)\)</span> of its data, and the exact divergence of the kept run lies far below the value <span class="math inline">\(9\ln2-H(p)\)</span> of the uniform distribution. The figure shows <span class="math inline">\(D_{\rm KL}(\hat p\,\|\,p_{\boldsymbol\theta})\)</span> and <span class="math inline">\(D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})\)</span> during training of the kept runs, and a table collects the training loss, the test loss and the exact divergence of all runs.</p>
+<p>The analysis compares the difficulty of the four temperatures and the spread over the three starts, and relates the gap between the training and the test loss to the number of distinct configurations found in Task&nbsp;2.</p>
+</section>
+<section id="task-5.-physics-of-the-learned-distributions" class="level3">
+<h3 class="anchored" data-anchor-id="task-5.-physics-of-the-learned-distributions">Task 5. Physics of the learned distributions</h3>
+<p>A small divergence alone does not show which physical features are reproduced. For the kept model at each temperature, <span class="math inline">\(\langle E\rangle\)</span>, <span class="math inline">\(c\)</span>, <span class="math inline">\(\langle |m|\rangle\)</span>, <span class="math inline">\(P(m)\)</span>, <span class="math inline">\(C(r)\)</span> and the fraction <span class="math inline">\(P(m&gt;0)\)</span> are computed exactly from <span class="math inline">\(p_{\boldsymbol\theta}\)</span> and from <span class="math inline">\(5000\)</span> configurations sampled from it, and compared with the exact values and with the data. The figures show <span class="math inline">\(P(m)\)</span> and <span class="math inline">\(C(r)\)</span> of the model against the exact ones at the four temperatures.</p>
+<p>The <span class="math inline">\(Z_2\)</span> symmetry&nbsp;(3) is not built into the circuit. A scatter plot of <span class="math inline">\(p_{\boldsymbol\theta}(-\boldsymbol s)\)</span> against <span class="math inline">\(p_{\boldsymbol\theta}(\boldsymbol s)\)</span> for the 256 pairs of configurations, at the lowest and the highest temperature, shows how well the model respects it, and the asymmetry <span class="math inline">\(A=\frac12\sum_{\boldsymbol s}|p_{\boldsymbol\theta}(\boldsymbol s)-p_{\boldsymbol\theta}(-\boldsymbol s)|\)</span> measures it. The same plot for the training data shows the asymmetry that the finite sample itself contains.</p>
+<p>A model that reproduces one ferromagnetic peak and misses the other is said to suffer mode collapse. At low temperature it would have <span class="math inline">\(P(m&gt;0)\)</span> and <span class="math inline">\(A\)</span> close to one, and its divergence&nbsp;(19) would be large, since the missing peak carries <span class="math inline">\(p\approx0.45\)</span> at <span class="math inline">\(T=1\)</span> and its term <span class="math inline">\(p\ln(p/p_{\boldsymbol\theta})\)</span> grows without bound as <span class="math inline">\(p_{\boldsymbol\theta}\to0\)</span> on that peak. The value <span class="math inline">\(\ln2\)</span> belongs to the reverse divergence <span class="math inline">\(D_{\rm KL}(p_{\boldsymbol\theta}\,\|\,p)\)</span> of a model that doubles one peak and drops the other, a quantity that maximum likelihood does not minimise. To test for it, the circuit is trained at <span class="math inline">\(T=1.0\)</span> on the exact distribution from five starts near the all-up configuration, <span class="math inline">\(|0\dots 0\rangle\)</span>, and from five starts near the uniform distribution. The analysis states whether the two peaks keep equal weights and explains the result from the form of the divergence in the loss&nbsp;(17). It separates the asymmetry inherited from the data from asymmetry created by the training.</p>
+</section>
+<section id="task-6.-depth-and-connectivity-of-the-entanglers" class="level3">
+<h3 class="anchored" data-anchor-id="task-6.-depth-and-connectivity-of-the-entanglers">Task 6. Depth and connectivity of the entanglers</h3>
+<p>The divergences of Task&nbsp;4 contain the noise of the data and the limits of the circuit. Training on the exact distribution, <span class="math inline">\(\hat p=p\)</span>, removes the first and leaves the second. The chain and the lattice circuits are trained with <span class="math inline">\(L=1,\dots,5\)</span> at <span class="math inline">\(T=1.0\)</span>, <span class="math inline">\(2.3\)</span> and <span class="math inline">\(3.5\)</span>, three starts each, and the best and the median exact divergence are plotted against <span class="math inline">\(L\)</span> and against the number of parameters.</p>
+<p>The analysis finds the smallest depth at which each circuit represents the distribution at each temperature and relates it to the distance, counted in entangler pairs, between qubits that are neighbours on the lattice. It explains why the depth needed grows as the temperature falls, using the zero-temperature limit of Section&nbsp;1.6. Runs that stop at a divergence near <span class="math inline">\(\ln2\)</span> are examined through their most probable configurations, and the analysis identifies the distribution they have found.</p>
+<div class="callout-important callout callout-style-default no-icon callout-captioned">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-caption-container flex-fill">
+Minimum for a pass
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><p>Tasks 1 to 6 executed, with every test printed and passed.</p></li>
+<li><p>The lattice circuit with <span class="math inline">\(L=3\)</span> of Task&nbsp;4, averaged over its converged starts, reaches <span class="math inline">\(D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})&lt;0.05\)</span> at every training temperature, and its mean <span class="math inline">\(\langle E\rangle/N\)</span> and <span class="math inline">\(\langle |m|\rangle\)</span> differ from the exact values by less than <span class="math inline">\(0.03\)</span>. A start counts as converged when its final training loss lies less than <span class="math inline">\(0.2\)</span> above the entropy <span class="math inline">\(H(\hat p)\)</span> of the data. At least two starts must converge at each temperature, and further starts with new seeds are added when fewer do.</p></li>
+<li><p>The figures of Tasks 1, 2, 4, 5 and 6, each followed by a short written analysis, and written explanations of the mode-collapse test of Task&nbsp;5 and of the depth needed at low temperature in Task&nbsp;6.</p></li>
+</ol>
+</div>
+</div>
+<p>The minimum earns the grade 4.0, the minimum with a report earns 4.5, and a grade of 5.0 requires all tasks, Tasks&nbsp;1 to&nbsp;8, done end to end in the notebook, together with a very good report.</p>
+</section>
+<section id="task-7.-number-of-samples" class="level3">
+<h3 class="anchored" data-anchor-id="task-7.-number-of-samples">Task 7. Number of samples</h3>
+<p>With finite data the circuit fits <span class="math inline">\(\hat p\)</span>, which differs from <span class="math inline">\(p\)</span> by sampling noise. The lattice circuit with <span class="math inline">\(L=3\)</span> is trained on <span class="math inline">\(N_s=200\)</span>, <span class="math inline">\(1000\)</span>, <span class="math inline">\(5000\)</span> and <span class="math inline">\(20\,000\)</span> Metropolis configurations at <span class="math inline">\(T=1.0\)</span>, <span class="math inline">\(2.3\)</span> and <span class="math inline">\(3.5\)</span>, with three independent data sets for each <span class="math inline">\(N_s\)</span>. The figure shows, against <span class="math inline">\(N_s\)</span>, the exact divergence, the training divergence <span class="math inline">\(D_{\rm KL}(\hat p\,\|\,p_{\boldsymbol\theta})\)</span> and the test estimate <span class="math display">\[\hat D_{\rm test}=\sum_{\boldsymbol s}\hat p_{\rm test}(\boldsymbol s)\ln\frac{p(\boldsymbol s)}{p_{\boldsymbol\theta}(\boldsymbol s)},\]</span> with the divergence after training on the exact distribution from Task&nbsp;6 as the limit <span class="math inline">\(N_s\to\infty\)</span>.</p>
+<p>The estimate <span class="math inline">\(\hat D_{\rm test}\)</span> is the test loss minus the test loss of the exact distribution. Since the mean of <span class="math inline">\(\hat p_{\rm test}\)</span> is <span class="math inline">\(p\)</span>, it has the mean <span class="math inline">\(D_{\rm KL}(p\,\|\,p_{\boldsymbol\theta})\)</span>, as has the test loss minus <span class="math inline">\(H(p)\)</span>, but the subtracted term removes most of the sampling noise of the test set, which does not depend on the model. A training divergence below the exact one signals that the model has learned features of the particular sample. The analysis compares the temperatures at which data are the limiting factor with those at which the circuit is, using the entropy <span class="math inline">\(H(p)\)</span> of Task&nbsp;1 as the number that sets how many configurations carry the probability. It also relates the asymmetry <span class="math inline">\(A\)</span> of the models to the asymmetry of their data.</p>
+</section>
+<section id="task-8.-temperature-scan" class="level3">
+<h3 class="anchored" data-anchor-id="task-8.-temperature-scan">Task 8. Temperature scan</h3>
+<p>The lattice circuit with <span class="math inline">\(L=3\)</span> is trained at ten temperatures between <span class="math inline">\(1.0\)</span> and <span class="math inline">\(4.0\)</span>, on <span class="math inline">\(5000\)</span> Metropolis configurations each and from two starts, and the run with the lower training loss is kept. The exact divergence and the model values of <span class="math inline">\(\langle E\rangle/N\)</span>, <span class="math inline">\(c\)</span> and <span class="math inline">\(\langle |m|\rangle\)</span> are plotted against <span class="math inline">\(T\)</span> together with the exact curves of Task&nbsp;1, and the specific heat of the data is shown for comparison.</p>
+<p>The analysis states where in temperature the model is least accurate, relative to <span class="math inline">\(T^*\)</span>, and compares the error of <span class="math inline">\(c\)</span>, a fluctuation, with the error of <span class="math inline">\(\langle E\rangle\)</span>, a mean.</p>
+</section>
+<section id="ideas-for-further-work" class="level3">
+<h3 class="anchored" data-anchor-id="ideas-for-further-work">Ideas for further work</h3>
+<p>Neither idea is required for any grade.</p>
+<p><em>A <span class="math inline">\(3\times4\)</span> lattice.</em> Twelve qubits have <span class="math inline">\(4096\)</span> basis states, which the same simulator handles in seconds per run. The depth needed by the chain and the lattice entanglers at low temperature on the wider lattice tests the relation between depth and distance found in Task&nbsp;6.</p>
+<p><em>A loss from samples only.</em> The maximum mean discrepancy <span class="math inline">\(\sum_{\boldsymbol s,\boldsymbol s'}[p_{\boldsymbol\theta}(\boldsymbol s)-\hat p(\boldsymbol s)]\,K(\boldsymbol s,\boldsymbol s')\,[p_{\boldsymbol\theta}(\boldsymbol s')-\hat p(\boldsymbol s')]\)</span> with a Gaussian kernel <span class="math inline">\(K\)</span> of the Hamming distance can be estimated from configurations measured on the circuit, without the probabilities <span class="math inline">\(p_{\boldsymbol\theta}(\boldsymbol s)\)</span> that a device does not provide&nbsp;[<a href="#ref-liu">2</a>]. Training with it and testing for mode collapse at low temperature compares a sample-based loss with the likelihood.</p>
+</section>
+</section>
+<section id="report" class="level2">
+<h2 class="anchored" data-anchor-id="report">3&nbsp;Report</h2>
+<p>The report is a short paper in the style of Physical Review A, written in the REVTeX template from the Projects page of the course website. The <em>Introduction</em> states the problem of learning a Boltzmann distribution with a quantum circuit, with citations. The <em>Preliminaries</em> define the Ising energy&nbsp;(1) with its boundaries, the Boltzmann distribution&nbsp;(2) and its symmetry, the observables, the encoding&nbsp;(9) and the Born rule&nbsp;(10). The <em>Methodology</em> describes the Metropolis data, the circuit&nbsp;(14) with its two sets of entanglers, the loss&nbsp;(16) and its relation&nbsp;(17) to the divergence, the gradients and the evaluation by&nbsp;(19). Numerical details (learning rate, steps, seeds, run times) go into an appendix.</p>
+<p>The <em>Results</em> contain at least the exact thermodynamics (Task&nbsp;1), the validation of the data (Task&nbsp;2), the training at four temperatures (Task&nbsp;4), the observables, the symmetry and the mode-collapse test (Task&nbsp;5), and the depth and connectivity study (Task&nbsp;6). They also contain the dependence on the number of samples (Task&nbsp;7) and the temperature scan (Task&nbsp;8). The <em>Conclusions</em> state, without formulas, what limits the Born machine at high and at low temperature. The section <em>Use of AI tools</em> declares which parts were done with an AI language model.</p>
+</section>
+<section id="submission" class="level2">
+<h2 class="anchored" data-anchor-id="submission">4&nbsp;Submission</h2>
+<p>The submission is one ZIP archive named <code>PROJECT_03_SURNAME_NAME.zip</code>, with the surname and the name in capitals and without Polish diacritics. For Jan Kowalski it is <code>PROJECT_03_KOWALSKI_JAN.zip</code>. The archive contains the executed notebook <code>PROJECT_03_KOWALSKI_JAN.ipynb</code>, the report <code>PROJECT_03_KOWALSKI_JAN.pdf</code> and the folder <code>PROJECT_03_KOWALSKI_JAN_report/</code> with the sources of the report. The archive is uploaded through the Dropbox file request given in the course rules. The file request closes on 17 January 2027, the final deadline for every project. Any e-mail about the submission carries the name of the archive as its subject.</p>
+<p>The notebook stores its outputs, runs from top to bottom on a CPU and produces every number and figure of the report. The report is required for the grades 4.5 and 5.0. The rules and the grading are on the page Rules and grading of the Projects section of the course website.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ol type="1">
+<li><p><span id="ref-benedetti"></span>M. Benedetti, D. Garcia-Pintos, O. Perdomo, V. Leyton-Ortega, Y. Nam, and A. Perdomo-Ortiz, A generative modeling approach for benchmarking and training shallow quantum circuits, npj Quantum Inf. <strong>5</strong>, 45 (2019), <a href="https://doi.org/10.1038/s41534-019-0157-8" class="uri">https://doi.org/10.1038/s41534-019-0157-8</a>.</p></li>
+<li><p><span id="ref-liu"></span>J.-G. Liu and L. Wang, Differentiable learning of quantum circuit Born machines, Phys. Rev.&nbsp;A <strong>98</strong>, 062324 (2018), <a href="https://doi.org/10.1103/PhysRevA.98.062324" class="uri">https://doi.org/10.1103/PhysRevA.98.062324</a>.</p></li>
+<li><p><span id="ref-cheng"></span>S. Cheng, J. Chen, and L. Wang, Information perspective to probabilistic modeling: Boltzmann machines versus Born machines, Entropy <strong>20</strong>, 583 (2018), <a href="https://doi.org/10.3390/e20080583" class="uri">https://doi.org/10.3390/e20080583</a>.</p></li>
+<li><p><span id="ref-coyle"></span>B. Coyle, D. Mills, V. Danos, and E. Kashefi, The Born supremacy: quantum advantage and training of an Ising Born machine, npj Quantum Inf. <strong>6</strong>, 60 (2020), <a href="https://doi.org/10.1038/s41534-020-00288-9" class="uri">https://doi.org/10.1038/s41534-020-00288-9</a>.</p></li>
+<li><p><span id="ref-onsager"></span>L. Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, Phys. Rev.&nbsp;<strong>65</strong>, 117 (1944), <a href="https://doi.org/10.1103/PhysRev.65.117" class="uri">https://doi.org/10.1103/PhysRev.65.117</a>.</p></li>
+<li><p><span id="ref-metropolis"></span>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, and E. Teller, Equation of state calculations by fast computing machines, J. Chem. Phys. <strong>21</strong>, 1087 (1953), <a href="https://doi.org/10.1063/1.1699114" class="uri">https://doi.org/10.1063/1.1699114</a>.</p></li>
+<li><p><span id="ref-hastings"></span>W. K. Hastings, Monte Carlo sampling methods using Markov chains and their applications, Biometrika <strong>57</strong>, 97 (1970), <a href="https://doi.org/10.1093/biomet/57.1.97" class="uri">https://doi.org/10.1093/biomet/57.1.97</a>.</p></li>
+<li><p><span id="ref-kullback"></span>S. Kullback and R. A. Leibler, On information and sufficiency, Ann. Math. Stat. <strong>22</strong>, 79 (1951), <a href="https://doi.org/10.1214/aoms/1177729694" class="uri">https://doi.org/10.1214/aoms/1177729694</a>.</p></li>
+<li><p><span id="ref-mitarai"></span>K. Mitarai, M. Negoro, M. Kitagawa, and K. Fujii, Quantum circuit learning, Phys. Rev.&nbsp;A <strong>98</strong>, 032309 (2018), <a href="https://doi.org/10.1103/PhysRevA.98.032309" class="uri">https://doi.org/10.1103/PhysRevA.98.032309</a>.</p></li>
+<li><p><span id="ref-schuld"></span>M. Schuld, V. Bergholm, C. Gogolin, J. Izaac, and N. Killoran, Evaluating analytic gradients on quantum hardware, Phys. Rev.&nbsp;A <strong>99</strong>, 032331 (2019), <a href="https://doi.org/10.1103/PhysRevA.99.032331" class="uri">https://doi.org/10.1103/PhysRevA.99.032331</a>.</p></li>
+<li><p><span id="ref-adam"></span>D. P. Kingma and J. Ba, Adam: A method for stochastic optimization, arXiv:1412.6980 (2014), <a href="https://arxiv.org/abs/1412.6980" class="uri">https://arxiv.org/abs/1412.6980</a>.</p></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  let localAlternateSentinel = 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    target: function(trigger) {
+      return trigger.previousElementSibling;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../projects/project-02.html" class="pagination-link">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Project 2. Data re-uploading circuit against a classical network on measured ANNNI features</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../projects/project-04.html" class="pagination-link">
+        <span class="nav-page-text">Project 4. Variational ground state of the transverse-field Ising chain</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">© 2026 <a href="https://marcinplodzien.github.io/">Marcin Płodzień</a></div>   
+    <div class="nav-footer-right"><a href="https://marcinplodzien.github.io/">Homepage</a> · <a href="mailto:marcin.plodzien@uj.edu.pl">Email</a> · <a href="https://orcid.org/0000-0002-0835-1644">ORCID</a> · <a href="https://scholar.google.com/citations?user=eC9nCmgAAAAJ&amp;hl=en">Scholar</a> · <a href="https://github.com/MarcinPlodzien">GitHub</a></div>
+  </div>
+</footer>
+
+
+
+</body></html>

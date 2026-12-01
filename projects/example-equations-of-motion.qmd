@@ -1,0 +1,254 @@
+---
+title: "Project example: Discovering equations of motion"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lecture [8](../lectures/lecture-08.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+
+[Problem statement (PDF)](files/example-equations-of-motion/example-equations-of-motion-description.pdf){.btn .btn-outline-primary} [Worked solution (pendulum) in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-equations-of-motion/example-equations-of-motion-notebook-pendulum.ipynb){.btn .btn-outline-primary} [Download (pendulum)](files/example-equations-of-motion/example-equations-of-motion-notebook-pendulum.ipynb){.btn .btn-outline-primary download="example-equations-of-motion-notebook-pendulum.ipynb"} [Worked solution (Lorenz) in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-equations-of-motion/example-equations-of-motion-notebook-lorenz.ipynb){.btn .btn-outline-primary} [Download (lorenz)](files/example-equations-of-motion/example-equations-of-motion-notebook-lorenz.ipynb){.btn .btn-outline-primary download="example-equations-of-motion-notebook-lorenz.ipynb"}
+
+::: {.callout-important icon=false}
+## A solved example
+
+
+This problem is solved in full in the two accompanying notebooks, one for the damped pendulum and one for the Lorenz flow, which contain the complete solution with its results. It is not offered for credit. Read the problem and plan your own approach first, then follow the notebooks.
+
+:::
+
+## 1 Introduction
+
+### 1.1 Equations of motion from trajectories
+
+Newton wrote down his laws after Kepler had condensed Tycho Brahe's planetary positions into three short rules. Today cameras, sensors and simulations record trajectories of almost any system, while the step from trajectories to an equation of motion still requires insight. A formula has two advantages over a table of data or a trained network. Its terms name the forces or couplings at work, and it holds wherever the physics it describes holds, also in regions of state space and at times that the measurement never reached.
+
+We discover equations of motion from noisy trajectories of two systems. The first is a damped pendulum, whose equation contains a nonlinear restoring force and a friction term. The second is the Lorenz model of thermal convection \[[3](#ref-lorenz)\], three coupled variables whose quadratic couplings produce chaos. In both cases a neural network first learns the vector field from the data, and sparse regression \[[1](#ref-brunton)\] then searches a library of candidate terms for the few that reproduce the learned field. The result is compared with the true equation. The comparison shows how much noise and how coarse a sampling the method tolerates and how the threshold of the sparse regression is chosen. It also shows how far beyond the training data the formula and the network stay valid.
+
+### 1.2 Vector field and flow
+
+A deterministic system with the state $\mathbf x\in\mathbb R^d$ obeys $$\dot{\mathbf x}=\mathbf F(\mathbf x),
+\tag{1}$$ where the vector field $\mathbf F$ gives the velocity of the state at every point of state space. One vector field fixes every trajectory, at every sampling step and starting time, so learning $\mathbf F$ amounts to learning the dynamics. We integrate equation (1) with the fourth-order Runge--Kutta method (RK4). The method replaces continuous time by discrete steps of length $h$. The integer $n$ counts the steps, so the discrete index $n$ stands for the continuous time $t_n=n\,h$, and $\mathbf x_n$ approximates the exact state $\mathbf x(t_n)=\mathbf x(n\,h)$. One step takes $\mathbf x_n$ to $\mathbf x_{n+1}\approx\mathbf x\big((n+1)\,h\big)=\mathbf x(t_n+h)$: going from $n$ to $n+1$ means advancing the continuous time by $h$. (In the same way, the data below are labelled by $k$ at the times $t_k=k\,\Delta t$.) It evaluates the vector field four times, each time at a trial state built from the previous evaluation, and then combines the four slopes: $$\begin{aligned}
+\mathbf k_1&=\mathbf F(\mathbf x_n), &&\text{slope at the start of the step},\\
+\mathbf k_2&=\mathbf F\big(\mathbf x_n+\tfrac h2\,\mathbf k_1\big), &&\text{slope at the midpoint, reached with }\mathbf k_1,\\
+\mathbf k_3&=\mathbf F\big(\mathbf x_n+\tfrac h2\,\mathbf k_2\big), &&\text{slope at the midpoint, reached with }\mathbf k_2,\\
+\mathbf k_4&=\mathbf F\big(\mathbf x_n+h\,\mathbf k_3\big), &&\text{slope at the end of the step, reached with }\mathbf k_3,\\
+\mathbf x_{n+1}&=\mathbf x_n+\tfrac h6\big(\mathbf k_1+2\mathbf k_2+2\mathbf k_3+\mathbf k_4\big), &&\text{weighted average of the four slopes},
+\end{aligned}
+\tag{2}$$ whose global error falls as $h^4$ with the step $h$. A neural ordinary differential equation (neural ODE) is a network $\mathbf F_{\boldsymbol w}$ with weights $\boldsymbol w$ used as the vector field in equation (1). Its predictions are obtained by integrating the network field with RK4, and its weights are trained by differentiating the integrated states with respect to $\boldsymbol w$.
+
+### 1.3 Data
+
+A trajectory is measured at the times $t_k=k\,\Delta t$, $k=0,1,\dots$, with the sampling step $\Delta t$. Each measured state carries independent Gaussian noise, $$y_{k,i}=x_i(t_k)+a_i\,n_{k,i},\qquad n_{k,i}\sim\mathcal N(0,1),
+\tag{3}$$ where $a_i$ is the noise amplitude of the component $x_i$ and the $n_{k,i}$ are independent standard normal numbers. The true $\mathbf x(t)$ and $\mathbf F$ are known to us, who simulate the data, and hidden from the learner.
+
+### 1.4 Neural ODE trained by multiple shooting
+
+The neural ordinary differential equation (neural ODE) \[[2](#ref-chen)\] replaces $\mathbf F$ by a multilayer perceptron $\mathbf F_{\boldsymbol w}$ with weights $\boldsymbol w$, two hidden layers of $\tanh$ units and a linear output layer. Its prediction $\tilde{\mathbf x}_{\boldsymbol w}(t_{k+m};\mathbf y_k)$ integrates $\dot{\mathbf x}=\mathbf F_{\boldsymbol w}(\mathbf x)$ with RK4 from the measured state $\mathbf y_k$ over $m$ sampling steps. Integrating from $t=0$ over the whole record makes the loss hard to minimise, because a small change of the field shifts the phase of all later points. The record is therefore cut into short segments of $H$ sampling steps that start at measured states, a scheme called multiple shooting \[[4](#ref-kidger)\]. With a minibatch of $B$ random starting indices $k_b$ the loss is $$\mathcal L_A(\boldsymbol w)=\frac{1}{BHd}\sum_{b=1}^{B}\sum_{m=1}^{H}\big\|\tilde{\mathbf x}_{\boldsymbol w}(t_{k_b+m};\mathbf y_{k_b})-\mathbf y_{k_b+m}\big\|^2,
+\tag{4}$$ and its gradient follows from automatic differentiation through the RK4 steps. The data are never differentiated. We call this training route A.
+
+The loss of the true field is finite. Each target carries noise of variance $a_i^2$, and the noise of the starting state, carried along the segment by the flow, adds to it. For a segment so short that the flow neither contracts nor stretches the displacement, the second contribution equals the first, and the loss of the true field is $$\mathcal L_A^{\rm true}\approx\frac2d\sum_{i=1}^da_i^2 .
+\tag{5}$$ A flow that contracts displacements along the segment lowers the second contribution, so in general $\mathcal L_A^{\rm true}$ lies between one and two times the mean noise variance. A trained network that reaches this value has learned what the data determine.
+
+### 1.5 Regression on finite differences
+
+A cheaper training, route B, estimates the velocity from the data by the central difference and fits the network to it, $$\dot{\mathbf y}_k=\frac{\mathbf y_{k+1}-\mathbf y_{k-1}}{2\Delta t},\qquad
+\mathcal L_B(\boldsymbol w)=\frac{1}{Bd}\sum_{b=1}^{B}\big\|\mathbf F_{\boldsymbol w}(\mathbf y_{k_b})-\dot{\mathbf y}_{k_b}\big\|^2 .
+\tag{6}$$ No ODE solver enters the training. The estimate $\dot{\mathbf y}_k$ carries two errors, $$\text{noise error }\frac{a_i}{\sqrt2\,\Delta t},\qquad\text{truncation error }\tfrac16\Delta t^2\,\dddot x_i(t_k).
+\tag{7}$$ The first is the standard deviation of the random part and grows as the sampling becomes finer. The second follows from the Taylor expansion of $\mathbf x(t_k\pm\Delta t)$, is systematic, and grows as the sampling becomes coarser.
+
+### 1.6 Sparse regression over a library of candidate terms
+
+The equations of motion of most physical systems contain few terms, each a simple function of the state. Sparse regression, due to Brunton, Proctor and Kutz \[[1](#ref-brunton)\], offers many plausible functions and asks for the smallest set that reproduces the velocity, in the expectation that the true terms are the ones selected. Figure 1 shows the sequence of steps.
+
+![**Figure 1.** Sequence of steps from the data to the equation. Noisy states are measured at the sampling times. A neural network learns the vector field from them by route A or route B. The library functions are evaluated at the measured states and form the columns of the library matrix, and the network velocities at the same states are the targets of the regression. Thresholded least squares sets most coefficients to zero, and the surviving terms form the discovered equation. The baseline omits the network and uses the finite differences (6) of the data as targets.](figures/example-equations-of-motion/fig-1.png)
+
+**Library and coefficients.** The input is a set of $n$ states $\mathbf y_k$ and, for each component $i=1,\dots,d$, a velocity target $f_{k,i}$ at these states. The target is the network output $F_{\boldsymbol w,i}(\mathbf y_k)$ or, in the baseline, the finite difference $\dot y_{k,i}$. The library is a list of $p$ candidate functions $\phi_1(\mathbf x),\dots,\phi_p(\mathbf x)$ chosen before the fit. Evaluated at the states they form the library matrix $$\Phi_{kj}=\phi_j(\mathbf y_k),\qquad k=1,\dots,n,\quad j=1,\dots,p .
+\tag{8}$$ The output is a coefficient matrix $\Xi$ of size $p\times d$, whose column $\boldsymbol\xi_i$ defines the discovered equation of the component $i$, $$\dot x_i=\sum_{j=1}^{p}\xi_{ji}\,\phi_j(\mathbf x),\qquad S_i=\{j:\xi_{ji}\neq0\},
+\tag{9}$$ where the support $S_i$ lists the terms that the equation contains. The same library serves every component, and the $d$ regressions are independent of each other.
+
+**Normalised columns.** The library columns can differ widely in size, so a coefficient of size one can belong to a large term. We therefore divide every column by its root mean square over the data and every target by its own, $$c_j=\operatorname{rms}_k\,\phi_j(\mathbf y_k)=\Big(\frac1n\sum_k\phi_j(\mathbf y_k)^2\Big)^{1/2},\qquad
+\hat\Phi_{kj}=\frac{\Phi_{kj}}{c_j},\qquad
+\hat\xi_{ji}=\frac{c_j\,\xi_{ji}}{\operatorname{rms}_k f_{k,i}} .
+\tag{10}$$ The normalised coefficient $\hat\xi_{ji}$ is the typical contribution of the term $j$ to the velocity $\dot x_i$, in units of the typical velocity.
+
+**Sparsity penalty and threshold.** The ideal sparse fit minimises, for each component, the squared error plus a cost for every term it keeps, $$\hat{\boldsymbol\xi}_i^{\star}=\arg\min_{\hat{\boldsymbol\xi}}\Big[\frac{1}{2n}\sum_{k=1}^{n}\Big(\frac{f_{k,i}}{\operatorname{rms}(f_i)}-\sum_{j=1}^{p}\hat\Phi_{kj}\hat\xi_j\Big)^2+\mu\,\|\hat{\boldsymbol\xi}\|_0\Big],
+\tag{11}$$ where $\|\hat{\boldsymbol\xi}\|_0$ counts the nonzero entries and $\mu>0$ is the price of one term. This problem is combinatorial. For orthogonal columns of $\hat\Phi$ its solution keeps the least-squares coefficients with $$|\hat\xi_j|\ge\lambda,\qquad\lambda=\sqrt{2\mu},
+\tag{12}$$ because dropping the term $j$ raises the first part of equation (11) by $\tfrac12\hat\xi_j^2$ and saves $\mu$. Sequentially thresholded least squares (STLSQ) \[[1](#ref-brunton)\] applies the same rule to correlated columns in three steps.
+
+(i) All coefficients are fitted by least squares.
+
+(ii) Every coefficient with $|\hat\xi_{ji}|<\lambda$ is set to zero.
+
+(iii) The remaining terms are refitted, and steps (ii) and (iii) repeat until the support no longer changes.
+
+The only free parameter is the threshold $\lambda$. A term survives when its typical contribution to the velocity exceeds the fraction $\lambda$ of the typical velocity.
+
+**Nearly parallel columns.** When two or three library columns are almost proportional to each other on the data, least squares can return large coefficients of opposite sign that cancel, and none of them falls below the threshold. A ridge penalty inside the iteration counteracts this, $$\min_{\hat{\boldsymbol\xi}}\ \sum_k\Big(\frac{f_{k,i}}{\operatorname{rms}(f_i)}-\sum_j\hat\Phi_{kj}\hat\xi_j\Big)^2+\alpha\,n\,\|\hat{\boldsymbol\xi}\|_2^2,
+\tag{13}$$ with the penalty weight $\alpha$, and the final support is refitted without it. The penalty spreads a coefficient evenly over nearly parallel columns, so it can also keep a whole group of such columns alive. Plain STLSQ, $\alpha=0$, is the default here.
+
+**Example.** Four states $x=-1,0,1,2$ of a one-dimensional system are measured with the velocities $f=-2.1,\,0.1,\,1.9,\,4.1$, and the library is $\{1,x,x^2\}$. Least squares on all three columns gives the coefficients $(-0.02,\ 2.04,\ 0.00)$. With a threshold of $0.1$ on these unnormalised coefficients the constant and the quadratic term are removed, and the refit on the column $x$ alone gives $$\dot x=2.03\,x ,
+\tag{14}$$ the law of exponential growth. A threshold of $3$ removes the term $x$ as well and returns $\dot x=0$, so the threshold has to lie between the noise and the smallest true term.
+
+### 1.7 The damped pendulum
+
+The state $\mathbf x=(\theta,\omega)$ holds the angle from the downward vertical and the angular velocity. In units where the small-oscillation frequency is one, $$\dot\theta=\omega,\qquad \dot\omega=-\sin\theta-\gamma\,\omega,\qquad \gamma=0.2,
+\tag{15}$$ with the damping rate $\gamma$. The energy $E=\tfrac12\omega^2-\cos\theta$ decreases at the rate $\dot E=-\gamma\omega^2$, and the divergence of the field, $\partial_\theta\dot\theta+\partial_\omega\dot\omega=-\gamma$, is the constant rate at which areas in the phase plane shrink.
+
+The data are eight trajectories of duration $T=10$ sampled with $\Delta t=0.1$. Their initial states are drawn inside the separatrix, $E<0.9$, so all of them swing and none rotates over the top. The noise has the same amplitude on both components, $a_i=\epsilon$, with $\epsilon=0.01$, $0.03$ and $0.1$. One realisation of the standard normal numbers $n_{k,i}$ of equation (3) is drawn and scaled by the three values of $\epsilon$, so the three data sets differ only in the noise amplitude.
+
+The angle is a periodic coordinate, so the candidate functions of $\theta$ are Fourier modes, while the velocity enters through powers. The periodic library has $p=10$ functions, $$\{\phi_j\}=\{1,\ \omega,\ \omega^2,\ \omega^3,\ \sin\theta,\ \cos\theta,\ \omega\sin\theta,\ \omega\cos\theta,\ \sin2\theta,\ \cos2\theta\},
+\tag{16}$$ with the true supports $S_\theta=\{\omega\}$ and $S_\omega=\{\sin\theta,\omega\}$. It is compared with the polynomial library $$\{\phi_j\}=\{1,\ \theta,\ \omega,\ \theta^2,\ \theta\omega,\ \omega^2,\ \theta^3,\ \theta^2\omega,\ \theta\omega^2,\ \omega^3,\ \sin\theta,\ \cos\theta\},
+\tag{17}$$ which offers the restoring force both as $\sin\theta$ and as a cubic polynomial in $\theta$.
+
+### 1.8 The Lorenz flow
+
+The Lorenz model \[[3](#ref-lorenz)\] is a three-mode truncation of the equations of a fluid layer heated from below, $$\dot x=\sigma(y-x),\qquad \dot y=x(\rho-z)-y,\qquad \dot z=xy-\beta z,\qquad \sigma=10,\ \rho=28,\ \beta=8/3 .
+\tag{18}$$ Here $x$ is the amplitude of the convective rolls, $y$ the temperature difference between rising and falling fluid, and $z$ the deviation of the vertical temperature profile from the linear one. The parameter $\sigma$ is the Prandtl number, the ratio of the kinematic viscosity to the thermal diffusivity. The parameter $\rho$ is the Rayleigh number divided by its critical value, so that convection sets in at $\rho=1$, and $\beta$ is a geometric factor fixed by the aspect ratio of the rolls.
+
+The divergence of the field is $-(\sigma+1+\beta)$ everywhere, so volumes in state space contract at a constant rate, and the trajectories settle onto the butterfly-shaped attractor. On it two nearby states separate on average as $e^{\Lambda t}$, where $\Lambda$ is the largest Lyapunov exponent. For the parameters of equation (18) its value is $\Lambda\approx0.906$ \[[7](#ref-sprott)\], and the Lyapunov time $1/\Lambda$ sets the unit of forecast horizons.
+
+The library consists of all $p=10$ monomials of degree at most two, $$\{\phi_j\}=\{1,\ x,\ y,\ z,\ x^2,\ xy,\ xz,\ y^2,\ yz,\ z^2\},
+\tag{19}$$ so that $\Xi$ has 30 entries, of which seven are nonzero in the true equation. The data are one trajectory on the attractor of duration $T=20$, measured with the sampling step $\Delta t$ and the relative noise level $\eta$. The noise amplitude of equation (3) is then $a_i=\eta\,s_i$, where $s_i$ is the standard deviation of the component $i$ along the noiseless trajectory.
+
+### 1.9 Recovery criterion and validity beyond the data
+
+A discovered coefficient matrix $\Xi$ is compared with the true one, $\Xi^{\rm true}$, through its support and through the relative error of the true coefficients, $$\varepsilon_\xi=\max_{(j,i)\in S^{\rm true}}\frac{|\xi_{ji}-\xi^{\rm true}_{ji}|}{|\xi^{\rm true}_{ji}|},\qquad S^{\rm true}=\{(j,i):\xi^{\rm true}_{ji}\ne0\}.
+\tag{20}$$ The equation counts as recovered when $$S_i=S_i^{\rm true}\ \text{for every component } i\qquad\text{and}\qquad \varepsilon_\xi\le0.05 .
+\tag{21}$$ The first condition asks for the right terms, with none missing and none spurious, and the second bounds the error of the physical constants. Because the noise is random, a recovery statement refers to an average over noise realisations, so the scans of the Lorenz flow report the fraction of recovered data sets over several noise seeds.
+
+Two measures quantify how far a model $\hat{\mathbf F}$, a network or a discovered formula, remains valid. In time, $\hat{\mathbf F}$ is integrated from a given state, and the normalised error and the valid time are $$e(t)=\Big[\frac1d\sum_{i=1}^d\frac{(\hat x_i(t)-x_i(t))^2}{s_i^2}\Big]^{1/2},\qquad t_{\rm v}=\min\{t:e(t)>0.5\},
+\tag{22}$$ quoted for the Lorenz flow in Lyapunov times, $\Lambda t_{\rm v}$. In state space, the fields are compared directly, $$\varepsilon_F(\mathbf x)=\frac{\|\hat{\mathbf F}(\mathbf x)-\mathbf F(\mathbf x)\|}{\|\mathbf F(\mathbf x)\|},\qquad
+D(\mathbf x)=\min_k\Big[\sum_i\frac{(x_i-y_{k,i})^2}{s_i^2}\Big]^{1/2},
+\tag{23}$$ where $D(\mathbf x)$ is the distance of the point $\mathbf x$ from the nearest training state in units of the spread of the data.
+
+### 1.10 Literature
+
+Sparse identification of nonlinear dynamics, the thresholded regression over a library of candidate terms, was introduced in Ref. \[[1](#ref-brunton)\] and applied there to the Lorenz flow \[[3](#ref-lorenz)\] and other systems, with derivatives estimated from the data. A neural ODE \[[2](#ref-chen)\] learns the vector field itself by differentiating through an ODE solver, and multiple shooting keeps its loss tractable \[[4](#ref-kidger)\]. Universal differential equations \[[5](#ref-rackauckas)\] combine known terms of an equation with a learned term and turn the learned term into a formula by sparse regression. The networks are trained with Adam \[[6](#ref-adam)\].
+
+## 2 Tasks
+
+Tasks 1 to 5 treat the damped pendulum and Tasks 6 to 10 the Lorenz flow, from the data and the network to the discovered formula and its validity. The two notebooks implement the data, the perceptron, the RK4 integrator, the Adam trainer, STLSQ and the network trainers that the tasks name. The measured data are stored as a table with one row per measured state and read back before use. For validation the pendulum notebook holds out two whole trajectories and the Lorenz notebook the last five time units of one record, since neighbouring samples of one trajectory are strongly correlated. On a CPU with two threads the pendulum notebook runs in two to four minutes and the Lorenz notebook in four to nine minutes, depending on the load of the machine.
+
+### Task 1. Neural ODE of the pendulum
+
+The network of this task is one of the two whose field the sparse regression turns into a formula in Task 3. Train the neural ODE on the data with $\epsilon=0.01$ by multiple shooting, equation (4), with `train_route_A`. The segments have $H=10$ sampling steps, one time unit, and the model takes one RK4 step per sampling interval.
+
+Plot the training loss against the update number, and the true and the learned field as streamlines over $|\theta|\le\pi$, $|\omega|\le2.4$ with the data on top. Map $\varepsilon_F$ of equation (23) on this grid, and forecast the three test trajectories `IC_TEST` with the learned field.
+
+Two checks validate the network. The loss (4) of the true field on all segments of the same data gives the value that the trained loss approaches, and the two agree to within a factor of about two. The divergence of the learned field at the measured states, from `jax.jacfwd`, has a median close to $-\gamma$. A loss that levels off well above the loss of the true field indicates a poor minimum, and the training is then repeated with another seed or more updates.
+
+Explain the value at which the loss levels off with equation (5), and state what a loss of half that value or of zero would mean. Find the part of the phase plane where the learned field disagrees with the true one and explain why it lies there.
+
+### Task 2. A second network by regression on finite differences
+
+Route B is the cheap alternative to route A, and the comparison of the two explains the design of the Lorenz trainer of Task 9. Compute the central differences (6) at the interior states of every trajectory. Write `train_route_B` by analogy with `train_route_A`, with a sampler of state indices and the loss $\mathcal L_B$, and train a network of the same size for $3000$ updates.
+
+Compare the two routes in one table, with the training time and the median of $\varepsilon_F$ over the measured states. The standard deviation of $\dot{\mathbf y}_k-\mathbf F(\mathbf x(t_k))$ over the data agrees with the noise error of equation (7) when the noise dominates.
+
+State what each route averages over to reduce the noise. Predict the effect of halving $\Delta t$ at fixed $\epsilon$ on each route. Identify which of the two errors of equation (7) a network trained on finite differences can remove.
+
+### Task 3. Sparse regression of the pendulum
+
+This task turns the fields of Tasks 1 and 2 into formulas, and its tools serve every later task. Write `library_pend` for the library (16) and `recovery` for the criterion (21). Apply `discover` at one threshold to three targets at the measured states, the finite differences, the route-B network and the route-A network.
+
+Scan $\lambda$ on a logarithmic grid from $10^{-3}$ to $1$ for each target, and plot the number of active terms and the relative residual $\operatorname{rms}(f-\Phi\boldsymbol\xi)/\operatorname{rms}(f)$ against $\lambda$. Repeat the regression and the scan with the polynomial library (17), and repeat the scan of the finite-difference target with the ridge penalty (13) at $\alpha=0.01$. Write the discovered equations in a table next to equation (15).
+
+With the exact velocities $\mathbf F(\mathbf y_k)$ as targets and a small threshold, STLSQ returns the three true coefficients to numerical precision and no other term. For $\lambda\to0$ every term is active, and for $\lambda$ above one no term is. The network and the library are evaluated at the same measured states, and the columns are normalised as in equation (10).
+
+Explain why $\sin\theta$, $\theta$ and $\theta^3$ compete for the restoring force in the polynomial library, by comparing $\sin\theta$ with the best cubic fit on the range of the data. Explain why a network target is affected differently from the finite differences. Decide whether the periodic library still singles out $\sin\theta$ when all swings have small amplitudes, by examining its columns in that limit. Find what sets the lower and the upper end of the range of thresholds with the correct support.
+
+### Task 4. More noise
+
+Raising the noise shows which target fails first, and it motivates the threshold chosen from the data in Task 8. Train route-A and route-B networks on the data with $\epsilon=0.03$ and $\epsilon=0.1$, and run the regression of the three targets with the periodic library at the threshold of Task 3.
+
+Add the recovery (21) and $\varepsilon_\xi$ of every target and noise level to the table of Task 3, and repeat the threshold scan at $\epsilon=0.1$.
+
+Identify the target that fails first as the noise grows and give the reason. Decide for each failure whether it originates in the network or in the sparse regression.
+
+### Task 5. Formula and network beyond the data
+
+A formula is useful when it holds beyond the data, which is tested here on the pendulum and in Task 10 on the Lorenz flow. Turn a recovered coefficient matrix into a vector field with equation (9). Integrate the true equation, the network and the formula from `IC_TEST` up to $t=30$, and from one initial state above the separatrix, for example $(\theta,\omega)=(0,2.5)$, where the pendulum rotates over the top.
+
+Plot $\theta(t)$ of the three models for both cases, with the angle unwrapped, together with the error $e(t)$ and the valid time of equation (22).
+
+The energy along the trajectory of the discovered formula decreases at the rate $-\hat\gamma\,\omega^2$ with the recovered damping $\hat\gamma$. A small term $(a-b)\,\omega\sin\theta$ remains, where $a$ is the recovered coefficient of $\omega$ in $\dot\theta$ and $-b$ that of $\sin\theta$ in $\dot\omega$.
+
+Explain why a formula learned from swings can predict a rotation that never occurred in the data, and compare with the network.
+
+### Task 6. Data on the attractor
+
+The Lorenz flow is the main test of the method, a chaotic flow whose seven true terms differ widely in size. The notebook integrates equation (18) with RK4 on the fine step $h=10^{-3}$ and discards a transient of 20 time units. It keeps a training record of duration $T=20$ and a noiseless test record of the following 20 time units. The function `measured(dt, eta, seed)` samples the training record at $\Delta t\in\{0.002,0.005,0.01,0.02,0.05\}$ and adds noise of relative level $\eta\in\{0,0.001,0.003,0.01,0.03,0.1\}$.
+
+Plot the attractor with the training data, and one component against time with the noisy samples for the largest $\Delta t$ and $\eta$. Measure the largest Lyapunov exponent with `lyap_max` over $5\times10^4$ RK4 steps of $0.01$ and compare it with the literature value.
+
+Halving $h$ changes the trajectory over the first few time units by much less than the smallest noise. The divergence of the true field, evaluated numerically, equals $-(\sigma+1+\beta)$ at every point.
+
+Find how many Lyapunov times the training window spans and how often the trajectory switches between the two lobes.
+
+### Task 7. The finite-difference baseline
+
+The baseline needs no network, and its recovery map shows where in the $(\Delta t,\eta)$ plane the network of Task 9 is needed. Write `library_lorenz` for the library (19). For every pair $(\eta,\Delta t)$ and the noise seeds $0,1,2$, compute the central differences of the measured record, run `discover` at a fixed threshold and evaluate `recovery`.
+
+Show two maps over the $(\Delta t,\eta)$ plane with `plot_map`, the fraction of recovered data sets and the median of $\varepsilon_\xi$. Estimate $\operatorname{rms}\,\dddot x_i$ from the noiseless fine trajectory and, from equation (7), the sampling step at which the noise and truncation errors are equal.
+
+At $\eta=0$ and the smallest $\Delta t$ the coefficients agree with equation (18) to better than $0.01$ in $\varepsilon_\xi$. The regressions run in double precision with normalised columns and plain STLSQ, since the columns $1$, $z$ and $z^2$ are almost parallel on the attractor.
+
+Explain the failure at the largest $\Delta t$ without noise, and why a given noise level is more harmful at small $\Delta t$. Compare the estimated step of equal errors with the map.
+
+### Task 8. Choice of the threshold
+
+Task 4 shows that a fixed threshold fails as the noise grows, and Task 9 needs a threshold chosen from the data alone. Compute the normalised true coefficients $\hat\xi_{ji}$ of equation (10) from the exact velocities on the noiseless record. For one easy data set and one near the edge of the recovery region of Task 7, scan $\lambda$ from $10^{-3}$ to $1$ and record the number of active terms, the residual and whether the support is correct.
+
+Implement a criterion that chooses $\lambda$ without the true equation. One option fits on the first part of the record and integrates each candidate formula from states of the held-out last part over a fraction of a Lyapunov time. It takes the $\lambda$ with the smallest forecast error and prefers fewer terms when two errors are close. Plot the number of active terms, the residual and the validation error against $\lambda$, and mark the window with the correct support.
+
+A threshold slightly above the smallest normalised true coefficient removes that term in the scan.
+
+Identify the weakest true term and the reason for its small normalised coefficient. Find what sets the lower end of the window and why the window closes as the noise grows. Explain why the residual alone cannot select the threshold.
+
+### Task 9. The network route
+
+This task tests whether a network target recovers the equation where the baseline fails. Five data sets are used, the noise levels $\eta=0.01$, $0.03$ and $0.1$ at $\Delta t=0.01$, and the sampling steps $\Delta t=0.02$ and $0.05$ at $\eta=0.01$. Train a network on each with `train_lorenz_network`, which the notebook builds in four explained steps.
+
+The trainer works on standardised states, $\mathbf z=(\mathbf x-\boldsymbol m)/\mathbf s$ with the mean $\boldsymbol m$ and the spread $\mathbf s$ of the record. It first trains by route B for $20\,000$ updates and then by route A for $600$ updates, with segments of $0.1$ time units integrated by RK4 substeps of at most $0.01$. Every tenth state is held out of the minibatches, and each stage keeps the parameters with the smallest loss on these states. The learned field $\mathbf G_{\boldsymbol w}$ is converted back to the physical variables before the regression, $$\mathbf F_{\boldsymbol w}(\mathbf x)=\mathbf s\odot\mathbf G_{\boldsymbol w}\big((\mathbf x-\boldsymbol m)/\mathbf s\big),
+\tag{24}$$ because a polynomial in $\mathbf z$ has other terms than the same polynomial in $\mathbf x$.
+
+Evaluate the learned field at the measured states and run `discover` with the threshold from the criterion of Task 8, and run the baseline on the same data sets with the same criterion. Make a table of the field error, the number of terms and $\varepsilon_\xi$ of both, and plot $\varepsilon_\xi$ against $\eta$ at $\Delta t=0.01$.
+
+A diagnostic cell of the notebook checks each training. The best held-out loss of the route-A stage lies between $\eta^2$ and about $2.5\,\eta^2$ in standardised units, in accordance with equation (5). The median field error at the measured states falls during the route-A stage. A run that misses these values is restarted from the route-B weights with `init_params` and a smaller learning rate, or with another seed.
+
+Find the part of the $(\Delta t,\eta)$ plane in which the network helps and the error of equation (7) that it removes there. State what limits the network at the highest noise. Compute the divergence of the learned field at the training states and explain why it can differ from $-(\sigma+1+\beta)$ although the field itself is accurate there.
+
+### Task 10. Validity beyond the training data
+
+This task measures how far in time and in state space the formula and the network remain valid. Take one recovered formula of Task 9 and the corresponding network. Forecast with both, and with the true equation, from at least 50 states of the test record over 15 time units. Each forecast is made once from the exact states and once from the same states displaced by noise of level $\eta$. Compute the valid time (22) of every forecast.
+
+The displaced start is the fair comparison, since a real forecast begins at a measured state. The exact start isolates the error of the model. Plot the distributions of $\Lambda t_{\rm v}$ for the models and both kinds of start.
+
+Evaluate $\varepsilon_F$ of both models on the test record, which lies on the attractor, and on points scattered around and far from the attractor, against the distance $D(\mathbf x)$ of equation (23). Integrate both models and the true equation from a few initial states far from the attractor, for example $(x,y,z)=(30,-30,60)$.
+
+The valid time of the true equation with displaced initial states grows by about $1/\Lambda$ when the displacement shrinks by a factor of $e$. A forecast error that has saturated at the size of the attractor has lost the trajectory, so the valid time is read before saturation.
+
+Explain why a formula with the correct terms has a finite valid time, and how the valid time depends on the coefficient error and on the error of the initial state. Compare the field errors of network and formula on the attractor, near it and far from it. State what the formula cannot predict.
+
+### Ideas for further work
+
+*The lasso.* The lasso replaces the hard threshold of STLSQ by a penalty proportional to $\|\hat{\boldsymbol\xi}\|_1$ on the normalised coefficients, which shrinks every coefficient towards zero. A comparison of the supports and of the bias of the surviving coefficients with STLSQ over the noise levels of the Lorenz flow shows which of the two recovers the weakest true term better.
+
+*The Rayleigh number as a variable.* A formula with fixed coefficients describes one value of $\rho$. Trajectories at three values of $\rho$, with $\rho$ added to the state through $\dot\rho=0$ and the library extended by products with $\rho$, make the parameter part of the discovered equation. Such a formula can be tested at a fourth value, for example below the onset of chaos.
+
+## References
+
+1.  []{#ref-brunton}S. L. Brunton, J. L. Proctor, and J. N. Kutz, Discovering governing equations from data by sparse identification of nonlinear dynamical systems, Proc. Natl. Acad. Sci. USA **113**, 3932 (2016), <https://doi.org/10.1073/pnas.1517384113>.
+
+2.  []{#ref-chen}R. T. Q. Chen, Y. Rubanova, J. Bettencourt, and D. Duvenaud, Neural ordinary differential equations, NeurIPS (2018), <https://arxiv.org/abs/1806.07366>.
+
+3.  []{#ref-lorenz}E. N. Lorenz, Deterministic nonperiodic flow, J. Atmos. Sci. **20**, 130 (1963), [https://doi.org/10.1175/1520-0469(1963)020\<0130:DNF\>2.0.CO;2](https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2).
+
+4.  []{#ref-kidger}P. Kidger, On neural differential equations, PhD thesis, University of Oxford (2021), <https://arxiv.org/abs/2202.02435>.
+
+5.  []{#ref-rackauckas}C. Rackauckas, Y. Ma, J. Martensen, C. Warner, K. Zubov, R. Supekar, D. Skinner, A. Ramadhan, and A. Edelman, Universal differential equations for scientific machine learning, arXiv:2001.04385 (2020), <https://arxiv.org/abs/2001.04385>.
+
+6.  []{#ref-adam}D. P. Kingma and J. Ba, Adam: a method for stochastic optimization, arXiv:1412.6980 (2014), <https://arxiv.org/abs/1412.6980>.
+
+7.  []{#ref-sprott}J. C. Sprott, *Chaos and Time-Series Analysis* (Oxford University Press, Oxford, 2003).

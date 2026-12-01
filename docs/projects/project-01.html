@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.2.280">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Deep Learning in Classical and Quantum Physics - Project 1. Physical parameters of an oscillator from its trajectory</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1.6em;
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../projects/project-02.html" rel="next">
+<link href="../projects/index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 20,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit"
+  }
+}</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-dark ">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/course_logo.svg" alt="Deep Learning in Classical and Quantum Physics" class="navbar-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Deep Learning in Classical and Quantum Physics</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page">
+ <span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lectures" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Lectures</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-01.html">
+ <span class="dropdown-text">1 · From Artificial Intelligence to Neural Networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-02.html">
+ <span class="dropdown-text">2 · Elements of Deep Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-03.html">
+ <span class="dropdown-text">3 · Training a Network on MNIST</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-04.html">
+ <span class="dropdown-text">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-05.html">
+ <span class="dropdown-text">5 · Unsupervised Learning and Phase Diagrams without Labels</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-06.html">
+ <span class="dropdown-text">6 · Generative Models: Variational Autoencoders and Disentanglement</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-07.html">
+ <span class="dropdown-text">7 · Time Series: Dynamical Systems, Chaos and Embedding</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-08.html">
+ <span class="dropdown-text">8 · Forecasting Models: Linear, Neural and Physics-Informed</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-09.html">
+ <span class="dropdown-text">9 · Reservoir Computing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-10.html">
+ <span class="dropdown-text">10 · Reinforcement Learning for Quantum State Preparation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-11.html">
+ <span class="dropdown-text">11 · Quantum Information for Newcomers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-12.html">
+ <span class="dropdown-text">12 · Parametrised Quantum Circuits as Variational Ansätze</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-13.html">
+ <span class="dropdown-text">13 · Learning Quantum States and Hamiltonians</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-14.html">
+ <span class="dropdown-text">14 · Energy-Based Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-15.html">
+ <span class="dropdown-text">15 · Neural Quantum States and Entanglement Certification</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-16.html">
+ <span class="dropdown-text">16 · Ground States and Time Evolution with Neural Quantum States</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-17.html">
+ <span class="dropdown-text">17 · Recurrent Neural Network Quantum States</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-hands-on-sessions" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Hands-on sessions</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-hands-on-sessions">    
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-01.html">
+ <span class="dropdown-text">Hands-on session 1 · Working with data and ground-state phase diagrams</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-02.html">
+ <span class="dropdown-text">Hands-on session 2 · Finite-temperature phase diagrams</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-project-examples" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Project examples</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-project-examples">    
+        <li>
+    <a class="dropdown-item" href="../projects/solved.html">
+ <span class="dropdown-text">All project examples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-ising.html">
+ <span class="dropdown-text">Ising phases with a supervised network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-ising-energy.html">
+ <span class="dropdown-text">Learning the Ising energy with a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-inverse-ising.html">
+ <span class="dropdown-text">Ising couplings learned by a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-equations-of-motion.html">
+ <span class="dropdown-text">Discovering equations of motion</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-siamese.html">
+ <span class="dropdown-text">Discovering invariants with siamese networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-rbm.html">
+ <span class="dropdown-text">Thermodynamics with restricted Boltzmann machines</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-potts.html">
+ <span class="dropdown-text">The order of the phase transition in the Potts model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-qgrnn.html">
+ <span class="dropdown-text">Learning quantum dynamics with a quantum graph recurrent network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-scinet-quantum.html">
+ <span class="dropdown-text">SciNet finds how many parameters a quantum state has</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-credit-projects" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Credit projects</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-credit-projects">    
+        <li>
+    <a class="dropdown-item" href="../projects/index.html">
+ <span class="dropdown-text">All credit projects</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-01.html">
+ <span class="dropdown-text">Project 1: Physical parameters of an oscillator from its trajectory</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-02.html">
+ <span class="dropdown-text">Project 2: Data re-uploading circuit against a classical network on measured ANNNI features</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-03.html">
+ <span class="dropdown-text">Project 3: Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-04.html">
+ <span class="dropdown-text">Project 4: Variational ground state of the transverse-field Ising chain</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/rules.html">
+ <span class="dropdown-text">Rules and grading</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/template.html">
+ <span class="dropdown-text">Report template</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../resources.html">
+ <span class="menu-text">Resources</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html">
+ <span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics"><i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://marcinplodzien.github.io/"><i class="bi bi-house" role="img" aria-label="Homepage">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+</ul>
+              <div class="quarto-toggle-container">
+                  <a href="" class="quarto-color-scheme-toggle nav-link" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+              </div>
+              <div id="quarto-search" class="" title="Search"></div>
+          </div> <!-- /navcollapse -->
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+    <div class="container-fluid d-flex justify-content-between">
+      <h1 class="quarto-secondary-nav-title">Project 1. Physical parameters of an oscillator from its trajectory</h1>
+      <button type="button" class="quarto-btn-toggle btn" aria-label="Show secondary navigation">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/course_logo.svg" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+      </div>
+      <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">Start here</a>
+  </div>
+</li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">Lectures</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-01.html" class="sidebar-item-text sidebar-link">1 · From Artificial Intelligence to Neural Networks</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-001-python-matplotlib-pandas.html" class="sidebar-item-text sidebar-link">Lab 001: Python, Matplotlib and Pandas</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-002-numpy.html" class="sidebar-item-text sidebar-link">Lab 002: NumPy, thinking in arrays</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003: PyTorch tensors, devices and layers</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003c-jax.html" class="sidebar-item-text sidebar-link">Lab 003c: JAX, arrays, randomness, compilation, differentiation and vectorisation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003a-trained-networks-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003a: Working with trained networks in PyTorch</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003b-trained-networks-jax.html" class="sidebar-item-text sidebar-link">Lab 003b: Working with trained networks in JAX and Flax NNX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003d-framework-benchmark.html" class="sidebar-item-text sidebar-link">Lab 003d: NumPy, JAX, PyTorch and Keras on the same tasks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/nonlinearity-and-universal-approximation.html" class="sidebar-item-text sidebar-link">Non-linear activations and universal approximation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-02.html" class="sidebar-item-text sidebar-link">2 · Elements of Deep Learning</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-004-automatic-differentiation.html" class="sidebar-item-text sidebar-link">Lab 004: Automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-005-n-pendulum.html" class="sidebar-item-text sidebar-link">Lab 005: The N-link pendulum with SymPy and automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-006-uat-and-minimisers.html" class="sidebar-item-text sidebar-link">Lab 006: Universal approximation and the choice of minimiser</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-007-building-and-training.html" class="sidebar-item-text sidebar-link">Lab 007: Building and training neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-008-analysing-networks.html" class="sidebar-item-text sidebar-link">Lab 008: Analysing a neural network</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-03.html" class="sidebar-item-text sidebar-link">3 · Training a Network on MNIST</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-03/lab-009-mnist.html" class="sidebar-item-text sidebar-link">Lab 009: MNIST, regression versus cross-entropy</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-04.html" class="sidebar-item-text sidebar-link">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-010-ising-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 010: Monte Carlo samples of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-011-cnn-tc.html" class="sidebar-item-text sidebar-link">Lab 011: Tc of the 2D Ising model from the confidence of a CNN</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-012-onsager.html" class="sidebar-item-text sidebar-link">Lab 012: Onsager’s exact solution of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/ising-2d-monte-carlo-and-cnn.html" class="sidebar-item-text sidebar-link">The 2D Ising model and a CNN</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-05.html" class="sidebar-item-text sidebar-link">5 · Unsupervised Learning and Phase Diagrams without Labels</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-016-pca-tsne-clustering.html" class="sidebar-item-text sidebar-link">Lab 016: PCA, t-SNE and clustering in JAX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-017-autoencoders-anomaly-detection.html" class="sidebar-item-text sidebar-link">Lab 017: Autoencoders and anomaly detection</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-018-spin-models-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 018: Classical spin models in JAX, the 2D Ising and the J1–J2 model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-019-ising-without-labels.html" class="sidebar-item-text sidebar-link">Lab 019: The 2D Ising transition without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-020-j1j2-without-labels.html" class="sidebar-item-text sidebar-link">Lab 020: The J1–J2 phase diagram without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-021-xy-without-labels.html" class="sidebar-item-text sidebar-link">Lab 021: The 2D XY model without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-022-gauge-without-labels.html" class="sidebar-item-text sidebar-link">Lab 022: Ising gauge theory without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-023-sk-without-labels.html" class="sidebar-item-text sidebar-link">Lab 023: The SK spin glass without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-029-physics-j1j2.html" class="sidebar-item-text sidebar-link">Lab 029: Physics of the frustrated J1–J2 Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-030-physics-2d-xy.html" class="sidebar-item-text sidebar-link">Lab 030: Physics of the 2D XY model and the Berezinskii–Kosterlitz–Thouless transition</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-031-physics-ising-gauge.html" class="sidebar-item-text sidebar-link">Lab 031: Physics of the Ising lattice gauge theory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-032-physics-sk-spin-glass.html" class="sidebar-item-text sidebar-link">Lab 032: Physics of the Sherrington–Kirkpatrick spin glass</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-06.html" class="sidebar-item-text sidebar-link">6 · Generative Models: Variational Autoencoders and Disentanglement</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-024-vae-cvae.html" class="sidebar-item-text sidebar-link">Lab 024: Variational and conditional autoencoders</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-025-cvae-physics.html" class="sidebar-item-text sidebar-link">Lab 025: Synthetic spin configurations from a conditional VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-026-beta-vae.html" class="sidebar-item-text sidebar-link">Lab 026: Disentangled representations and the β-VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-028-trajectories.html" class="sidebar-item-text sidebar-link">Lab 028: Physical parameters from trajectories</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-027-galaxy-morphology.html" class="sidebar-item-text sidebar-link">Lab 027: Galaxy morphology with a β-VAE</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-07.html" class="sidebar-item-text sidebar-link">7 · Time Series: Dynamical Systems, Chaos and Embedding</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-07/lab-033-signal-characterisation.html" class="sidebar-item-text sidebar-link">Lab 033: Signal characterisation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-08.html" class="sidebar-item-text sidebar-link">8 · Forecasting Models: Linear, Neural and Physics-Informed</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-034-linear-models-nvar.html" class="sidebar-item-text sidebar-link">Lab 034: Forecasting with linear models and NVAR</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-035-koopman.html" class="sidebar-item-text sidebar-link">Lab 035: Lifting and the Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-036-recurrent-networks.html" class="sidebar-item-text sidebar-link">Lab 036: Recurrent neural networks and reservoirs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-037-mlp-forecaster.html" class="sidebar-item-text sidebar-link">Lab 037: MLP forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-038-rnn-forecaster.html" class="sidebar-item-text sidebar-link">Lab 038: RNN forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-039-lstm-forecaster.html" class="sidebar-item-text sidebar-link">Lab 039: LSTM forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-041-pinn.html" class="sidebar-item-text sidebar-link">Lab 041: Physics-informed neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-042-neural-ode.html" class="sidebar-item-text sidebar-link">Lab 042: Neural ordinary differential equations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-043-pendulum-friction.html" class="sidebar-item-text sidebar-link">Lab 043: Pendulum with unknown friction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-044-predator-prey.html" class="sidebar-item-text sidebar-link">Lab 044: Predator–prey with unknown interaction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-045-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Lab 045: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-01-rossler-oscillators.html" class="sidebar-item-text sidebar-link">Exercise 01: Rössler system and superimposed oscillators</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-02-stock-market-returns.html" class="sidebar-item-text sidebar-link">Exercise 02: Stock market returns</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-03-koopman.html" class="sidebar-item-text sidebar-link">Exercise 03: Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-04-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Exercise 04: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-09.html" class="sidebar-item-text sidebar-link">9 · Reservoir Computing</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-046-echo-state-networks.html" class="sidebar-item-text sidebar-link">Lab 046: Echo state networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-047-quantum-reservoir-computing.html" class="sidebar-item-text sidebar-link">Lab 047: Quantum reservoir computing</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-049-reservoir-climate.html" class="sidebar-item-text sidebar-link">Lab 049: Weather and climate of an echo state network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-050-cellular-automaton-reservoir.html" class="sidebar-item-text sidebar-link">Lab 050: Cellular automaton reservoir</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-10.html" class="sidebar-item-text sidebar-link">10 · Reinforcement Learning for Quantum State Preparation</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-063-bellman-from-experience.html" class="sidebar-item-text sidebar-link">Lab 063: Bellman equations from sampled experience</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-061-cartpole.html" class="sidebar-item-text sidebar-link">Lab 061: Balancing a pole on a cart</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-062-lunarlander.html" class="sidebar-item-text sidebar-link">Lab 062: Landing with discrete engine commands</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-057-ghz-w-dicke-target-states.html" class="sidebar-item-text sidebar-link">Lab 057: GHZ, W and Dicke target states</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-058-finite-budget-ghz.html" class="sidebar-item-text sidebar-link">Lab 058: Finite-budget GHZ compilation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-059-continuous-angles.html" class="sidebar-item-text sidebar-link">Lab 059: Continuous angles with REINFORCE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-060-cavity-checks.html" class="sidebar-item-text sidebar-link">Lab 060: Cavity feedback checks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-056a-pendulum-planning.html" class="sidebar-item-text sidebar-link">Lab 056a: Pendulum swing-up by planning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-052-quantum-circuit-compilation.html" class="sidebar-item-text sidebar-link">Lab 052: Quantum circuit compilation (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-055-continuous-state-compilation.html" class="sidebar-item-text sidebar-link">Lab 055: Compilation with continuous angles (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-054-quantum-state-preparation.html" class="sidebar-item-text sidebar-link">Lab 054: Preparation with Hamiltonian evolutions (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-053-fock-state-cavity.html" class="sidebar-item-text sidebar-link">Lab 053: One photon in a leaky cavity (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-056-pendulum-swing-up.html" class="sidebar-item-text sidebar-link">Lab 056: Pendulum swing-up with Q-learning (full study)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-11.html" class="sidebar-item-text sidebar-link">11 · Quantum Information for Newcomers</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-064-one-qubit.html" class="sidebar-item-text sidebar-link">Lab 064: One qubit, measurements and gates as rotations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-065-two-spin-register.html" class="sidebar-item-text sidebar-link">Lab 065: The two-spin register</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-066-density-matrices-noise.html" class="sidebar-item-text sidebar-link">Lab 066: Density matrices, measurement and noise</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-066a-allows-and-forbids.html" class="sidebar-item-text sidebar-link">Lab 066a: What quantum information allows and forbids</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-067-atom-light-qubit.html" class="sidebar-item-text sidebar-link">Lab 067: An atom in laser light as a qubit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-068-interacting-qubits-gates.html" class="sidebar-item-text sidebar-link">Lab 068: Interactions and two-qubit gates</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-12.html" class="sidebar-item-text sidebar-link">12 · Parametrised Quantum Circuits as Variational Ansätze</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-068t-quantum-toolbox.html" class="sidebar-item-text sidebar-link">Lab 068T: Quantum toolbox (recap of Lecture 11)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-069-circuits-gradients.html" class="sidebar-item-text sidebar-link">Lab 069: Parametrised circuits and their gradients</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-069a-spsa-adam.html" class="sidebar-item-text sidebar-link">Lab 069a: SPSA and Adam with few circuit runs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070-vqe-ansatz.html" class="sidebar-item-text sidebar-link">Lab 070: VQE and the choice of ansatz</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070a-xxz-phase-diagram.html" class="sidebar-item-text sidebar-link">Lab 070a: VQE phase diagram of the XXZ chain in a field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070b-quantum-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070b: Quantum autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070c-qcnn.html" class="sidebar-item-text sidebar-link">Lab 070c: Quantum convolutional neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070d-qgrnn.html" class="sidebar-item-text sidebar-link">Lab 070d: Quantum graph recurrent neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070e-xyz-three-ansatze.html" class="sidebar-item-text sidebar-link">Lab 070e: VQE for the XYZ chain, three ansätze</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070f-circuit-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070f: Quantum circuit autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-071a-random-states.html" class="sidebar-item-text sidebar-link">Lab 071a: Random states and typicality</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-071-barren-plateaus.html" class="sidebar-item-text sidebar-link">Lab 071: Barren plateaus</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-072-born-machine.html" class="sidebar-item-text sidebar-link">Lab 072: Modelling probabilities with a quantum circuit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073a-data-reuploading.html" class="sidebar-item-text sidebar-link">Lab 073a: Data re-uploading classifier</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073b-quantum-kernels.html" class="sidebar-item-text sidebar-link">Lab 073b: Quantum kernels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073-qubo-qaoa.html" class="sidebar-item-text sidebar-link">Lab 073: QUBO and QAOA (at home)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-13.html" class="sidebar-item-text sidebar-link">13 · Learning Quantum States and Hamiltonians</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-074-state-tomography.html" class="sidebar-item-text sidebar-link">Lab 074: Quantum state tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-075-classical-shadows.html" class="sidebar-item-text sidebar-link">Lab 075: Classical shadows</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-076-nn-tomography.html" class="sidebar-item-text sidebar-link">Lab 076: Neural-network tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-077-hamiltonian-learning.html" class="sidebar-item-text sidebar-link">Lab 077: Hamiltonian learning</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-14.html" class="sidebar-item-text sidebar-link">14 · Energy-Based Models</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-078a-memory-of-images.html" class="sidebar-item-text sidebar-link">Lab 078a: Memory of images</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-078-hopfield.html" class="sidebar-item-text sidebar-link">Lab 078: The Hopfield network as an associative memory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-079-rbm-ising.html" class="sidebar-item-text sidebar-link">Lab 079: A restricted Boltzmann machine trained on Ising configurations</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-15.html" class="sidebar-item-text sidebar-link">15 · Neural Quantum States and Entanglement Certification</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-15/lab-080-rbm-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 080: A restricted Boltzmann machine as the wave function of a spin chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-15/lab-081-entanglement-depth.html" class="sidebar-item-text sidebar-link">Lab 081: Entanglement depth from cut networks</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-16.html" class="sidebar-item-text sidebar-link">16 · Ground States and Time Evolution with Neural Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-16/lab-080b-rbm-ground-state.html" class="sidebar-item-text sidebar-link">Lab 080b: Training a restricted Boltzmann machine towards the ground state</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-16/lab-088-nqs-ground-state-time-evolution.html" class="sidebar-item-text sidebar-link">Lab 088: Ground state and time evolution of a neural quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-17.html" class="sidebar-item-text sidebar-link">17 · Recurrent Neural Network Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-18" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-17/lab-089-rnn-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 089: Recurrent neural network quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="false">Hands-on sessions</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-19" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-01.html" class="sidebar-item-text sidebar-link">Hands-on session 1 · Working with data and ground-state phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-20" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-00/session-00a-ising-data-management.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1a: Working with an Ising data set</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-00/session-00b-experiment-practice.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1b: Experiment practice in deep learning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-01/session-01-einsum-quantum-many-body.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 2: A toolkit for many-qubit simulation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-02/session-02-xxz-transverse-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 3: Phase diagram of the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-03/session-03-starter-j1j2-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 4: Starter notebook for the J1–J2 chain in a magnetic field</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-02.html" class="sidebar-item-text sidebar-link">Hands-on session 2 · Finite-temperature phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-21" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-04/session-04-xxz-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 1: Finite temperature: the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-05/session-05-starter-j1j2-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 2: Starter notebook for the J1–J2 chain at finite temperature</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../projects/solved.html" class="sidebar-item-text sidebar-link">Project examples</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-22" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising phases with a supervised network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-ising-energy.html" class="sidebar-item-text sidebar-link">Project example: Learning the Ising energy with a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-inverse-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising couplings learned by a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-equations-of-motion.html" class="sidebar-item-text sidebar-link">Project example: Discovering equations of motion</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-siamese.html" class="sidebar-item-text sidebar-link">Project example: Discovering invariants with siamese networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-rbm.html" class="sidebar-item-text sidebar-link">Project example: Thermodynamics with restricted Boltzmann machines</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-potts.html" class="sidebar-item-text sidebar-link">Project example: The order of the phase transition in the Potts model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-qgrnn.html" class="sidebar-item-text sidebar-link">Project example: Learning quantum dynamics with a quantum graph recurrent network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-scinet-quantum.html" class="sidebar-item-text sidebar-link">Project example: SciNet finds how many parameters a quantum state has</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../projects/index.html" class="sidebar-item-text sidebar-link">Credit projects</a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-23" aria-expanded="true">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-23" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-01.html" class="sidebar-item-text sidebar-link active">Project 1. Physical parameters of an oscillator from its trajectory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-02.html" class="sidebar-item-text sidebar-link">Project 2. Data re-uploading circuit against a classical network on measured ANNNI features</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-03.html" class="sidebar-item-text sidebar-link">Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-04.html" class="sidebar-item-text sidebar-link">Project 4. Variational ground state of the transverse-field Ising chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/rules.html" class="sidebar-item-text sidebar-link">Rules and grading</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/template.html" class="sidebar-item-text sidebar-link">Report template</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resources.html" class="sidebar-item-text sidebar-link">Resources</a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">About</a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#parameters-from-a-measured-trajectory" id="toc-parameters-from-a-measured-trajectory" class="nav-link active" data-scroll-target="#parameters-from-a-measured-trajectory">1&nbsp;Parameters from a measured trajectory</a></li>
+  <li><a href="#the-damped-harmonic-oscillator" id="toc-the-damped-harmonic-oscillator" class="nav-link" data-scroll-target="#the-damped-harmonic-oscillator">2&nbsp;The damped harmonic oscillator</a></li>
+  <li><a href="#the-data" id="toc-the-data" class="nav-link" data-scroll-target="#the-data">3&nbsp;The data</a></li>
+  <li><a href="#the-least-squares-fit" id="toc-the-least-squares-fit" class="nav-link" data-scroll-target="#the-least-squares-fit">4&nbsp;The least-squares fit</a></li>
+  <li><a href="#the-network" id="toc-the-network" class="nav-link" data-scroll-target="#the-network">5&nbsp;The network</a></li>
+  <li><a href="#data-sets-error-measures-and-success-criteria" id="toc-data-sets-error-measures-and-success-criteria" class="nav-link" data-scroll-target="#data-sets-error-measures-and-success-criteria">6&nbsp;Data sets, error measures and success criteria</a></li>
+  <li><a href="#tasks" id="toc-tasks" class="nav-link" data-scroll-target="#tasks">7&nbsp;Tasks</a></li>
+  <li><a href="#the-report" id="toc-the-report" class="nav-link" data-scroll-target="#the-report">8&nbsp;The report</a></li>
+  <li><a href="#submission" id="toc-submission" class="nav-link" data-scroll-target="#submission">9&nbsp;Submission</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><div><i class="bi bi-github"></i></div><div class="action-links"><p><a href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/project-01.qmd" class="toc-action">View source</a></p></div></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title d-none d-lg-block">Project 1. Physical parameters of an oscillator from its trajectory</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+</header>
+
+<p>This project builds on Lecture <a href="../lectures/lecture-06.html">6</a>. The rules and the grading are on the page <a href="../projects/rules.html">Rules and grading</a>, and the report is written in the <a href="../projects/template.html">report template</a>. The text below is the project description; the PDF has the same content.</p>
+<p><a href="files/project-01/project-01-description.pdf" class="btn btn-outline-primary">Description (PDF)</a> <a href="https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-01/project-01-starter.ipynb" class="btn btn-outline-primary">Starter notebook in Colab</a> <a href="files/project-01/project-01-starter.ipynb" class="btn btn-outline-primary" download="project-01-starter.ipynb">Download the starter notebook</a></p>
+<section id="parameters-from-a-measured-trajectory" class="level2">
+<h2 class="anchored" data-anchor-id="parameters-from-a-measured-trajectory">1&nbsp;Parameters from a measured trajectory</h2>
+<p>The recorded motion of a damped oscillator, such as a pendulum in air or a resonant circuit, carries two numbers of interest, the frequency of the oscillation and the rate at which it dies out. The classical way to obtain them starts from the solution of the equation of motion. Its parameters are adjusted until the curve passes as close as possible to the measured points. Such a least-squares fit runs anew for every record and needs a starting point, and the iteration used for nonlinear models goes back to Levenberg&nbsp;[<a href="#ref-levenberg">2</a>] and Marquardt&nbsp;[<a href="#ref-marquardt">3</a>].</p>
+<p>A neural network trained once on many simulated records with known parameters returns the parameters of a new record in one evaluation. Networks of this kind have read physical parameters from oscillator trajectories, among them the spring constant and the damping&nbsp;[<a href="#ref-iten">1</a>]. A trained network gives an estimate without an uncertainty, and an ensemble of networks trained from different initial weights is one way to attach one&nbsp;[<a href="#ref-ensembles">6</a>].</p>
+<p>The project builds both estimators for the damped harmonic oscillator and compares them on the same simulated data. It determines the physical regime, the noise level and the observation window in which each estimator is the better one, and relates the answer to the physics of the oscillator. It also finds where the trained network fails, in particular outside the range of its training data.</p>
+</section>
+<section id="the-damped-harmonic-oscillator" class="level2">
+<h2 class="anchored" data-anchor-id="the-damped-harmonic-oscillator">2&nbsp;The damped harmonic oscillator</h2>
+<p>A particle of mass <span class="math inline">\(m\)</span> on a spring of stiffness <span class="math inline">\(k\)</span> feels the restoring force <span class="math inline">\(-kx\)</span>, where <span class="math inline">\(x\)</span> is the displacement from equilibrium. In a viscous medium it also feels a friction force proportional to its velocity, which we write as <span class="math inline">\(-m\gamma\dot x\)</span>. Dividing Newton’s equation by <span class="math inline">\(m\)</span> gives <span class="math display">\[\ddot x=-\omega^2x-\gamma\dot x,\qquad \omega=\sqrt{k/m}.
+\tag{1}\]</span> The angular frequency <span class="math inline">\(\omega\)</span> is the frequency of the oscillator without friction. The damping rate <span class="math inline">\(\gamma\)</span> is the inverse of the time in which friction alone reduces the velocity of a free particle by the factor <span class="math inline">\(e\)</span>. Both have the unit of an inverse time, and we measure time in units in which <span class="math inline">\(\omega\)</span> is of order one. A trajectory is fixed by the two parameters <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> and by the initial position <span class="math inline">\(x_0=x(0)\)</span> and velocity <span class="math inline">\(v_0=\dot x(0)\)</span>.</p>
+<p>Equation&nbsp;(1) is linear, so we look for solutions <span class="math inline">\(x=e^{\lambda t}\)</span>. The ansatz gives <span class="math inline">\(\lambda^2+\gamma\lambda+\omega^2=0\)</span>, with the two roots <span class="math display">\[\lambda_\pm=-\frac\gamma2\pm\sqrt{\frac{\gamma^2}{4}-\omega^2}.
+\tag{2}\]</span> For <span class="math inline">\(\gamma&lt;2\omega\)</span> the roots are complex and the particle oscillates. For <span class="math inline">\(\gamma&gt;2\omega\)</span> they are real and negative and the particle relaxes without oscillating. Combining the two exponentials so that the initial conditions hold, with the abbreviation <span class="math inline">\(c=v_0+\gamma x_0/2\)</span>, gives <span class="math display">\[x(t)=e^{-\gamma t/2}\times\begin{cases}
+x_0\cos\omega_dt+\dfrac{c}{\omega_d}\sin\omega_dt, &amp; \omega_d=\sqrt{\omega^2-\gamma^2/4},\quad \gamma&lt;2\omega\ \text{(underdamped)},\\[8pt]
+x_0+c\,t, &amp; \gamma=2\omega\ \text{(critically damped)},\\[4pt]
+x_0\cosh\kappa t+\dfrac{c}{\kappa}\sinh\kappa t, &amp; \kappa=\sqrt{\gamma^2/4-\omega^2},\quad \gamma&gt;2\omega\ \text{(overdamped)}.
+\end{cases}
+\tag{3}\]</span> Each line satisfies equation&nbsp;(1), and the function and its derivative at <span class="math inline">\(t=0\)</span> reproduce <span class="math inline">\(x_0\)</span> and <span class="math inline">\(v_0\)</span>.</p>
+<p>In the underdamped regime the particle oscillates with the damped frequency <span class="math inline">\(\omega_d\)</span>, slightly below <span class="math inline">\(\omega\)</span>, inside the envelope <span class="math inline">\(\pm e^{-\gamma t/2}\)</span> (Figure&nbsp;1(a)). The frequency sets the spacing <span class="math inline">\(\pi/\omega_d\)</span> of the zero crossings, and <span class="math inline">\(\gamma\)</span> sets how fast the amplitude decays. In the overdamped regime the particle creeps back to <span class="math inline">\(x=0\)</span> without oscillating. At fixed <span class="math inline">\(\omega\)</span> the slowest decay rate is <span class="math inline">\(\gamma/2\)</span> below critical damping and <span class="math inline">\(|\lambda_+|\)</span> above it, and it is largest at <span class="math inline">\(\gamma=2\omega\)</span>. The critically damped particle therefore returns fastest among the motions without oscillation.</p>
+<p>The trajectory changes smoothly across the critical line, although the formula switches there. For <span class="math inline">\(\omega_d\to0\)</span> the underdamped line tends to the critical one because <span class="math inline">\(\cos\omega_dt\to1\)</span> and <span class="math inline">\(\sin(\omega_dt)/\omega_d\to t\)</span>, and the overdamped line does the same for <span class="math inline">\(\kappa\to0\)</span>. We describe the regime by the damping ratio <span class="math display">\[\zeta=\frac{\gamma}{2\omega},
+\tag{4}\]</span> which is smaller than one for underdamped, equal to one for critically damped and larger than one for overdamped motion.</p>
+<p><strong>Strong damping.</strong>&nbsp;For <span class="math inline">\(\gamma\gg\omega\)</span> the two roots&nbsp;(2) are very different. Expanding the square root gives <span class="math display">\[\lambda_+\approx-\frac{\omega^2}{\gamma}\Big(1+\frac{\omega^2}{\gamma^2}\Big),\qquad \lambda_-\approx-\gamma .
+\tag{5}\]</span> The fast part of the motion, <span class="math inline">\(e^{\lambda_-t}\)</span>, is over after a time of order <span class="math inline">\(1/\gamma\)</span>. Afterwards the particle relaxes as <span class="math display">\[x(t)\approx\Big(x_0+\frac{v_0}{\gamma}\Big)\,e^{\lambda_+t}.
+\tag{6}\]</span> To leading order such a trajectory depends on <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> only through the combination <span class="math inline">\(\omega^2/\gamma\)</span>. The two parameters enter separately through three small effects, the short initial transient, the shift <span class="math inline">\(v_0/\gamma\)</span> of the amplitude and the relative correction <span class="math inline">\(\omega^2/\gamma^2\)</span> of the rate. A measurement deep in the overdamped regime therefore determines <span class="math inline">\(\omega^2/\gamma\)</span> well and each of <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> poorly.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/project-01/fig-1.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 1.</strong> (a) Exact solutions&nbsp;(3) for <span class="math inline">\(\omega=1.5\)</span>, <span class="math inline">\(x_0=1\)</span>, <span class="math inline">\(v_0=0\)</span> and three damping rates. The dotted lines are the envelope <span class="math inline">\(\pm e^{-\gamma t/2}\)</span> of the underdamped curve. (b) The parameter plane. The shaded rectangle is the range of the training data, and the line <span class="math inline">\(\gamma=2\omega\)</span> separates oscillating from creeping trajectories. The <span class="math inline">\(\gamma\)</span> axis is logarithmic. (c) One trajectory of the data set, the exact solution and the <span class="math inline">\(100\)</span> measured positions with noise of standard deviation <span class="math inline">\(\sigma=0.03\)</span>.</figcaption><p></p>
+</figure>
+</div>
+</section>
+<section id="the-data" class="level2">
+<h2 class="anchored" data-anchor-id="the-data">3&nbsp;The data</h2>
+<p>The frequency <span class="math inline">\(\omega\)</span> of every trajectory is uniform in <span class="math inline">\([1,2]\)</span>. The damping rate <span class="math inline">\(\gamma\)</span> is log-uniform in <span class="math inline">\([0.2,6]\)</span>, which means that <span class="math inline">\(\ln\gamma\)</span> is uniform, so that every factor of two in the damping is equally represented. The initial position <span class="math inline">\(x_0\)</span> is uniform in <span class="math inline">\([0.5,1.5]\)</span> and the initial velocity <span class="math inline">\(v_0\)</span> is uniform in <span class="math inline">\([-0.5,0.5]\)</span>. Figure&nbsp;1(b) shows which part of this range is overdamped.</p>
+<p>The position is measured at the <span class="math inline">\(n=100\)</span> times <span class="math inline">\(t_i=0.06\,(i-1)\)</span>, <span class="math inline">\(i=1,\dots,100\)</span>. The observation window <span class="math inline">\([0,5.94]\)</span> contains about two oscillation periods for the fastest oscillators and less than one for the slowest. The noise is an independent Gaussian measurement error of every recorded position, <span class="math display">\[x_i=x(t_i;\boldsymbol\theta)+\sigma\xi_i,\qquad \xi_i\sim\mathcal N(0,1),\qquad \boldsymbol\theta=(\omega,\gamma,x_0,v_0),
+\tag{7}\]</span> where <span class="math inline">\(x(t;\boldsymbol\theta)\)</span> is the exact solution&nbsp;(3) and <span class="math inline">\(\sigma\)</span> is the noise level. We use <span class="math inline">\(\sigma=0.03\)</span> unless stated otherwise, a small but visible perturbation of a signal of order one (Figure&nbsp;1(c)).</p>
+<p>The function <code>make_data(n, sigma, seed)</code> of the starter returns such trajectories as an array <span class="math inline">\(\mathsf X\)</span> with one row per trajectory. It also returns an array <span class="math inline">\(\mathsf F\)</span> of their true parameters with the columns <span class="math inline">\((\omega,\gamma,x_0,v_0)\)</span>. The initial conditions also shape the trajectory, but only <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> are properties of the oscillator, so the estimators report these two.</p>
+</section>
+<section id="the-least-squares-fit" class="level2">
+<h2 class="anchored" data-anchor-id="the-least-squares-fit">4&nbsp;The least-squares fit</h2>
+<p>The fit chooses the parameters for which the exact solution passes closest to the measured points <span class="math inline">\((x_1,\dots,x_n)\)</span> of one trajectory. The distance is the sum of squared differences, <span class="math display">\[S(\boldsymbol\theta)=\sum_{i=1}^{n}\big[x_i-x(t_i;\boldsymbol\theta)\big]^2,\qquad \hat{\boldsymbol\theta}_{\rm fit}=\arg\min_{\boldsymbol\theta}S(\boldsymbol\theta).
+\tag{8}\]</span> All four parameters are fitted, also <span class="math inline">\(x_0\)</span> and <span class="math inline">\(v_0\)</span>, because the curve cannot pass through the points without them. For the Gaussian noise of equation&nbsp;(7) the minimum of <span class="math inline">\(S\)</span> is the maximum-likelihood estimate.</p>
+<p><strong>Levenberg–Marquardt minimisation.</strong>&nbsp;The function <code>scipy.optimize.curve_fit</code> of SciPy&nbsp;[<a href="#ref-scipy">4</a>] minimises <span class="math inline">\(S\)</span> from a starting point <span class="math inline">\(\boldsymbol\theta^{(0)}\)</span>, the argument <code>p0</code>. At the current point <span class="math inline">\(\boldsymbol\theta\)</span> it replaces the model by its linear approximation in a small change <span class="math inline">\(\boldsymbol\delta\)</span>, <span class="math display">\[x(t_i;\boldsymbol\theta+\boldsymbol\delta)\approx x(t_i;\boldsymbol\theta)+\sum_{a=1}^{4}J_{ia}\,\delta_a,\qquad J_{ia}=\frac{\partial x(t_i;\boldsymbol\theta)}{\partial\theta_a},
+\tag{9}\]</span> where the derivatives <span class="math inline">\(J_{ia}\)</span> form the <span class="math inline">\(n\times4\)</span> Jacobian matrix <span class="math inline">\(\mathsf J\)</span>, computed by finite differences. With the linear model, <span class="math inline">\(S\)</span> is quadratic in <span class="math inline">\(\boldsymbol\delta\)</span> and its minimum follows from a <span class="math inline">\(4\times4\)</span> linear system. The step is limited to the region where the linear approximation can be trusted, and the procedure repeats until <span class="math inline">\(S\)</span> stops decreasing. We keep <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> positive with bounds, for which <code>curve_fit</code> uses a trust-region variant of the same idea.</p>
+<p>The iteration uses only the local slope and curvature of <span class="math inline">\(S\)</span>, so it walks downhill to the nearest minimum. Consider a trajectory without damping, <span class="math inline">\(x(t)=\cos\omega_{\rm true}t\)</span>, observed for many periods. As a function of a trial frequency, <span class="math inline">\(S(\omega)\)</span> has its global minimum at <span class="math inline">\(\omega_{\rm true}\)</span> and a series of local minima beside it. A trial curve that is wrong by one full period over the window overlaps partly with the data, which creates these minima. The more periods the window contains, the narrower the valley around the true frequency. In the full fit the iteration also moves along <span class="math inline">\(\gamma\)</span>, <span class="math inline">\(x_0\)</span> and <span class="math inline">\(v_0\)</span>. Task&nbsp;10 finds by experiment which starting points lead to the global minimum.</p>
+<p><strong>Error of a successful fit.</strong>&nbsp;When the fit has found the right minimum and the noise is small, the linear approximation&nbsp;(9) around the true parameters gives the covariance matrix of the fitted parameters, <span class="math display">\[\mathrm{Cov}(\hat{\boldsymbol\theta}_{\rm fit})\approx\sigma^2\big(\mathsf J^{\mathsf T}\mathsf J\big)^{-1},\qquad \big(\mathsf J^{\mathsf T}\mathsf J\big)_{ab}=\sum_{i=1}^nJ_{ia}J_{ib}.
+\tag{10}\]</span> The errors are proportional to <span class="math inline">\(\sigma\)</span>. The matrix <span class="math inline">\(\mathsf J^{\mathsf T}\mathsf J\)</span> is a sum over the <span class="math inline">\(n\)</span> measured times, so it grows proportionally to <span class="math inline">\(n\)</span> when more points are measured in the same window. The errors then fall as <span class="math inline">\(n^{-1/2}\)</span>. When two columns of <span class="math inline">\(\mathsf J\)</span> are almost parallel, a change of one parameter is compensated by a change of another. The matrix <span class="math inline">\(\mathsf J^{\mathsf T}\mathsf J\)</span> is then nearly singular, and the errors of these parameters become large.</p>
+<p>The second output of <code>curve_fit</code> is this matrix with <span class="math inline">\(\sigma^2\)</span> replaced by its estimate from the residuals of the fit, <span class="math display">\[\hat\sigma^2=\frac{S(\hat{\boldsymbol\theta}_{\rm fit})}{n-4},
+\tag{11}\]</span> since the noise level is not passed to the function.</p>
+</section>
+<section id="the-network" class="level2">
+<h2 class="anchored" data-anchor-id="the-network">5&nbsp;The network</h2>
+<p>A dense network maps an input vector to an output vector through layers <span class="math inline">\(\boldsymbol h\mapsto\mathrm{ReLU}(\mathsf W\boldsymbol h+\boldsymbol b)\)</span>, where the rectified linear unit <span class="math inline">\(\mathrm{ReLU}\)</span> replaces every negative component by zero. The input is the vector of the <span class="math inline">\(n=100\)</span> measured positions <span class="math inline">\(\boldsymbol x=(x_1,\dots,x_{100})\)</span>, and the output consists of two numbers <span class="math inline">\((\hat y_1,\hat y_2)\)</span>. The network has two hidden layers of <span class="math inline">\(128\)</span> neurons and a linear output layer (Figure&nbsp;2), <span class="math display">\[\hat{\boldsymbol y}=\mathsf W_3\,\mathrm{ReLU}\big(\mathsf W_2\,\mathrm{ReLU}(\mathsf W_1\boldsymbol x+\boldsymbol b_1)+\boldsymbol b_2\big)+\boldsymbol b_3 ,
+\tag{12}\]</span> with weight matrices of shapes <span class="math inline">\(128\times100\)</span>, <span class="math inline">\(128\times128\)</span> and <span class="math inline">\(2\times128\)</span>, about <span class="math inline">\(30\,000\)</span> trainable numbers in total.</p>
+<p><strong>Targets.</strong>&nbsp;The first output stands for <span class="math inline">\(\omega\)</span> and the second for <span class="math inline">\(\ln\gamma\)</span>, each shifted and scaled to mean zero and standard deviation one over the training set, <span class="math display">\[y_1=\frac{\omega-\mu_1}{s_1},\qquad y_2=\frac{\ln\gamma-\mu_2}{s_2},
+\tag{13}\]</span> where <span class="math inline">\(\mu_1,s_1\)</span> are the mean and standard deviation of <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\mu_2,s_2\)</span> those of <span class="math inline">\(\ln\gamma\)</span> in the training set. The logarithm makes a relative error of <span class="math inline">\(\gamma\)</span> cost the same at small and at large damping, and the scaling gives both outputs the same weight in the loss. The predictions are converted back by <span class="math inline">\(\hat\omega=\mu_1+s_1\hat y_1\)</span> and <span class="math inline">\(\hat\gamma=\exp(\mu_2+s_2\hat y_2)\)</span>.</p>
+<p><strong>Loss.</strong>&nbsp;For a training set of <span class="math inline">\(M\)</span> trajectories <span class="math inline">\(\boldsymbol x^{(j)}\)</span> with targets <span class="math inline">\(\boldsymbol y^{(j)}\)</span> the loss is the mean squared error <span class="math display">\[\mathcal L=\frac1M\sum_{j=1}^{M}\frac12\Big[\big(\hat y_1(\boldsymbol x^{(j)})-y_1^{(j)}\big)^2+\big(\hat y_2(\boldsymbol x^{(j)})-y_2^{(j)}\big)^2\Big],
+\tag{14}\]</span> minimised with the Adam optimiser&nbsp;[<a href="#ref-adam">5</a>] on mini-batches. A network that ignores its input and always returns <span class="math inline">\(\hat{\boldsymbol y}=0\)</span>, the mean of the targets, has <span class="math inline">\(\mathcal L=1\)</span>, because each target has variance one. The function of the input with the smallest mean squared error returns, for every input, the average of the target over all training trajectories that resemble this input.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/project-01/fig-2.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 2.</strong> The network&nbsp;(12). The <span class="math inline">\(100\)</span> measured positions of a trajectory enter as the input vector, and two hidden layers of <span class="math inline">\(128\)</span> ReLU neurons process them (only a few drawn). Two linear outputs give the standardised targets&nbsp;(13), from which <span class="math inline">\(\hat\omega\)</span> and <span class="math inline">\(\hat\gamma\)</span> follow.</figcaption><p></p>
+</figure>
+</div>
+</section>
+<section id="data-sets-error-measures-and-success-criteria" class="level2">
+<h2 class="anchored" data-anchor-id="data-sets-error-measures-and-success-criteria">6&nbsp;Data sets, error measures and success criteria</h2>
+<p>The data sets have the noise level <span class="math inline">\(\sigma=0.03\)</span> and consist of <span class="math inline">\(M=20\,000\)</span> training trajectories (seed&nbsp;1), <span class="math inline">\(2000\)</span> validation trajectories (seed&nbsp;2) and <span class="math inline">\(1000\)</span> test trajectories (seed&nbsp;3). The network of Task&nbsp;3 is trained on <span class="math inline">\(90\,\%\)</span> of the training set and validated on the remaining <span class="math inline">\(10\,\%\)</span>, held out at random within each regime, a stratified split. The networks of the later tasks are validated on the validation set. Both estimators are compared on the test set only.</p>
+<p>For a test trajectory with true parameters <span class="math inline">\((\omega,\gamma)\)</span> and estimates <span class="math inline">\((\hat\omega,\hat\gamma)\)</span> we define the errors <span class="math display">\[\Delta_\omega=\hat\omega-\omega,\qquad \Delta_\gamma=\ln\hat\gamma-\ln\gamma=\ln\frac{\hat\gamma}{\gamma}.
+\tag{15}\]</span> For small errors <span class="math inline">\(\Delta_\gamma\approx(\hat\gamma-\gamma)/\gamma\)</span> is the relative error of <span class="math inline">\(\gamma\)</span>. Over a set of <span class="math inline">\(N\)</span> test trajectories we summarise them by the medians <span class="math inline">\(\operatorname{med}|\Delta_\omega|\)</span> and <span class="math inline">\(\operatorname{med}|\Delta_\gamma|\)</span> and by the root-mean-square errors <span class="math display">\[\mathrm{RMSE}_\omega=\Big(\frac1{N}\sum_{j=1}^{N}\Delta_{\omega,j}^2\Big)^{1/2},\qquad \mathrm{RMSE}_\gamma=\Big(\frac1{N}\sum_{j=1}^{N}\Delta_{\gamma,j}^2\Big)^{1/2}.
+\tag{16}\]</span> The median absolute error is the typical error and is insensitive to a few very wrong estimates. The root-mean-square error (RMSE) is dominated by the largest errors. The function <code>errors</code> of the starter computes all four and counts the fits that returned no result.</p>
+<p>A successful solution meets four criteria. A single training run of a network fluctuates with its random initial weights and the order of its batches, so criteria&nbsp;(ii) to&nbsp;(iv) use the mean over three trainings with the seeds <span class="math inline">\(0\)</span>, <span class="math inline">\(1\)</span> and&nbsp;<span class="math inline">\(2\)</span>.</p>
+<ol type="i">
+<li><p>On <span class="math inline">\(200\)</span> noise-free test trajectories, <span class="math inline">\(\sigma=0\)</span>, the fit started from the default point reaches <span class="math inline">\(\operatorname{med}|\Delta_\omega|&lt;10^{-5}\)</span> and <span class="math inline">\(\operatorname{med}|\Delta_\gamma|&lt;10^{-5}\)</span>.</p></li>
+<li><p>On the test set with <span class="math inline">\(\sigma=0.03\)</span>, the typical errors of the network of Task&nbsp;3, averaged over the three seeds, are <span class="math inline">\(\operatorname{med}|\Delta_\omega|&lt;0.03\)</span> and <span class="math inline">\(\operatorname{med}|\Delta_\gamma|&lt;0.06\)</span>.</p></li>
+<li><p>Averaged over the three seeds, both typical errors of the network are smaller for <span class="math inline">\(20\,000\)</span> training trajectories than for <span class="math inline">\(1000\)</span>.</p></li>
+<li><p>In Task&nbsp;10 the fit started from the prediction of the network finds <span class="math inline">\(\omega\)</span> within <span class="math inline">\(0.1\)</span> for at least <span class="math inline">\(475\)</span> of the <span class="math inline">\(500\)</span> test trajectories, on average over the networks of the three seeds.</p></li>
+</ol>
+<p>The reference solution meets every criterion with a wide margin, by more than two orders of magnitude for&nbsp;(i), about a factor of two for&nbsp;(ii), about a quarter of the error for&nbsp;(iii) and all <span class="math inline">\(500\)</span> trajectories for&nbsp;(iv).</p>
+</section>
+<section id="tasks" class="level2">
+<h2 class="anchored" data-anchor-id="tasks">7&nbsp;Tasks</h2>
+<p>Tasks&nbsp;1 to&nbsp;3 build and verify the two estimators, and Task&nbsp;4 compares them on the standard data set. Tasks&nbsp;5 to&nbsp;10 find which property of the data or of the oscillator decides the comparison. The complete set of tasks needs about ten minutes of computing on a CPU. Lecture&nbsp;6 gives the background on reading physical parameters from trajectories.</p>
+<section id="task-1.-the-exact-solution-and-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.-the-exact-solution-and-the-data">Task 1. The exact solution and the data</h3>
+<p>Both estimators rely on the exact solution, the fit as its model and the network through its training data. The function <code>x_exact</code> of the starter is therefore verified first. It switches between the three lines of equation&nbsp;(3), since the underdamped line alone is undefined for <span class="math inline">\(\gamma&gt;2\omega\)</span>.</p>
+<p>Four checks confirm it in all three regimes. The function returns <span class="math inline">\(x_0\)</span> at <span class="math inline">\(t=0\)</span>, and a finite difference over <span class="math inline">\(h=10^{-6}\)</span> reproduces <span class="math inline">\(v_0\)</span>. The residual <span class="math inline">\(\ddot x+\gamma\dot x+\omega^2x\)</span> from finite differences on a grid of spacing <span class="math inline">\(10^{-4}\)</span> is close to zero away from the ends of the grid. The trajectory agrees to numerical precision with the first component of <span class="math inline">\(e^{\mathsf Gt}(x_0,v_0)^{\mathsf T}\)</span> from <code>scipy.linalg.expm</code>, where <span class="math display">\[\mathsf G=\begin{pmatrix}0&amp;1\\-\omega^2&amp;-\gamma\end{pmatrix}.
+\tag{17}\]</span> For <span class="math inline">\(\gamma=2\omega(1\pm10^{-6})\)</span> the underdamped and overdamped lines differ from the critical line by an amount of the order of <span class="math inline">\(10^{-6}\)</span>.</p>
+<p>The starter already generates the three data sets of Section&nbsp;6 with <code>make_data</code>, so this task inspects and checks them. Every trajectory is one row of a pandas table with its parameters, its damping ratio, its regime and its set. Its <span class="math inline">\(100\)</span> positions form one row of an array stored in a separate file, and the identifier <code>traj_id</code> links the two. The starter holds out <span class="math inline">\(10\,\%\)</span> of the training rows within each regime, converts the arrays to PyTorch tensors and feeds the training pairs to the network through a <code>DataLoader</code> in shuffled mini-batches.</p>
+<p>Plot five test trajectories with similar <span class="math inline">\(\gamma\)</span> and different <span class="math inline">\(\omega\)</span>, and five with similar <span class="math inline">\(\omega\)</span> and different <span class="math inline">\(\gamma\)</span>. Count the overdamped trajectories in the training set. Compare their fraction with the overdamped part of the area of the rectangle in Figure&nbsp;1(b), measured with <span class="math inline">\(\ln\gamma\)</span> on the vertical axis.</p>
+<p>Explain how the number of zero crossings in the window depends on <span class="math inline">\(\omega\)</span> and what <span class="math inline">\(\gamma\)</span> changes. Find how many times an overdamped trajectory can cross zero. Describe the data set that a uniform distribution of <span class="math inline">\(\gamma\)</span> in <span class="math inline">\([0.2,6]\)</span> would give.</p>
+</section>
+<section id="task-2.-the-least-squares-fit" class="level3">
+<h3 class="anchored" data-anchor-id="task-2.-the-least-squares-fit">Task 2. The least-squares fit</h3>
+<p>The fit is the reference estimator, and its errors on the test set are the baseline for the network. Complete the function <code>fit_trajectory</code> of the starter, which calls <code>curve_fit</code> with the model, the times, the data, the bounds and the starting point <span class="math display">\[\boldsymbol\theta^{(0)}=(1.5,\,1,\,x_1,\,0),
+\tag{18}\]</span> the middle of the parameter ranges and the first measured position.</p>
+<p>Fit <span class="math inline">\(200\)</span> noise-free test trajectories with <code>fit_many</code> and verify criterion&nbsp;(i). Then fit the <span class="math inline">\(1000\)</span> noisy test trajectories, measure the time, and keep the results for Tasks&nbsp;4, 8 and&nbsp;10. Report the four error measures for both cases. Noise-free errors near <span class="math inline">\(10^{-3}\)</span> indicate that the starting point was not passed.</p>
+<p>Plot one noisy trajectory with its fit, and below it the residuals <span class="math inline">\(x_i-x(t_i;\hat{\boldsymbol\theta}_{\rm fit})\)</span>. For a good fit the root-mean-square residual equals <span class="math display">\[\sqrt{\frac{S(\hat{\boldsymbol\theta}_{\rm fit})}{n}}\approx\sigma\sqrt{\frac{n-4}{n}},
+\tag{19}\]</span> slightly below <span class="math inline">\(\sigma\)</span> because four parameters are adjusted to the <span class="math inline">\(n\)</span> points. Verify this for a few hundred fits.</p>
+<p>Explain why the error on noise-free data differs from zero. Describe the residuals of a good fit and what a pattern in them indicates. State how the fitted <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> change when <span class="math inline">\(x_0\)</span> is fixed at a wrong value, and why the bounds on <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> are needed.</p>
+</section>
+<section id="task-3.-the-network-and-its-training" class="level3">
+<h3 class="anchored" data-anchor-id="task-3.-the-network-and-its-training">Task 3. The network and its training</h3>
+<p>The second estimator is trained once on the training set. Complete the class <code>ParamNet</code> of the starter, which implements equation&nbsp;(12) with <code>nn.Sequential</code>.</p>
+<p>Train it with <code>train_network</code> on the loader of the kept training rows, with the held-out rows as validation data. The function minimises the loss&nbsp;(14) with Adam for <span class="math inline">\(30\)</span> epochs, with batches of <span class="math inline">\(128\)</span> and a learning rate of <span class="math inline">\(10^{-3}\)</span> that falls to zero along a cosine. Plot the training and the validation loss against the epoch on a logarithmic axis, with <span class="math inline">\(\mathcal L=1\)</span> as a reference line.</p>
+<p>Train two more networks on the same rows with the seeds <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>, each with its own loader of the same seed. The loss of the untrained network is close to one. Averaged over the three seeds, the final validation loss lies at least ten times below one, and the validation loss stays close to the training loss. A loss that stays near one indicates a ReLU after the output layer.</p>
+<p>State what a validation loss that rises while the training loss falls would mean. Find how much more an error of a tenth of <span class="math inline">\(\gamma\)</span> costs at <span class="math inline">\(\gamma=5\)</span> than at <span class="math inline">\(\gamma=0.2\)</span> when the network predicts <span class="math inline">\(\gamma\)</span> itself without the logarithm.</p>
+</section>
+<section id="task-4.-network-against-fit" class="level3">
+<h3 class="anchored" data-anchor-id="task-4.-network-against-fit">Task 4. Network against fit</h3>
+<p>This task gives the first direct comparison on the standard data set. Predict <span class="math inline">\(\hat\omega\)</span> and <span class="math inline">\(\hat\gamma\)</span> of the test set with <code>predict</code>, time the call, and take the fitted values of Task&nbsp;2.</p>
+<p>Plot <span class="math inline">\(\hat\omega\)</span> against <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\hat\gamma\)</span> against <span class="math inline">\(\gamma\)</span> for both estimators, with the diagonal and with underdamped and overdamped trajectories in different colours. Plot the histograms of <span class="math inline">\(\Delta_\omega\)</span> and <span class="math inline">\(\Delta_\gamma\)</span> with a logarithmic count axis. Tabulate the four error measures of both estimators for all test trajectories and for each regime. Criterion&nbsp;(ii) holds for the mean over the three networks of Task&nbsp;3.</p>
+<p>Find which estimator has the smaller typical error and which the smaller RMSE, and which trajectories dominate each measure. Identify the trajectories whose fitted values lie far from the diagonal. Find the range of the predictions <span class="math inline">\(\hat\omega\)</span> of the network and relate it to the training data. Compare the prediction time of the network with the time of the fits.</p>
+</section>
+<section id="task-5.-more-training-data" class="level3">
+<h3 class="anchored" data-anchor-id="task-5.-more-training-data">Task 5. More training data</h3>
+<p>Before the gap between network and fit is attributed to physics, the amount of training data has to be excluded as its cause. Train new networks on the first <span class="math inline">\(M=1000\)</span>, <span class="math inline">\(2000\)</span>, <span class="math inline">\(5000\)</span>, <span class="math inline">\(10\,000\)</span> and <span class="math inline">\(20\,000\)</span> training trajectories, for <span class="math inline">\(30\times20\,000/M\)</span> epochs each, which keeps the number of optimisation steps between <span class="math inline">\(4700\)</span> and <span class="math inline">\(4800\)</span>.</p>
+<p>Record the final training and validation losses and the typical errors on the test set, for all test trajectories and for the underdamped ones. Plot the typical errors against <span class="math inline">\(M\)</span> on logarithmic axes, with the typical errors of the fit as horizontal lines. Repeat <span class="math inline">\(M=1000\)</span> and <span class="math inline">\(M=20\,000\)</span> with the seeds <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>. Criterion&nbsp;(iii) holds for the means over the three seeds. Neighbouring values of <span class="math inline">\(M\)</span> differ by statistical fluctuations, so the comparison rests on <span class="math inline">\(M=1000\)</span> and <span class="math inline">\(M=20\,000\)</span>.</p>
+<p>Explain what limits the network at small <span class="math inline">\(M\)</span>. From the trend, state how the typical error of the network compares with that of the fit at larger <span class="math inline">\(M\)</span>. Name the origin of the remaining gap for underdamped trajectories.</p>
+</section>
+<section id="task-6.-noise-level" class="level3">
+<h3 class="anchored" data-anchor-id="task-6.-noise-level">Task 6. Noise level</h3>
+<p>Equation&nbsp;(10) predicts how the fit degrades with noise. This task tests the prediction and finds the noise level at which the ranking of the two estimators changes.</p>
+<p>For each of <span class="math inline">\(\sigma=0.003\)</span>, <span class="math inline">\(0.01\)</span>, <span class="math inline">\(0.03\)</span>, <span class="math inline">\(0.1\)</span> and <span class="math inline">\(0.3\)</span>, generate new data sets with the seeds of Section&nbsp;6, train a network and fit the <span class="math inline">\(1000\)</span> test trajectories. Compute the error measures of both estimators on all test trajectories and on the underdamped ones. Plot the typical error and the RMSE of both parameters against <span class="math inline">\(\sigma\)</span> on logarithmic axes.</p>
+<p>For the underdamped trajectories the typical error of the fit is proportional to <span class="math inline">\(\sigma\)</span>, a slope of one on the logarithmic plot. A smaller slope indicates that overdamped trajectories were included.</p>
+<p>Find how the errors of the two estimators compare as <span class="math inline">\(\sigma\)</span> grows and explain the trend. Explain why the typical error of the network stops decreasing at small <span class="math inline">\(\sigma\)</span>.</p>
+</section>
+<section id="task-7.-number-of-samples-and-length-of-the-window" class="level3">
+<h3 class="anchored" data-anchor-id="task-7.-number-of-samples-and-length-of-the-window">Task 7. Number of samples and length of the window</h3>
+<p>The information in a record depends on how densely and how long the motion is observed, and this task separates the two. A new network is needed for every input size.</p>
+<p>First keep every <span class="math inline">\(r\)</span>-th point of the trajectories for <span class="math inline">\(r=8,4,2,1\)</span>, which gives <span class="math inline">\(n=13\)</span>, <span class="math inline">\(25\)</span>, <span class="math inline">\(50\)</span> and <span class="math inline">\(100\)</span> points in the same window. Then keep the first <span class="math inline">\(17\)</span>, <span class="math inline">\(33\)</span> or <span class="math inline">\(50\)</span> points, which shortens the window to about <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span> or <span class="math inline">\(3\)</span> time units. In each case train a network and fit the test trajectories with the corresponding times. Plot the typical errors of both estimators against <span class="math inline">\(n\)</span> and against the window length.</p>
+<p>For the underdamped trajectories the typical error of the fit follows <span class="math inline">\(n^{-1/2}\)</span> in the first case, within the statistical scatter.</p>
+<p>Compare the effect of fewer points in the same window with that of a shorter window and explain the difference. State what a window of one time unit contains for an oscillator with <span class="math inline">\(\omega=1\)</span>.</p>
+</section>
+<section id="task-8.-damping-ratio-and-critical-damping" class="level3">
+<h3 class="anchored" data-anchor-id="task-8.-damping-ratio-and-critical-damping">Task 8. Damping ratio and critical damping</h3>
+<p>Task&nbsp;4 shows that the two estimators fail on different trajectories. This task locates the failures in the damping ratio <span class="math inline">\(\zeta\)</span> and explains them with equations&nbsp;(5) and&nbsp;(6).</p>
+<p>Sort the test trajectories of Task&nbsp;4 into bins of <span class="math inline">\(\zeta\)</span>, for example <span class="math inline">\([0,0.3)\)</span>, <span class="math inline">\([0.3,0.7)\)</span>, <span class="math inline">\([0.7,1)\)</span>, <span class="math inline">\([1,1.5)\)</span> and <span class="math inline">\([1.5,3]\)</span>, and compute the error measures of both estimators in each bin. Plot the typical error and the RMSE of both parameters against <span class="math inline">\(\zeta\)</span>. For the overdamped trajectories compute the error of the slow rate, <span class="math display">\[\Delta_{\rm slow}=\ln\frac{\hat\omega^2}{\hat\gamma}-\ln\frac{\omega^2}{\gamma},
+\tag{20}\]</span> and compare the medians of <span class="math inline">\(|\Delta_{\rm slow}|\)</span>, <span class="math inline">\(|\ln(\hat\omega/\omega)|\)</span> and <span class="math inline">\(|\Delta_\gamma|\)</span>, which are all relative errors.</p>
+<p>For the overdamped trajectories the typical error of <span class="math inline">\(\omega^2/\gamma\)</span> is much smaller than the typical errors of <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\gamma\)</span> separately.</p>
+<p>State whether the errors of either estimator change abruptly at <span class="math inline">\(\zeta=1\)</span>. Explain the growth of the errors for <span class="math inline">\(\zeta&gt;1\)</span> with equation&nbsp;(6) and with the nearly parallel columns of <span class="math inline">\(\mathsf J\)</span>. Find what the network predicts for a trajectory that carries almost no information about <span class="math inline">\(\omega\)</span>, and how this affects its errors in the overdamped regime.</p>
+</section>
+<section id="task-9.-outside-the-training-range" class="level3">
+<h3 class="anchored" data-anchor-id="task-9.-outside-the-training-range">Task 9. Outside the training range</h3>
+<p>The network has seen one rectangle of parameters, while the fit uses an equation valid everywhere. Generate <span class="math inline">\(1000\)</span> test trajectories with <span class="math inline">\(\omega\)</span> uniform in <span class="math inline">\([0.5,3]\)</span> and <span class="math inline">\(\gamma\)</span> log-uniform in <span class="math inline">\([0.05,20]\)</span>, predict them with the network of Task&nbsp;4 and fit them.</p>
+<p>Plot <span class="math inline">\(\hat\omega\)</span> against <span class="math inline">\(\omega\)</span> and <span class="math inline">\(\hat\gamma\)</span> against <span class="math inline">\(\gamma\)</span> for both estimators with the training range marked. Report the error measures inside and outside the training range separately, since a median over all trajectories hides the difference. Inside the training range both estimators reach the errors of Task&nbsp;4.</p>
+<p>Describe what the network predicts for <span class="math inline">\(\omega=3\)</span> and explain it. Explain why the fit is unaffected by the training range. Name the estimator to trust for an oscillator with unknown parameters.</p>
+</section>
+<section id="task-10.-starting-points-and-many-oscillations" class="level3">
+<h3 class="anchored" data-anchor-id="task-10.-starting-points-and-many-oscillations">Task 10. Starting points and many oscillations</h3>
+<p>The fit needs a starting point, which so far was the middle of the range. This task tests how sensitive the fit is to it, and whether the network supplies a starting point where many oscillations create local minima of <span class="math inline">\(S\)</span>.</p>
+<p>Refit the test set of Task&nbsp;4 from <span class="math inline">\(\boldsymbol\theta^{(0)}=(\omega^{(0)},\,1,\,x_1,\,0)\)</span> with <span class="math inline">\(\omega^{(0)}=0.5\)</span>, <span class="math inline">\(3\)</span> and <span class="math inline">\(5\)</span>, and count the fits whose <span class="math inline">\(\hat\omega\)</span> differs from that of Task&nbsp;2 by more than <span class="math inline">\(0.05\)</span>.</p>
+<p>Then generate data with many oscillations in the window, <span class="math inline">\(\omega\)</span> uniform in <span class="math inline">\([3,8]\)</span> and <span class="math inline">\(\gamma\)</span> log-uniform in <span class="math inline">\([0.05,0.5]\)</span>. The sets hold <span class="math inline">\(20\,000\)</span>, <span class="math inline">\(2000\)</span> and <span class="math inline">\(500\)</span> trajectories, and a new network is trained on them, together with two more with the seeds <span class="math inline">\(1\)</span> and&nbsp;<span class="math inline">\(2\)</span>. Fit the test trajectories from four starting points. These are <span class="math inline">\((1.5,\,0.2,\,x_1,\,0)\)</span> below all frequencies of the data, the middle of the range <span class="math inline">\((5.5,\,0.2,\,x_1,\,0)\)</span>, the prediction of the network <span class="math inline">\((\hat\omega,\hat\gamma,x_1,0)\)</span> and the true parameters. A fit counts as failed for <span class="math inline">\(|\Delta_\omega|&gt;0.1\)</span>. Plot <span class="math inline">\(\hat\omega\)</span> against <span class="math inline">\(\omega\)</span> and report the number of failed fits for each starting point. Draw <span class="math inline">\(S(\omega)\)</span> for one trajectory with the other three parameters at their true values.</p>
+<p>The fit started from the true parameters fails for none or almost none of the trajectories, and criterion&nbsp;(iv) holds for the fits started from the networks of the three seeds.</p>
+<p>Identify the fits of the first part that move with the starting point and explain why these move. Describe where the failed fits of the second part end and what the fitted curve looks like. Count the local minima of <span class="math inline">\(S(\omega)\)</span> and state whether the full fit is caught in them. Propose a starting frequency that needs no network, for example from the zero crossings of the data. Compare the typical errors of the network alone and of the fit started from the network.</p>
+<div class="callout-important callout callout-style-default no-icon callout-captioned">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-caption-container flex-fill">
+Minimum for a pass
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A pass requires Tasks&nbsp;1 to&nbsp;5 with criteria&nbsp;(i) to&nbsp;(iii), and Tasks&nbsp;6 and&nbsp;8.</p>
+</div>
+</div>
+<p>The executed notebook that reaches the minimum for a pass gives the grade 4.0. The minimum together with a report, even a weak one, gives 4.5. The grade 5.0 requires all of Tasks&nbsp;1 to&nbsp;10 done end to end in the notebook, together with a very good report.</p>
+</section>
+<section id="ideas-for-further-work-not-required-for-any-grade" class="level3">
+<h3 class="anchored" data-anchor-id="ideas-for-further-work-not-required-for-any-grade">Ideas for further work (not required for any grade)</h3>
+<p><em>An uncertainty from an ensemble.</em> Train five networks that differ only in their seeds. The mean and the standard deviation of their predictions serve as estimate and uncertainty&nbsp;[<a href="#ref-ensembles">6</a>]. Compare this spread with the actual test error, with the uncertainty of <code>curve_fit</code> from equations&nbsp;(10) and&nbsp;(11), and with the error outside the training range of Task&nbsp;9. The comparison shows whether the network can tell when its own answer is unreliable.</p>
+<p><em>A random force.</em> An oscillator in a thermal environment feels a random force in addition to friction, <span class="math display">\[\ddot x=-\omega^2x-\gamma\dot x+\sqrt{2D}\,\eta(t),\qquad \langle\eta(t)\eta(t')\rangle=\delta(t-t'),
+\tag{21}\]</span> where <span class="math inline">\(\eta\)</span> is Gaussian white noise and <span class="math inline">\(D\)</span> sets its strength. The function <code>make_langevin_data</code> of the starter integrates this equation, and <span class="math inline">\(D=0.002\)</span> is a suitable value. The deviation from the noise-free solution obeys the same linear equation. It starts at zero and saturates at the standard deviation <span class="math inline">\(\sqrt{D/(\gamma\omega^2)}\)</span> after a time of order <span class="math inline">\(2/\gamma\)</span>. Deviations at neighbouring times are strongly correlated, whereas measurement errors are independent at every time. A network trained on such data, compared with the fit of the exact solution and its residuals, shows which estimator copes with noise that the fitted model does not describe.</p>
+</section>
+</section>
+<section id="the-report" class="level2">
+<h2 class="anchored" data-anchor-id="the-report">8&nbsp;The report</h2>
+<p>The report is a short paper in the style of Physical Review A, written with the REVTeX template of the Projects page of the course website. The introduction states the problem of reading physical parameters from a measured trajectory and the two approaches, with citations. The preliminaries define the equation of motion&nbsp;(1), its solution&nbsp;(3), the data model&nbsp;(7), the least-squares problem&nbsp;(8) and the error measures&nbsp;(15) and&nbsp;(16). The methodology describes the fit with its starting point and the network with its targets and loss, with the numerical details in an appendix.</p>
+<p>The results contain at least the loss curves, the predicted against true parameters and the error histograms of both estimators. They also contain the errors against the number of training trajectories, against the noise level and against the damping ratio. A report for the grade 4.5 may be limited to the results of the minimum for a pass, and the results of Tasks&nbsp;7, 9 and&nbsp;10 are expected for 5.0. The conclusions say, without formulas, when the network is the better estimator, when the fit is, and why. The section <em>Use of AI tools</em> declares which parts were done with an AI language model.</p>
+</section>
+<section id="submission" class="level2">
+<h2 class="anchored" data-anchor-id="submission">9&nbsp;Submission</h2>
+<p>The submission is one ZIP archive, named with the project number, the surname and the first name in capitals without Polish diacritics. For Jan Kowalski the archive is <code>PROJECT_1_KOWALSKI_JAN.zip</code>, and an e-mail about the submission carries the same name in its subject. The archive is uploaded through the Dropbox file request given in the course rules. The file request closes on 17 January 2027, the final deadline for every project. The archive contains the executed notebook <code>PROJECT_1_KOWALSKI_JAN.ipynb</code>, the report <code>PROJECT_1_KOWALSKI_JAN.pdf</code> and the folder <code>PROJECT_1_KOWALSKI_JAN_report/</code> with the report sources.</p>
+<p>The notebook stores its outputs, runs from top to bottom on a CPU and produces every number and figure of the report. The report is required for the grades 4.5 and 5.0. The rules and the grading are on the page Rules and grading of the Projects section of the course website.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ol type="1">
+<li><p><span id="ref-iten"></span>R. Iten, T. Metger, H. Wilming, L. del Rio, and R. Renner, Discovering physical concepts with neural networks, Phys. Rev.&nbsp;Lett. <strong>124</strong>, 010508 (2020), <a href="https://doi.org/10.1103/PhysRevLett.124.010508" class="uri">https://doi.org/10.1103/PhysRevLett.124.010508</a>.</p></li>
+<li><p><span id="ref-levenberg"></span>K. Levenberg, A method for the solution of certain non-linear problems in least squares, Q. Appl. Math. <strong>2</strong>, 164 (1944), <a href="https://doi.org/10.1090/qam/10666" class="uri">https://doi.org/10.1090/qam/10666</a>.</p></li>
+<li><p><span id="ref-marquardt"></span>D. W. Marquardt, An algorithm for least-squares estimation of nonlinear parameters, J. Soc. Ind. Appl. Math. <strong>11</strong>, 431 (1963), <a href="https://doi.org/10.1137/0111030" class="uri">https://doi.org/10.1137/0111030</a>.</p></li>
+<li><p><span id="ref-scipy"></span>P. Virtanen <em>et al.</em>, SciPy 1.0: fundamental algorithms for scientific computing in Python, Nat. Methods <strong>17</strong>, 261 (2020), <a href="https://doi.org/10.1038/s41592-019-0686-2" class="uri">https://doi.org/10.1038/s41592-019-0686-2</a>.</p></li>
+<li><p><span id="ref-adam"></span>D. P. Kingma and J. Ba, Adam: A method for stochastic optimization, arXiv:1412.6980 (2014), <a href="https://arxiv.org/abs/1412.6980" class="uri">https://arxiv.org/abs/1412.6980</a>.</p></li>
+<li><p><span id="ref-ensembles"></span>B. Lakshminarayanan, A. Pritzel, and C. Blundell, Simple and scalable predictive uncertainty estimation using deep ensembles, in <em>Advances in Neural Information Processing Systems 30</em> (2017), arXiv:1612.01474, <a href="https://arxiv.org/abs/1612.01474" class="uri">https://arxiv.org/abs/1612.01474</a>.</p></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  let localAlternateSentinel = 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    target: function(trigger) {
+      return trigger.previousElementSibling;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../projects/index.html" class="pagination-link">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Credit projects</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../projects/project-02.html" class="pagination-link">
+        <span class="nav-page-text">Project 2. Data re-uploading circuit against a classical network on measured ANNNI features</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">© 2026 <a href="https://marcinplodzien.github.io/">Marcin Płodzień</a></div>   
+    <div class="nav-footer-right"><a href="https://marcinplodzien.github.io/">Homepage</a> · <a href="mailto:marcin.plodzien@uj.edu.pl">Email</a> · <a href="https://orcid.org/0000-0002-0835-1644">ORCID</a> · <a href="https://scholar.google.com/citations?user=eC9nCmgAAAAJ&amp;hl=en">Scholar</a> · <a href="https://github.com/MarcinPlodzien">GitHub</a></div>
+  </div>
+</footer>
+
+
+
+</body></html>

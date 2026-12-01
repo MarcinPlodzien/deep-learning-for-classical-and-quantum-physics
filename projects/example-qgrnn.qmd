@@ -1,0 +1,187 @@
+---
+title: "Project example: Learning quantum dynamics with a quantum graph recurrent network"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lecture [12](../lectures/lecture-12.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+
+[Problem statement (PDF)](files/example-qgrnn/example-qgrnn-description.pdf){.btn .btn-outline-primary} [Worked solution in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-qgrnn/example-qgrnn-notebook.ipynb){.btn .btn-outline-primary} [Download the worked notebook](files/example-qgrnn/example-qgrnn-notebook.ipynb){.btn .btn-outline-primary download="example-qgrnn-notebook.ipynb"}
+
+::: {.callout-important icon=false}
+## A solved example
+
+
+This problem is solved in full in the accompanying notebook, which contains the complete solution with its results. It is not offered for credit. Read the problem and plan your own approach first, then follow the notebook.
+
+:::
+
+## 1 Hamiltonian learning with a quantum graph recurrent network
+
+### 1.1 Learning a Hamiltonian from its dynamics
+
+A quantum simulator or a quantum processor evolves its qubits under a Hamiltonian that is only approximately known. The couplings between qubits drift, the local fields depend on the calibration, and the set of interacting pairs can itself be uncertain. Recovering the Hamiltonian from the dynamics it generates is called Hamiltonian learning \[[2](#ref-wiebe)\]. In the setting of this example the device prepares a few initial states, lets them evolve for a chosen time and passes the evolved states on to a quantum computer. The learner has no access to the amplitudes of these states. It runs circuits on copies of them and measures the overlap of a state produced by its own model with a state produced by the device.
+
+The model is a quantum graph recurrent network (QGRNN) \[[1](#ref-verdon)\]. The network is a circuit that repeats one Trotter step of a trial Hamiltonian, with the couplings and fields of that Hamiltonian as its trainable parameters. Training makes the circuit reproduce the evolved states of the device, and the trained parameters are then compared with those of the device. The Hamiltonian of the device is constant in time throughout. We simulate the device ourselves, so the true Hamiltonian is known and every result can be tested against it.
+
+### 1.2 The device and its Hamiltonian
+
+The device holds $N$ qubits, numbered $q=0,\dots,N-1$. Qubit $q$ is a spin one-half with the Pauli operators $\hat X_q$, $\hat Y_q$, $\hat Z_q$, and its basis states $|0\rangle$, $|1\rangle$ are the eigenstates of $\hat Z_q$ with eigenvalues $z_q=+1$ and $z_q=-1$. The Hilbert space of the device has dimension $2^N$, and its computational basis consists of the product states $|b_0b_1\dots b_{N-1}\rangle$ with $b_q\in\{0,1\}$. All vectors and matrices here are written in this basis. The qubits interact along the edges of a graph with edge set $\mathcal E$, and the Hamiltonian is the transverse-field Ising model on this graph, $$\hat{\mathcal H}=\underbrace{\sum_{(i,j)\in\mathcal E}J_{ij}\,\hat Z_i\hat Z_j}_{\hat{\mathcal H}_E}+\underbrace{\sum_{i=0}^{N-1}\big(h_i\hat Z_i+g\,\hat X_i\big)}_{\hat{\mathcal H}_V},
+\tag{1}$$ where $J_{ij}$ is the coupling of the pair $(i,j)$, positive for an antiferromagnetic and negative for a ferromagnetic bond, $h_i$ is a longitudinal field on qubit $i$ and $g$ is the transverse field. The operators are Pauli operators, without the factor $1/2$ of spin operators, and we set $\hbar=1$. With the sign convention of equation (1) a positive $g$ lowers the energy of a spin that points along $-x$, so the ground state has $\langle\hat X_q\rangle<0$ on every qubit.
+
+We call $\hat{\mathcal H}_E$ the edge part and $\hat{\mathcal H}_V$ the node part. The edge part is diagonal in the computational basis and multiplies the basis state $|b_0\dots b_{N-1}\rangle$ by the energy $\sum_{(i,j)\in\mathcal E}J_{ij}z_iz_j$. The node terms of different qubits commute with each other. The two parts do not commute, because $\hat Z_i$ and $\hat X_i$ anticommute. The device turns an initial state $|\psi\rangle$ into $$|\psi(t)\rangle=e^{-i\hat{\mathcal H}t}|\psi\rangle,
+\tag{2}$$ which the notebook computes with the matrix exponential of the $2^N\times2^N$ matrix of $\hat{\mathcal H}$.
+
+The learner knows that the Hamiltonian has the form of equation (1) and that $g=1$, and it knows neither the graph nor the couplings nor the fields. It therefore allows a coupling on every pair of qubits, the complete graph, and collects all parameters in one vector, $$\boldsymbol\theta=\big(J_{01},J_{02},\dots,J_{N-2,N-1},\,h_0,\dots,h_{N-1}\big),
+\tag{3}$$ with $N(N-1)/2$ couplings and $N$ fields, ten parameters for $N=4$ and 21 for $N=6$. We write $\theta_\mu$ for a single component, $\hat{\mathcal H}(\boldsymbol\theta)$ for the Hamiltonian (1) on the complete graph with these parameters, and $\boldsymbol\theta^{\rm hidden}$ for the parameters of the device. A pair without an edge has the hidden coupling zero, so learning $\boldsymbol\theta$ also learns the graph (Figure 1a). The first hidden device is the four-qubit ring $0-1-2-3-0$ with $$\begin{aligned}
+(J_{01},J_{12},J_{23},J_{03})&=(0.8,-1.1,0.6,1.2),\qquad J_{02}=J_{13}=0,\\
+(h_0,h_1,h_2,h_3)&=(0.5,-0.4,0.7,-0.6).
+\end{aligned}
+\tag{4}$$
+
+### 1.3 Gates and the state as a tensor
+
+A circuit applies gates, unitary operators that act on one or two qubits. Every gate used here is the exponential of a Pauli operator or of a sum of them. The Pauli matrices in the basis $|0\rangle,|1\rangle$ and the single-qubit rotation by the angle $\alpha$ about the axis $\hat\sigma\in\{\hat X,\hat Y,\hat Z\}$ are $$\hat X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad \hat Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad \hat Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},
+\tag{5}$$ $$\hat R_\sigma(\alpha)=e^{-i\alpha\hat\sigma/2}=\cos\tfrac{\alpha}{2}\,\mathds{1}-i\sin\tfrac{\alpha}{2}\,\hat\sigma,
+\tag{6}$$ where $\mathds{1}$ is the identity and the second form follows from $\hat\sigma^2=\mathds{1}$ by summing the exponential series. The notebook uses $\hat R_y$ to prepare the initial states.
+
+The node gate of qubit $i$ is the evolution under its own terms for a time $\delta$. The operator $h_i\hat Z_i+g\hat X_i$ squares to $w_i^2\mathds{1}$ with $w_i=\sqrt{h_i^2+g^2}$, so the same summation gives $$\hat V_i=e^{-i\delta(h_i\hat Z_i+g\hat X_i)}=\cos(\delta w_i)\,\mathds{1}-i\,\frac{\sin(\delta w_i)}{w_i}\,\big(h_i\hat Z_i+g\hat X_i\big),
+\tag{7}$$ a rotation by the angle $2\delta w_i$ about the axis $(g,0,h_i)/w_i$ of the Bloch sphere. The two-qubit gate of an edge is the $\hat Z\hat Z$ rotation, diagonal in the basis $|00\rangle,|01\rangle,|10\rangle,|11\rangle$, $$\hat R_{zz}(\alpha)=e^{-i\alpha\hat Z_i\hat Z_j/2}=\mathrm{diag}\big(e^{-i\alpha/2},e^{i\alpha/2},e^{i\alpha/2},e^{-i\alpha/2}\big),\qquad e^{-i\delta\hat{\mathcal H}_E}=\prod_{i<j}\hat R_{zz}^{(ij)}(2\delta J_{ij}),
+\tag{8}$$ where the product runs over all pairs and its factors commute. The SWAP test of Section 1.6 uses three more gates, the Hadamard gate, the SWAP of two qubits and the controlled SWAP of two target qubits by a control qubit, $$\hat H=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad \hat H|0\rangle=\frac{|0\rangle+|1\rangle}{\sqrt2},\qquad \hat H|1\rangle=\frac{|0\rangle-|1\rangle}{\sqrt2},
+\tag{9}$$ $$\widehat{\mathrm{SWAP}}|b\rangle|b'\rangle=|b'\rangle|b\rangle,\qquad b,b'\in\{0,1\},
+\tag{10}$$ $$\widehat{\mathrm{CSWAP}}=|0\rangle\langle 0|\otimes\mathds{1}\otimes\mathds{1}+|1\rangle\langle 1|\otimes\widehat{\mathrm{SWAP}}.
+\tag{11}$$ The letter $\hat H$ denotes the Hadamard gate and $\hat{\mathcal H}$ the Hamiltonian.
+
+The state of $N$ qubits is stored as a tensor $\psi[b_0,b_1,\dots,b_{N-1}]$ of its amplitudes in the computational basis, with one index of size two per qubit. Qubit 0 is the leftmost index and the most significant bit of the basis index. A gate on qubits $i$ and $j$ is a tensor $G[b_i',b_j',b_i,b_j]$ with two output and two input indices, and applying it is one contraction over the input indices, $$\psi'[\dots,b_i',\dots,b_j',\dots]=\sum_{b_i,b_j\in\{0,1\}}G[b_i',b_j',b_i,b_j]\;\psi[\dots,b_i,\dots,b_j,\dots].
+\tag{12}$$ In `numpy` or `jax.numpy` this contraction is one call of `einsum`. For a gate on qubits $(1,3)$ of four qubits the string is `’efbd,abcd->aecf’`, where the letters `a,b,c,d` label the four qubit indices and `e,f` the two new output indices. The helper `apply_gate(psi, gate, qubits)` of the notebook builds this string for any gate and any qubits. The output indices of the gate take the places of the input indices, so the qubits keep their order. A gate is never written as a $2^N\times2^N$ matrix, which keeps the cost of one gate proportional to $2^N$.
+
+### 1.4 Quantum data
+
+An eigenstate $|E_n\rangle$ of $\hat{\mathcal H}$ with energy $E_n$ evolves only by the global phase $e^{-iE_nt}$, which no measurement detects. Data from an eigenstate therefore impose a single condition, that the model keeps this state stationary. A superposition of several eigenstates carries more information, because its relative phases $e^{-i(E_n-E_{n'})t}$ change with the energy differences. We model an imperfectly cooled device, which prepares the ground state $|E_0\rangle$ of $\hat{\mathcal H}$ and then rotates every qubit about the $y$ axis by a small random angle, $$|\psi_m\rangle=\prod_{q=0}^{N-1}\hat R_y^{(q)}(\alpha_{mq})|E_0\rangle,\qquad \alpha_{mq}\ \text{uniform in}\ [0.2,0.6],\qquad m=1,\dots,M.
+\tag{13}$$ We call these states perturbed ground states. Each one is evolved to $K$ times $t_{mk}$ drawn without repetition from a grid, which gives $MK$ data pairs $\big(|\psi_m\rangle,|\psi_m(t_{mk})\rangle\big)$. The data of the four-qubit ring are $M=3$ states with $K=5$ times each from the grid $\{0.1,0.2,\dots,1.5\}$, fifteen pairs, which the notebook generates with a fixed seed.
+
+The perturbed ground states have low energy. To test a learned model far from the ground state we also use random product states, in which every qubit points along an independent, uniformly distributed direction of the Bloch sphere, $$|\chi\rangle=\bigotimes_{q=0}^{N-1}\Big(\cos\tfrac{\vartheta_q}{2}|0\rangle+e^{i\varphi_q}\sin\tfrac{\vartheta_q}{2}|1\rangle\Big),\qquad \cos\vartheta_q\ \text{uniform in}\ [-1,1],\quad \varphi_q\ \text{uniform in}\ [0,2\pi).
+\tag{14}$$ Such a state overlaps with eigenstates across the whole spectrum of $\hat{\mathcal H}$.
+
+### 1.5 The quantum graph recurrent network
+
+A circuit cannot apply $e^{-i\hat{\mathcal H}t}$ in one gate, because $\hat{\mathcal H}_E$ and $\hat{\mathcal H}_V$ do not commute. The Trotter product formula \[[3](#ref-trotter)\] splits the evolution into $P=t/\delta$ short steps of alternating factors, each of which the gates (7) and (8) implement without approximation. One QGRNN layer is such a step of the trial Hamiltonian $\hat{\mathcal H}(\boldsymbol\theta)$, $$\hat U_\delta(\boldsymbol\theta)=e^{-i\delta\hat{\mathcal H}_E(\boldsymbol\theta)}\,e^{-i\delta\hat{\mathcal H}_V(\boldsymbol\theta)}=\Big[\prod_{i<j}\hat R^{(ij)}_{zz}(2\delta J_{ij})\Big]\Big[\prod_i\hat V_i\Big],\qquad |\phi_{\boldsymbol\theta}(t)\rangle=\hat U_\delta(\boldsymbol\theta)^{P}|\psi_m\rangle,
+\tag{15}$$ so a layer first applies the node gates and then the edge gates (Figure 1b). The same parameters enter every layer, as the same weights enter every time step of a recurrent network, and the number of layers $P$ grows with the time to be reached. The name records the three ingredients, a graph of interacting qubits, a recurrent layer and trainable parameters fitted to data. The symmetric layer splits the node factor into two halves, $$\hat U^{\rm s}_\delta(\boldsymbol\theta)=e^{-i\frac{\delta}{2}\hat{\mathcal H}_V(\boldsymbol\theta)}\,e^{-i\delta\hat{\mathcal H}_E(\boldsymbol\theta)}\,e^{-i\frac{\delta}{2}\hat{\mathcal H}_V(\boldsymbol\theta)},
+\tag{16}$$ at the cost of one more set of single-qubit gates per layer.
+
+![**Figure 1.** (a) The hidden four-qubit ring of the device and the model, which allows a trainable coupling on every pair and a trainable field on every qubit. Line widths are proportional to $|J_{ij}|$, orange lines have $J_{ij}>0$ and navy lines $J_{ij}<0$. (b) One first-order QGRNN layer (15) for four qubits, with the node gates $\hat V_q$ of equation (7) on every qubit followed by the $\hat R_{zz}$ gates of equation (8) on all six pairs. The layer is repeated $P=t/\delta$ times with the same parameters.](figures/example-qgrnn/fig-1.png)
+
+The Baker--Campbell--Hausdorff (BCH) formula writes the product of two exponentials of non-commuting operators as a single exponential, $e^{\hat A}e^{\hat B}=e^{\hat A+\hat B+\frac12[\hat A,\hat B]+\dots}$, where the dots stand for nested commutators of third and higher order in $\hat A$ and $\hat B$. The first correction follows from expanding both sides to second order. The left side gives $\mathds{1}+\hat A+\hat B+\tfrac12\hat A^2+\hat A\hat B+\tfrac12\hat B^2$, and the exponential of $\hat A+\hat B$ alone gives $\mathds{1}+\hat A+\hat B+\tfrac12(\hat A^2+\hat A\hat B+\hat B\hat A+\hat B^2)$. The two differ by $\tfrac12(\hat A\hat B-\hat B\hat A)=\tfrac12[\hat A,\hat B]$, which the exponent therefore has to contain. With $\hat A=-i\delta\hat{\mathcal H}_E$ and $\hat B=-i\delta\hat{\mathcal H}_V$ the formula compares a layer with the step $e^{-i\delta\hat{\mathcal H}(\boldsymbol\theta)}$ of the trial Hamiltonian. Each layer is the evolution for the time $\delta$ under an effective Hamiltonian $\hat{\mathcal H}_{\rm eff}$ that differs from $\hat{\mathcal H}(\boldsymbol\theta)$ by commutators of its two parts, $$\begin{aligned}
+\hat U_\delta&=e^{-i\delta\hat{\mathcal H}_{\rm eff}^{(1)}},\qquad &\hat{\mathcal H}_{\rm eff}^{(1)}&=\hat{\mathcal H}-\frac{i\delta}{2}\big[\hat{\mathcal H}_E,\hat{\mathcal H}_V\big]+O(\delta^2),\\
+\hat U^{\rm s}_\delta&=e^{-i\delta\hat{\mathcal H}_{\rm eff}^{(2)}},\qquad &\hat{\mathcal H}_{\rm eff}^{(2)}&=\hat{\mathcal H}+\delta^2\Big(\tfrac1{24}\big[\hat{\mathcal H}_V,[\hat{\mathcal H}_V,\hat{\mathcal H}_E]\big]-\tfrac1{12}\big[\hat{\mathcal H}_E,[\hat{\mathcal H}_E,\hat{\mathcal H}_V]\big]\Big)+O(\delta^4).
+\end{aligned}
+\tag{17}$$ Since all layers are equal, $P$ layers evolve under $\hat{\mathcal H}_{\rm eff}$ for the time $t=P\delta$. The error of one layer is of order $\delta^2$ for the first-order and of order $\delta^3$ for the symmetric layer. The state error after a fixed time $t$ is then of order $t\delta$ and $t\delta^2$. The symmetric layer has no correction of first order in $\delta$ because it is symmetric in time. Replacing $\delta$ by $-\delta$ reverses the order of its three factors and inverts each of them, so $\hat U^{\rm s}_{-\delta}=(\hat U^{\rm s}_\delta)^{-1}$. The effective Hamiltonian then satisfies $\hat{\mathcal H}^{(2)}_{\rm eff}(-\delta)=\hat{\mathcal H}^{(2)}_{\rm eff}(\delta)$ and contains only even powers of $\delta$. The coefficients of the $\delta^2$ term follow from the BCH formula carried to third order. This symmetric splitting is the second-order product formula of Suzuki \[[4](#ref-suzuki)\], and Suzuki's construction combines such symmetric steps into formulas of any even order.
+
+The commutator of the first-order layer follows from $[\hat Z_i,\hat X_i]=2i\hat Y_i$, $$-\frac{i\delta}{2}\big[\hat{\mathcal H}_E,\hat{\mathcal H}_V\big]=\delta\,g\sum_{i<j}J_{ij}\big(\hat Y_i\hat Z_j+\hat Z_i\hat Y_j\big).
+\tag{18}$$ The operators $\hat Y_i\hat Z_j$ appear nowhere in the family (1), so no choice of $\boldsymbol\theta$ removes this term, and the circuit $\hat U_\delta(\boldsymbol\theta)^P$ differs from the evolution of the device for every $\boldsymbol\theta$. Training on data from the device selects the parameters $\boldsymbol\theta^\ast$ whose circuit reproduces the data best. The trained parameters are therefore parameters of the circuit at the chosen $\delta$, they differ from $\boldsymbol\theta^{\rm hidden}$, and the loss at the minimum stays above zero. The difference vanishes as $\delta\to0$.
+
+### 1.6 Fidelity, the SWAP test and the loss
+
+The fidelity $F=|\langle\psi|\phi\rangle|^2$ of two pure states equals one when they agree up to a global phase and zero when they are orthogonal. A device measures it with the SWAP test \[[5](#ref-buhrman)\] (Figure 2a). The model state $|\phi\rangle$ and the data state $|\psi\rangle$ are loaded into two registers of $N$ qubits next to an ancilla qubit in $|0\rangle$. A Hadamard gate on the ancilla gives $\frac1{\sqrt2}(|0\rangle+|1\rangle)|\phi\rangle|\psi\rangle$. The controlled SWAP of every pair of corresponding qubits exchanges the registers in the $|1\rangle$ branch, and a second Hadamard gate on the ancilla gives the state $$\tfrac12|0\rangle\big(|\phi\rangle|\psi\rangle+|\psi\rangle|\phi\rangle\big)+\tfrac12|1\rangle\big(|\phi\rangle|\psi\rangle-|\psi\rangle|\phi\rangle\big).
+\tag{19}$$ The ancilla is measured in its basis $|0\rangle,|1\rangle$ and reads 0 with the probability $$p_0=\tfrac14\big\||\phi\rangle|\psi\rangle+|\psi\rangle|\phi\rangle\big\|^2=\tfrac12\big(1+|\langle\phi|\psi\rangle|^2\big)=\frac{1+F}{2},
+\tag{20}$$ because the squared norm contains two norm terms equal to one and two cross terms $\langle\phi|\psi\rangle\langle\psi|\phi\rangle=F$. The two Hadamard gates turn the ancilla into an interferometer. Its two branches carry the registers in the original and in the exchanged order, and the second Hadamard gate adds and subtracts the two branches. Identical states make the branches equal, so the ancilla always reads 0, and orthogonal states make the branches orthogonal, so it reads 0 and 1 with equal probability. The test needs copies of the two states and no knowledge of their amplitudes. In the simulation we compute $F$ from the overlap of the state vectors and verify once that the circuit on $2N+1$ qubits returns equation (20).
+
+The data pair of initial state $m$ and time $t_{mk}$ needs $P_{mk}=t_{mk}/\delta$ layers, so the data times are multiples of $\delta$. The loss is one minus the mean fidelity over all pairs, $$\mathcal L(\boldsymbol\theta)=1-\frac{1}{MK}\sum_{m=1}^{M}\sum_{k=1}^{K}F_{mk}(\boldsymbol\theta),\qquad F_{mk}(\boldsymbol\theta)=\Big|\langle\psi_m(t_{mk})|\,\hat U_\delta(\boldsymbol\theta)^{P_{mk}}|\psi_m\rangle\Big|^2.
+\tag{21}$$ Adam \[[8](#ref-adam)\] minimises it with gradients from automatic differentiation through all layers (Figure 2b). Adam is gradient descent in which every parameter has its own step, the running mean of its gradient divided by the root of the running mean of its squared gradient. A single run of $\max_kP_{mk}$ layers per initial state provides the model states at all data times of that state.
+
+![**Figure 2.** (a) The SWAP test consists of a Hadamard gate on the ancilla, a controlled SWAP of every pair of qubits $(A_q,B_q)$ of the two registers and a second Hadamard gate. The ancilla reads 0 with the probability of equation (20). (b) One training step. Every initial state is evolved by the device and by the QGRNN, the SWAP test compares the outputs, and Adam updates the parameters of the circuit to lower the loss (21).](figures/example-qgrnn/fig-2.png)
+
+### 1.7 Measures of a learned model
+
+The simulator knows the hidden parameters and can assess a trained model with the largest parameter error and with the separation between edges and non-edges, $$\epsilon_\theta=\max_\mu\big|\theta^\ast_\mu-\theta^{\rm hidden}_\mu\big|,\qquad J^{\rm no\,edge}_{\max}=\max_{(i,j)\notin\mathcal E}|J^\ast_{ij}|,\qquad J^{\rm edge}_{\min}=\min_{(i,j)\in\mathcal E}|J^\ast_{ij}|.
+\tag{22}$$ The learner has the loss and one further test, the prediction for fresh initial states $|\chi_\ell\rangle$, $\ell=1,\dots,M_{\rm test}$, that were not used in training. Its measure is the prediction infidelity $1-\bar F_{\rm test}(t)$ with the mean test fidelity $$\bar F_{\rm test}(t)=\frac1{M_{\rm test}}\sum_{\ell=1}^{M_{\rm test}}\Big|\langle\chi_\ell|e^{i\hat{\mathcal H}t}\,\hat U_\delta(\boldsymbol\theta^\ast)^{t/\delta}|\chi_\ell\rangle\Big|^2 ,
+\tag{23}$$ where $\hat{\mathcal H}$ is the Hamiltonian of the device. Here the training window is $0<t\le T$ and the prediction runs to $2T$.
+
+Let $\Delta\hat{\mathcal H}=\hat{\mathcal H}(\boldsymbol\theta^\ast)-\hat{\mathcal H}(\boldsymbol\theta^{\rm hidden})$ be the error of the learned Hamiltonian. Expanding the two evolutions $e^{-i\hat{\mathcal H}(\boldsymbol\theta^\ast)t}$ and $e^{-i\hat{\mathcal H}(\boldsymbol\theta^{\rm hidden})t}$ of a state $|\chi\rangle$ to second order in $t$ gives the short-time law $$1-\Big|\langle\chi|e^{i\hat{\mathcal H}(\boldsymbol\theta^{\rm hidden})t}e^{-i\hat{\mathcal H}(\boldsymbol\theta^\ast)t}|\chi\rangle\Big|^2\simeq t^2\,\mathrm{Var}_\chi(\Delta\hat{\mathcal H}),\qquad \mathrm{Var}_\chi(\hat A)=\langle\chi|\hat A^2|\chi\rangle-\langle\chi|\hat A|\chi\rangle^2 .
+\tag{24}$$ The expansion treats the phases $e^{-iE_nt}$ of all eigenstates present in $|\chi\rangle$ to second order, which requires $$t\,\Delta E_\chi\ll1,\qquad \Delta E_\chi=\sqrt{\mathrm{Var}_\chi(\hat{\mathcal H})},
+\tag{25}$$ where $\Delta E_\chi$ is the energy spread of the state. Within this range the infidelity grows quadratically in time.
+
+### 1.8 Literature
+
+The QGRNN was proposed in Ref. \[[1](#ref-verdon)\] as a quantum analogue of graph and recurrent networks. It was used there to learn an Ising Hamiltonian on a graph from quantum data, the task of this example. Hamiltonian learning with quantum resources, in which a trusted simulator is compared with the device, was introduced in Ref. \[[2](#ref-wiebe)\]. The product formulas behind the layers go back to Trotter \[[3](#ref-trotter)\] and Suzuki \[[4](#ref-suzuki)\], and the SWAP test to quantum fingerprinting \[[5](#ref-buhrman)\]. Parameter estimation in models with many weakly constrained combinations of parameters is the subject of the theory of sloppy models \[[6](#ref-transtrum)\].
+
+## 2 Tasks
+
+The tasks rebuild the QGRNN from its gates and learn a four-qubit and a six-qubit ring. They measure how the Trotter step limits the learned couplings and test the learned models on states and times outside the training data. The notebook first implements the gates of equations (6) to (11) with `apply_gate`, the Hamiltonian matrix, the evolution (2), the states (13) and (14), the data sets, the optimiser and plotting helpers. Its function `unroll` repeats a layer and returns the state after every layer. The four-qubit data are stored as a table with one row per data pair and a file of the complex state vectors, and the loss of Task 1 reads them back from these files. One initial state is held out of a second training of Task 1 to measure the loss on a preparation the training has not seen. The whole notebook, including both ideas for further work, runs in about 9 minutes on a CPU with two threads.
+
+### Task 1. The QGRNN from gates and the four-qubit ring
+
+Every later result rests on the layer and the loss, so we build and verify them first. We then train on the data of the four-qubit ring.
+
+We write the first-order layer (15) and the symmetric layer (16) as one function `qgrnn_layer`. It reshapes the state vector to the tensor of shape $(2,)^N$, applies the node gates and the $\hat R_{zz}(2\delta J_{ij})$ gates with `apply_gate`, and reshapes back. One layer of each kind is compared with the product of matrix exponentials built from $\hat{\mathcal H}_E$ and $\hat{\mathcal H}_V$. The two agree to numerical precision when the gate order and the angles are right. With $g=0$ and $h_i=0$ the layer multiplies every basis state by $e^{-i\delta\sum J_{ij}z_iz_j}$.
+
+The fidelity is one `einsum` over the basis index. The SWAP test is the circuit of Figure 2a on $2N+1$ qubits, with the ancilla as qubit 0, the model register as qubits $1,\dots,N$ and the data register as qubits $N+1,\dots,2N$. Its output $p_0$ agrees with $(1+F)/2$ to numerical precision, and it equals one for identical and one half for orthogonal states.
+
+The loss (21) takes the trajectory of every initial state from `unroll` and picks the layer $P_{mk}$ of every data time. We evaluate it for $\delta=0.05$ at the hidden parameters, at a random start with every parameter uniform in $[-0.5,0.5]$, and for the model without dynamics, $|\phi(t)\rangle=|\psi_m\rangle$. We then train from that start with Adam, step size 0.05 and 500 updates.
+
+An independent reference implementation of the same example gives the loss $2.29\times10^{-3}$ at the hidden parameters and $1.74\times10^{-3}$ after training, and both values are reproduced when the layer, the loss and the data are right. A loss that stays at the level of the model without dynamics signals a layer that returns its input or a wrong entry of the trajectory.
+
+The figures show the training curve with the two reference losses, the learned and the hidden parameters as bars, and the graphs of the initial guess, the learned model and the device. The three numbers of equation (22) measure the quality of the result. Explain why the final loss lies below the loss of the hidden parameters. Explain why the gradient of one coupling contains a contribution from every layer, and estimate the number of circuits it would cost on hardware, where each contribution needs its own pair of circuits. State the output of the SWAP test for two orthogonal states.
+
+### Task 2. The Trotter step and the trained parameters
+
+The Trotter step limits the accuracy of the learned parameters before any other effect. We measure this limit for both layers and test the statement of Section 1.5 that the trained parameters belong to the circuit.
+
+We build the $16\times16$ matrix of one layer from its action on the basis states, for both layers and for $\delta=0.1$, $0.05$ and $0.025$. Its distance from $e^{-i\delta\hat{\mathcal H}}$ at the hidden parameters is measured with the operator norm. The first-order error is compared with $\frac{\delta^2}{2}\|[\hat{\mathcal H}_E,\hat{\mathcal H}_V]\|$. Halving $\delta$ divides the error by the factors that follow from the orders of equation (17). We also verify equation (18) with the matrices and show that the commutator term has zero Hilbert--Schmidt overlap, $\mathrm{Tr}(\hat A\hat B)$, with every operator of the family (1).
+
+Both layers are then trained at the three values of $\delta$ on the data of Task 1 from the same start, with 500 updates at step size 0.05 followed by 500 at 0.005. The second phase removes the fluctuations of Adam around the minimum, which would otherwise hide a small parameter error. The layer numbers $P_{mk}$ are recomputed for every $\delta$.
+
+For every run we record the loss of the hidden parameters, the final loss and $\epsilon_\theta$, and plot the first and the last against $\delta$ on logarithmic axes. A final loss above the loss of the hidden parameters signals a run that has not converged.
+
+Two experiments at $\delta=0.05$ decide what the trained parameters describe. In the first, the data are produced by the first-order circuit itself at the hidden parameters, and the training is repeated on them. In the second, the loss of the trained first-order parameters of Task 1 and of the hidden parameters is evaluated twice, inside the first-order circuit and with the evolution $e^{-i\hat{\mathcal H}(\boldsymbol\theta)t}$ in place of the circuit.
+
+Explain the outcome of both experiments with equation (18). State which layer gives the more accurate couplings at equal $\delta$ and what it costs in gates. Decide which parameter values to pass on for a simulation of the device with a different $\delta$ or with the evolution (2).
+
+### Task 3. The graph of a six-qubit ring
+
+In Task 1 the graph was a by-product of the fit. Here it is the object of the measurement, on a device where six edges have to be found among fifteen pairs.
+
+The hidden device is the ring $0-1-2-3-4-5-0$ with the couplings and fields $$\begin{aligned}
+(J_{01},J_{12},J_{23},J_{34},J_{45},J_{05})&=(0.8,-1.1,0.6,1.2,-0.7,0.9),\\
+(h_0,\dots,h_5)&=(0.5,-0.4,0.7,-0.6,0.3,-0.2).
+\end{aligned}
+\tag{26}$$ The notebook generates two data sets of four perturbed ground states with five times each. The times of the short window are drawn from $\{0.1,\dots,0.6\}$ and those of the long window from $\{0.1,\dots,1.5\}$. We train the model with all fifteen pairs and the symmetric layer at $\delta=0.05$, with 1000 Adam updates at step size 0.05, from three random starts on each data set.
+
+The learner decides which pairs carry an edge from the learned couplings alone. We sort the $|J^\ast_{ij}|$ and cut where the ratio of neighbouring values is largest. The learned graph is then compared with the hidden ring, and the numbers of equation (22) are tabulated for every run together with the final loss. The figures show all training curves in one panel and the learned parameters of one run per window.
+
+Compare the final losses of the starts within each window and decide, with quantities available to the learner, which runs to trust. Explain how the length of the data times shapes the loss as a function of the couplings. Explain what limits the smallest coupling that short data times resolve. Twenty fidelities constrain 21 parameters. Near a perfect fit at $\boldsymbol\theta_0$ a fidelity is at its maximum, so its change under a small shift $\boldsymbol\eta$ of the parameters starts at second order, $1-F\simeq\sum_{\mu\nu}g_{\mu\nu}\eta_\mu\eta_\nu$. The matrix $g_{\mu\nu}=\mathrm{Re}\big[\langle\partial_\mu\phi|\partial_\nu\phi\rangle-\langle\partial_\mu\phi|\phi\rangle\langle\phi|\partial_\nu\phi\rangle\big]$ is the Fubini--Study metric of the model state $|\phi\rangle$, the squared length of the change of the state with the part that only changes its global phase removed. Explain why the minimum is nevertheless isolated, by computing the rank of $g$ for every data pair.
+
+### Task 4. Prediction beyond the training window
+
+A learned Hamiltonian is useful when it predicts the device on states and times outside the training data. The prediction infidelity of equation (23) is the test that a device allows.
+
+We train both layers at $\delta=0.05$ with the schedule of Task 2 on two windows, $T=1.5$ with the data of Task 1 and $T=0.5$ with three states and five times each from $\{0.1,\dots,0.5\}$. The test states are three perturbed ground states (13) and three random product states (14), drawn with a separate random generator so that none of them occurs in the training. We compute $1-\bar F_{\rm test}(t)$ on $t=\delta,2\delta,\dots,2T$ for every learned model. The reference is the same circuit with the hidden parameters, which shows the Trotter error of that circuit alone.
+
+The short-time law (24) is tested with the evolution under $\hat{\mathcal H}(\boldsymbol\theta^\ast)$ of the first-order model of the window $T=1.5$, at $t=0.02$, $0.05$, $0.1$, $0.2$, $0.5$ and $1$. The measured infidelity agrees with $t^2\,\mathrm{Var}_\chi(\Delta\hat{\mathcal H})$ at the shortest time when $\Delta\hat{\mathcal H}$ and the variance are computed correctly. The energy spread $\Delta E_\chi$ of every test state gives the range of equation (25).
+
+The figures show $1-\bar F_{\rm test}(t)$ on a logarithmic axis for both windows and both layers, with the training window shaded, for the two kinds of test states. Describe the behaviour of the infidelity at $t=T$ and explain it. Compare each learned model with the reference circuit inside and outside the window. Explain the difference between the two kinds of test states and what it implies about the parts of $\hat{\mathcal H}$ that low-energy data determine. Find the time at which the short-time law fails and relate it to $\Delta E_\chi$.
+
+### Ideas for further work
+
+**Data and the curvature of the loss.** Near a minimum $\boldsymbol\theta^\ast$ the loss is a quadratic form with the matrix of second derivatives $C_{\mu\nu}=\partial^2\mathcal L/\partial\theta_\mu\partial\theta_\nu$. An eigenvector of $C$ with a small eigenvalue is a combination of parameters that the data barely constrain, a sloppy direction \[[6](#ref-transtrum)\]. The matrix can be computed at the trained minimum with `jax.hessian` for data sets that differ in the number of initial states, the window of the data times and the kind of initial state. The ground state itself, a basis state and random product states are instructive choices. The aim is to find which data constrain the couplings best, and along which combinations of parameters the shift $\boldsymbol\theta^\ast-\boldsymbol\theta^{\rm hidden}$ of Task 2 lies.
+
+**Finite shots.** A device estimates each fidelity from $S$ repetitions of the SWAP test, $\tilde F=2n_0/S-1$, where the number $n_0$ of outcomes 0 is binomial with the probability $p_0$ of equation (20). The variance of the estimate is $(1-F^2)/S$. The estimate can be simulated from the overlaps and the model trained with gradients from simultaneous perturbations \[[7](#ref-spall)\]. The aim is to measure how the parameter error falls with $S$ and how many shots in total a given accuracy of the couplings requires.
+
+## References
+
+1.  []{#ref-verdon}G. Verdon, T. McCourt, E. Luzhnica, V. Singh, S. Leichenauer, and J. Hidary, Quantum graph neural networks, arXiv:1909.12264 (2019), <https://doi.org/10.48550/arXiv.1909.12264>.
+
+2.  []{#ref-wiebe}N. Wiebe, C. Granade, C. Ferrie, and D. G. Cory, Hamiltonian learning and certification using quantum resources, Phys. Rev. Lett. **112**, 190501 (2014), <https://doi.org/10.1103/PhysRevLett.112.190501>.
+
+3.  []{#ref-trotter}H. F. Trotter, On the product of semi-groups of operators, Proc. Am. Math. Soc. **10**, 545 (1959), <https://doi.org/10.1090/S0002-9939-1959-0108732-6>.
+
+4.  []{#ref-suzuki}M. Suzuki, Generalized Trotter's formula and systematic approximants of exponential operators and inner derivations with applications to many-body problems, Commun. Math. Phys. **51**, 183 (1976), <https://doi.org/10.1007/BF01609348>.
+
+5.  []{#ref-buhrman}H. Buhrman, R. Cleve, J. Watrous, and R. de Wolf, Quantum fingerprinting, Phys. Rev. Lett. **87**, 167902 (2001), <https://doi.org/10.1103/PhysRevLett.87.167902>.
+
+6.  []{#ref-transtrum}M. K. Transtrum, B. B. Machta, K. S. Brown, B. C. Daniels, C. R. Myers, and J. P. Sethna, Perspective: Sloppiness and emergent theories in physics, biology, and beyond, J. Chem. Phys. **143**, 010901 (2015), <https://doi.org/10.1063/1.4923066>.
+
+7.  []{#ref-spall}J. C. Spall, Multivariate stochastic approximation using a simultaneous perturbation gradient approximation, IEEE Trans. Autom. Control **37**, 332 (1992), <https://doi.org/10.1109/9.119632>.
+
+8.  []{#ref-adam}D. P. Kingma and J. Ba, Adam: a method for stochastic optimization, arXiv:1412.6980 (2014), <https://doi.org/10.48550/arXiv.1412.6980>.

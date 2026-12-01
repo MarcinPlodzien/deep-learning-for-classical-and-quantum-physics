@@ -1,0 +1,32 @@
+---
+title: "Hands-on session 2 · Finite-temperature phase diagrams"
+code-tools: false
+toc: true
+aliases:
+  - session-04.html
+  - session-05.html
+---
+
+This class meeting has 2 parts. Work through them in order; whatever you do not finish continues in the next class.
+
+## Part 1 · Finite temperature: the XXZ chain in a transverse field
+
+The ground states of part 3 of Hands-on session 1 describe the chain at zero temperature. At a temperature T the chain is in the Gibbs state, a mixture of all eigenstates weighted by their Boltzmann factors, which we build from the full spectrum of the same Kronecker-product Hamiltonian. Temperature becomes an axis of the phase diagram: we map how each zero-temperature boundary widens as T grows, how long an ordered region survives compared with its energy gap, and why a chain of spins with short-range couplings has crossovers but no phase transition at finite temperature. The autoencoders of part 3 of Hands-on session 1, trained on Cholesky vectors of the Gibbs states, find these crossovers without labels.
+
+::: {.nb-item}
+[Hands-on session 2, part 1: Finite temperature: the XXZ chain in a transverse field](../notebooks/hands-on-04/session-04-xxz-finite-temperature.ipynb)
+
+Gibbs states from the full spectrum, mixed-state observables and entropy, phase maps with temperature as an axis, and autoencoders on Gibbs states.
+:::
+
+## Part 2 · Problem: the J1–J2 chain at finite temperature
+
+You take the J1–J2 chain of part 4 of Hands-on session 1 to finite temperature yourself. The problem sheet guides you from the Gibbs states and their observables to phase maps with temperature as an axis, with your map from Hands-on session 1 (part 4) as the zero-temperature reference, and to the autoencoders that find how the magnetisation steps, the saturation edge and the dimerised region change with temperature. The starter notebook contains the tools and marks what you write.
+
+**Problem sheet** [Download the problem sheet (PDF)](files/session-05-problem-sheet.pdf){.btn .btn-outline-primary}
+
+::: {.nb-item}
+[Hands-on session 2, part 2: Starter notebook for the J1–J2 chain at finite temperature](../notebooks/hands-on-05/session-05-starter-j1j2-finite-temperature.ipynb)
+
+The tools of the previous sessions and the tasks to complete.
+:::

@@ -1,0 +1,31 @@
+---
+title: "Report template"
+toc: false
+code-tools: false
+---
+
+[Download the template (zip)](files/report_template.zip){.btn .btn-outline-primary} [The compiled template (PDF)](files/report_template_preview.pdf){.btn .btn-outline-primary}
+
+The report is a short paper in the style of Physical Review A, four to six pages long including figures, written with REVTeX 4.2. The zip file contains the folder `report_template` with four files.
+
+| File | Content |
+|---|---|
+| `report.tex` | the report, with every section of the paper |
+| `references.bib` | the bibliography in BibTeX format |
+| `fig_example.pdf` | an example figure at the width of one column |
+| `make_example_figure.py` | the Python script that draws the example figure |
+
+Every section of `report.tex` starts with a guidance paragraph in blue, which says what the section contains, what stays out and how long it typically is, followed by an example in grey. You replace both by your own text and finally delete the two macros `\guide` and `\example`. A writing checklist at the top of the file lists what is checked before you submit. The example figure and the example table show the expected quality and are replaced by your own.
+
+The template compiles on a computer with a LaTeX installation with the four commands
+
+```bash
+pdflatex report
+bibtex report
+pdflatex report
+pdflatex report
+```
+
+It also compiles without changes on [Overleaf](https://www.overleaf.com) after you upload the zip file as a new project. Each reference you cite goes into `references.bib` with its DOI. The figures of the report are produced by your notebook; `make_example_figure.py` shows how to save a figure as a PDF at the width of one column.
+
+The sections of the report and the grading are described on the page [Rules and grading](rules.qmd).
