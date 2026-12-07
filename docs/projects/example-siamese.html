@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.2.280">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Deep Learning in Classical and Quantum Physics - Project example: Discovering invariants with siamese networks</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1.6em;
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../projects/example-rbm.html" rel="next">
+<link href="../projects/example-equations-of-motion.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 20,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit"
+  }
+}</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-dark ">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../assets/course_logo.svg" alt="Deep Learning in Classical and Quantum Physics" class="navbar-logo">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Deep Learning in Classical and Quantum Physics</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page">
+ <span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lectures" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Lectures</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-01.html">
+ <span class="dropdown-text">1 · From Artificial Intelligence to Neural Networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-02.html">
+ <span class="dropdown-text">2 · Elements of Deep Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-03.html">
+ <span class="dropdown-text">3 · Training a Network on MNIST</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-04.html">
+ <span class="dropdown-text">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-05.html">
+ <span class="dropdown-text">5 · Unsupervised Learning and Phase Diagrams without Labels</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-06.html">
+ <span class="dropdown-text">6 · Generative Models: Variational Autoencoders and Disentanglement</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-07.html">
+ <span class="dropdown-text">7 · Time Series: Dynamical Systems, Chaos and Embedding</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-08.html">
+ <span class="dropdown-text">8 · Forecasting Models: Linear, Neural and Physics-Informed</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-09.html">
+ <span class="dropdown-text">9 · Reservoir Computing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-10.html">
+ <span class="dropdown-text">10 · Reinforcement Learning for Quantum State Preparation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-11.html">
+ <span class="dropdown-text">11 · Quantum Information for Newcomers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-12.html">
+ <span class="dropdown-text">12 · Parametrised Quantum Circuits as Variational Ansätze</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-13.html">
+ <span class="dropdown-text">13 · Learning Quantum States and Hamiltonians</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-14.html">
+ <span class="dropdown-text">14 · Energy-Based Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-15.html">
+ <span class="dropdown-text">15 · Neural Quantum States and Entanglement Certification</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-16.html">
+ <span class="dropdown-text">16 · Ground States and Time Evolution with Neural Quantum States</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../lectures/lecture-17.html">
+ <span class="dropdown-text">17 · Recurrent Neural Network Quantum States</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-hands-on-sessions" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Hands-on sessions</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-hands-on-sessions">    
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-01.html">
+ <span class="dropdown-text">Hands-on session 1 · Working with data and ground-state phase diagrams</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-02.html">
+ <span class="dropdown-text">Hands-on session 2 · Finite-temperature phase diagrams</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-03.html">
+ <span class="dropdown-text">Hands-on session 3 · Principal components as Fourier modes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../hands-on/hands-on-04.html">
+ <span class="dropdown-text">Hands-on session 4 · Confidence and learning by confusion</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-project-examples" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Project examples</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-project-examples">    
+        <li>
+    <a class="dropdown-item" href="../projects/solved.html">
+ <span class="dropdown-text">All project examples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-ising.html">
+ <span class="dropdown-text">Ising phases with a supervised network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-ising-energy.html">
+ <span class="dropdown-text">Learning the Ising energy with a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-inverse-ising.html">
+ <span class="dropdown-text">Ising couplings learned by a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-equations-of-motion.html">
+ <span class="dropdown-text">Discovering equations of motion</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-siamese.html">
+ <span class="dropdown-text">Discovering invariants with siamese networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-rbm.html">
+ <span class="dropdown-text">Thermodynamics with restricted Boltzmann machines</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-potts.html">
+ <span class="dropdown-text">The order of the phase transition in the Potts model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-qgrnn.html">
+ <span class="dropdown-text">Learning quantum dynamics with a quantum graph recurrent network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/example-scinet-quantum.html">
+ <span class="dropdown-text">SciNet finds how many parameters a quantum state has</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-credit-projects" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Credit projects</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-credit-projects">    
+        <li>
+    <a class="dropdown-item" href="../projects/index.html">
+ <span class="dropdown-text">All credit projects</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-01.html">
+ <span class="dropdown-text">Project 1: Physical parameters of an oscillator from its trajectory</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-02.html">
+ <span class="dropdown-text">Project 2: Data re-uploading circuit against a classical network on measured ANNNI features</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-03.html">
+ <span class="dropdown-text">Project 3: Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/project-04.html">
+ <span class="dropdown-text">Project 4: Variational ground state of the transverse-field Ising chain</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/rules.html">
+ <span class="dropdown-text">Rules and grading</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../projects/template.html">
+ <span class="dropdown-text">Report template</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../resources.html">
+ <span class="menu-text">Resources</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html">
+ <span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics"><i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://marcinplodzien.github.io/"><i class="bi bi-house" role="img" aria-label="Homepage">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+</ul>
+              <div class="quarto-toggle-container">
+                  <a href="" class="quarto-color-scheme-toggle nav-link" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+              </div>
+              <div id="quarto-search" class="" title="Search"></div>
+          </div> <!-- /navcollapse -->
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+    <div class="container-fluid d-flex justify-content-between">
+      <h1 class="quarto-secondary-nav-title">Project example: Discovering invariants with siamese networks</h1>
+      <button type="button" class="quarto-btn-toggle btn" aria-label="Show secondary navigation">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../assets/course_logo.svg" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+      </div>
+      <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">Start here</a>
+  </div>
+</li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">Lectures</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-01.html" class="sidebar-item-text sidebar-link">1 · From Artificial Intelligence to Neural Networks</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-001-python-matplotlib-pandas.html" class="sidebar-item-text sidebar-link">Lab 001: Python, Matplotlib and Pandas</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-002-numpy.html" class="sidebar-item-text sidebar-link">Lab 002: NumPy, thinking in arrays</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003: PyTorch tensors, devices and layers</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003c-jax.html" class="sidebar-item-text sidebar-link">Lab 003c: JAX, arrays, randomness, compilation, differentiation and vectorisation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003a-trained-networks-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003a: Working with trained networks in PyTorch</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003b-trained-networks-jax.html" class="sidebar-item-text sidebar-link">Lab 003b: Working with trained networks in JAX and Flax NNX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/lab-003d-framework-benchmark.html" class="sidebar-item-text sidebar-link">Lab 003d: NumPy, JAX, PyTorch and Keras on the same tasks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-01/nonlinearity-and-universal-approximation.html" class="sidebar-item-text sidebar-link">Non-linear activations and universal approximation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-02.html" class="sidebar-item-text sidebar-link">2 · Elements of Deep Learning</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-004-automatic-differentiation.html" class="sidebar-item-text sidebar-link">Lab 004: Automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-005-n-pendulum.html" class="sidebar-item-text sidebar-link">Lab 005: The N-link pendulum with SymPy and automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-006-uat-and-minimisers.html" class="sidebar-item-text sidebar-link">Lab 006: Universal approximation and the choice of minimiser</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-007-building-and-training.html" class="sidebar-item-text sidebar-link">Lab 007: Building and training neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-02/lab-008-analysing-networks.html" class="sidebar-item-text sidebar-link">Lab 008: Analysing a neural network</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-03.html" class="sidebar-item-text sidebar-link">3 · Training a Network on MNIST</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-03/lab-009-mnist.html" class="sidebar-item-text sidebar-link">Lab 009: MNIST, regression versus cross-entropy</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-04.html" class="sidebar-item-text sidebar-link">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-010-ising-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 010: Monte Carlo samples of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-011-cnn-tc.html" class="sidebar-item-text sidebar-link">Lab 011: Tc of the 2D Ising model from the confidence of a CNN</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/lab-012-onsager.html" class="sidebar-item-text sidebar-link">Lab 012: Onsager’s exact solution of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-04/ising-2d-monte-carlo-and-cnn.html" class="sidebar-item-text sidebar-link">The 2D Ising model and a CNN</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-05.html" class="sidebar-item-text sidebar-link">5 · Unsupervised Learning and Phase Diagrams without Labels</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-016-pca-tsne-clustering.html" class="sidebar-item-text sidebar-link">Lab 016: PCA, t-SNE and clustering in JAX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-017-autoencoders-anomaly-detection.html" class="sidebar-item-text sidebar-link">Lab 017: Autoencoders and anomaly detection</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-018-spin-models-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 018: Classical spin models in JAX, the 2D Ising and the J1–J2 model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-019-ising-without-labels.html" class="sidebar-item-text sidebar-link">Lab 019: The 2D Ising transition without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-020-j1j2-without-labels.html" class="sidebar-item-text sidebar-link">Lab 020: The J1–J2 phase diagram without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-021-xy-without-labels.html" class="sidebar-item-text sidebar-link">Lab 021: The 2D XY model without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-022-gauge-without-labels.html" class="sidebar-item-text sidebar-link">Lab 022: Ising gauge theory without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-023-sk-without-labels.html" class="sidebar-item-text sidebar-link">Lab 023: The SK spin glass without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-029-physics-j1j2.html" class="sidebar-item-text sidebar-link">Lab 029: Physics of the frustrated J1–J2 Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-030-physics-2d-xy.html" class="sidebar-item-text sidebar-link">Lab 030: Physics of the 2D XY model and the Berezinskii–Kosterlitz–Thouless transition</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-031-physics-ising-gauge.html" class="sidebar-item-text sidebar-link">Lab 031: Physics of the Ising lattice gauge theory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-05/lab-032-physics-sk-spin-glass.html" class="sidebar-item-text sidebar-link">Lab 032: Physics of the Sherrington–Kirkpatrick spin glass</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-06.html" class="sidebar-item-text sidebar-link">6 · Generative Models: Variational Autoencoders and Disentanglement</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-024-vae-cvae.html" class="sidebar-item-text sidebar-link">Lab 024: Variational and conditional autoencoders</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-025-cvae-physics.html" class="sidebar-item-text sidebar-link">Lab 025: Synthetic spin configurations from a conditional VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-026-beta-vae.html" class="sidebar-item-text sidebar-link">Lab 026: Disentangled representations and the β-VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-028-trajectories.html" class="sidebar-item-text sidebar-link">Lab 028: Physical parameters from trajectories</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-06/lab-027-galaxy-morphology.html" class="sidebar-item-text sidebar-link">Lab 027: Galaxy morphology with a β-VAE</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-07.html" class="sidebar-item-text sidebar-link">7 · Time Series: Dynamical Systems, Chaos and Embedding</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-07/lab-033-signal-characterisation.html" class="sidebar-item-text sidebar-link">Lab 033: Signal characterisation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-08.html" class="sidebar-item-text sidebar-link">8 · Forecasting Models: Linear, Neural and Physics-Informed</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-034-linear-models-nvar.html" class="sidebar-item-text sidebar-link">Lab 034: Forecasting with linear models and NVAR</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-035-koopman.html" class="sidebar-item-text sidebar-link">Lab 035: Lifting and the Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-036-recurrent-networks.html" class="sidebar-item-text sidebar-link">Lab 036: Recurrent neural networks and reservoirs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-037-mlp-forecaster.html" class="sidebar-item-text sidebar-link">Lab 037: MLP forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-038-rnn-forecaster.html" class="sidebar-item-text sidebar-link">Lab 038: RNN forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-039-lstm-forecaster.html" class="sidebar-item-text sidebar-link">Lab 039: LSTM forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-041-pinn.html" class="sidebar-item-text sidebar-link">Lab 041: Physics-informed neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-042-neural-ode.html" class="sidebar-item-text sidebar-link">Lab 042: Neural ordinary differential equations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-043-pendulum-friction.html" class="sidebar-item-text sidebar-link">Lab 043: Pendulum with unknown friction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-044-predator-prey.html" class="sidebar-item-text sidebar-link">Lab 044: Predator–prey with unknown interaction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/lab-045-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Lab 045: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-01-rossler-oscillators.html" class="sidebar-item-text sidebar-link">Exercise 01: Rössler system and superimposed oscillators</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-02-stock-market-returns.html" class="sidebar-item-text sidebar-link">Exercise 02: Stock market returns</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-03-koopman.html" class="sidebar-item-text sidebar-link">Exercise 03: Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-08/exercise-04-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Exercise 04: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-09.html" class="sidebar-item-text sidebar-link">9 · Reservoir Computing</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-046-echo-state-networks.html" class="sidebar-item-text sidebar-link">Lab 046: Echo state networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-047-quantum-reservoir-computing.html" class="sidebar-item-text sidebar-link">Lab 047: Quantum reservoir computing</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-049-reservoir-climate.html" class="sidebar-item-text sidebar-link">Lab 049: Weather and climate of an echo state network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-09/lab-050-cellular-automaton-reservoir.html" class="sidebar-item-text sidebar-link">Lab 050: Cellular automaton reservoir</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-10.html" class="sidebar-item-text sidebar-link">10 · Reinforcement Learning for Quantum State Preparation</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-063-bellman-from-experience.html" class="sidebar-item-text sidebar-link">Lab 063: Bellman equations from sampled experience</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-061-cartpole.html" class="sidebar-item-text sidebar-link">Lab 061: Balancing a pole on a cart</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-062-lunarlander.html" class="sidebar-item-text sidebar-link">Lab 062: Landing with discrete engine commands</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-057-ghz-w-dicke-target-states.html" class="sidebar-item-text sidebar-link">Lab 057: GHZ, W and Dicke target states</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-058-finite-budget-ghz.html" class="sidebar-item-text sidebar-link">Lab 058: Finite-budget GHZ compilation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-059-continuous-angles.html" class="sidebar-item-text sidebar-link">Lab 059: Continuous angles with REINFORCE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-060-cavity-checks.html" class="sidebar-item-text sidebar-link">Lab 060: Cavity feedback checks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-056a-pendulum-planning.html" class="sidebar-item-text sidebar-link">Lab 056a: Pendulum swing-up by planning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-052-quantum-circuit-compilation.html" class="sidebar-item-text sidebar-link">Lab 052: Quantum circuit compilation (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-055-continuous-state-compilation.html" class="sidebar-item-text sidebar-link">Lab 055: Compilation with continuous angles (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-054-quantum-state-preparation.html" class="sidebar-item-text sidebar-link">Lab 054: Preparation with Hamiltonian evolutions (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-053-fock-state-cavity.html" class="sidebar-item-text sidebar-link">Lab 053: One photon in a leaky cavity (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-10/lab-056-pendulum-swing-up.html" class="sidebar-item-text sidebar-link">Lab 056: Pendulum swing-up with Q-learning (full study)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-11.html" class="sidebar-item-text sidebar-link">11 · Quantum Information for Newcomers</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-064-one-qubit.html" class="sidebar-item-text sidebar-link">Lab 064: One qubit, measurements and gates as rotations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-065-two-spin-register.html" class="sidebar-item-text sidebar-link">Lab 065: The two-spin register</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-066-density-matrices-noise.html" class="sidebar-item-text sidebar-link">Lab 066: Density matrices, measurement and noise</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-066a-allows-and-forbids.html" class="sidebar-item-text sidebar-link">Lab 066a: What quantum information allows and forbids</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-067-atom-light-qubit.html" class="sidebar-item-text sidebar-link">Lab 067: An atom in laser light as a qubit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-11/lab-068-interacting-qubits-gates.html" class="sidebar-item-text sidebar-link">Lab 068: Interactions and two-qubit gates</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-12.html" class="sidebar-item-text sidebar-link">12 · Parametrised Quantum Circuits as Variational Ansätze</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-068t-quantum-toolbox.html" class="sidebar-item-text sidebar-link">Lab 068T: Quantum toolbox (recap of Lecture 11)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-069-circuits-gradients.html" class="sidebar-item-text sidebar-link">Lab 069: Parametrised circuits and their gradients</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-069a-spsa-adam.html" class="sidebar-item-text sidebar-link">Lab 069a: SPSA and Adam with few circuit runs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070-vqe-ansatz.html" class="sidebar-item-text sidebar-link">Lab 070: VQE and the choice of ansatz</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070a-xxz-phase-diagram.html" class="sidebar-item-text sidebar-link">Lab 070a: VQE phase diagram of the XXZ chain in a field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070b-quantum-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070b: Quantum autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070c-qcnn.html" class="sidebar-item-text sidebar-link">Lab 070c: Quantum convolutional neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070d-qgrnn.html" class="sidebar-item-text sidebar-link">Lab 070d: Quantum graph recurrent neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070e-xyz-three-ansatze.html" class="sidebar-item-text sidebar-link">Lab 070e: VQE for the XYZ chain, three ansätze</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-070f-circuit-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070f: Quantum circuit autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-071a-random-states.html" class="sidebar-item-text sidebar-link">Lab 071a: Random states and typicality</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-071-barren-plateaus.html" class="sidebar-item-text sidebar-link">Lab 071: Barren plateaus</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-072-born-machine.html" class="sidebar-item-text sidebar-link">Lab 072: Modelling probabilities with a quantum circuit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073a-data-reuploading.html" class="sidebar-item-text sidebar-link">Lab 073a: Data re-uploading classifier</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073b-quantum-kernels.html" class="sidebar-item-text sidebar-link">Lab 073b: Quantum kernels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-12/lab-073-qubo-qaoa.html" class="sidebar-item-text sidebar-link">Lab 073: QUBO and QAOA (at home)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-13.html" class="sidebar-item-text sidebar-link">13 · Learning Quantum States and Hamiltonians</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-074-state-tomography.html" class="sidebar-item-text sidebar-link">Lab 074: Quantum state tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-075-classical-shadows.html" class="sidebar-item-text sidebar-link">Lab 075: Classical shadows</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-076-nn-tomography.html" class="sidebar-item-text sidebar-link">Lab 076: Neural-network tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-13/lab-077-hamiltonian-learning.html" class="sidebar-item-text sidebar-link">Lab 077: Hamiltonian learning</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-14.html" class="sidebar-item-text sidebar-link">14 · Energy-Based Models</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-078a-memory-of-images.html" class="sidebar-item-text sidebar-link">Lab 078a: Memory of images</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-078-hopfield.html" class="sidebar-item-text sidebar-link">Lab 078: The Hopfield network as an associative memory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-14/lab-079-rbm-ising.html" class="sidebar-item-text sidebar-link">Lab 079: A restricted Boltzmann machine trained on Ising configurations</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-15.html" class="sidebar-item-text sidebar-link">15 · Neural Quantum States and Entanglement Certification</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-15/lab-080-rbm-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 080: A restricted Boltzmann machine as the wave function of a spin chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-15/lab-081-entanglement-depth.html" class="sidebar-item-text sidebar-link">Lab 081: Entanglement depth from cut networks</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-16.html" class="sidebar-item-text sidebar-link">16 · Ground States and Time Evolution with Neural Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-16/lab-080b-rbm-ground-state.html" class="sidebar-item-text sidebar-link">Lab 080b: Training a restricted Boltzmann machine towards the ground state</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-16/lab-088-nqs-ground-state-time-evolution.html" class="sidebar-item-text sidebar-link">Lab 088: Ground state and time evolution of a neural quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../lectures/lecture-17.html" class="sidebar-item-text sidebar-link">17 · Recurrent Neural Network Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-18" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/lecture-17/lab-089-rnn-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 089: Recurrent neural network quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="false">Hands-on sessions</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-19" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-01.html" class="sidebar-item-text sidebar-link">Hands-on session 1 · Working with data and ground-state phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-20" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-00/session-00a-ising-data-management.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1a: Working with an Ising data set</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-00/session-00b-experiment-practice.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1b: Experiment practice in deep learning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-01/session-01-einsum-quantum-many-body.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 2: A toolkit for many-qubit simulation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-02/session-02-xxz-transverse-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 3: Phase diagram of the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-03/session-03-starter-j1j2-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 4: Starter notebook for the J1–J2 chain in a magnetic field</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-02.html" class="sidebar-item-text sidebar-link">Hands-on session 2 · Finite-temperature phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-21" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-04/session-04-xxz-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 1: Finite temperature: the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-05/session-05-starter-j1j2-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 2: Starter notebook for the J1–J2 chain at finite temperature</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-03.html" class="sidebar-item-text sidebar-link">Hands-on session 3 · Principal components as Fourier modes</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-22" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-06/session-06-ising-pca-fourier.html" class="sidebar-item-text sidebar-link">Hands-on session 3, part 1: PCA as Fourier modes of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-07/session-07-starter-xy-ring-pca.html" class="sidebar-item-text sidebar-link">Hands-on session 3, part 2: Starter notebook for PCA of the XY ring</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../hands-on/hands-on-04.html" class="sidebar-item-text sidebar-link">Hands-on session 4 · Confidence and learning by confusion</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-23" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-23" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-08/session-08-ising-confidence-confusion.html" class="sidebar-item-text sidebar-link">Hands-on session 4, part 1: Confidence and confusion on the Ising transition</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notebooks/hands-on-09/session-09-starter-j1j2-confidence-confusion.html" class="sidebar-item-text sidebar-link">Hands-on session 4, part 2: Starter notebook for confidence and confusion on the J1–J2 chain</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../projects/solved.html" class="sidebar-item-text sidebar-link">Project examples</a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-24" aria-expanded="true">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-24" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising phases with a supervised network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-ising-energy.html" class="sidebar-item-text sidebar-link">Project example: Learning the Ising energy with a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-inverse-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising couplings learned by a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-equations-of-motion.html" class="sidebar-item-text sidebar-link">Project example: Discovering equations of motion</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-siamese.html" class="sidebar-item-text sidebar-link active">Project example: Discovering invariants with siamese networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-rbm.html" class="sidebar-item-text sidebar-link">Project example: Thermodynamics with restricted Boltzmann machines</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-potts.html" class="sidebar-item-text sidebar-link">Project example: The order of the phase transition in the Potts model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-qgrnn.html" class="sidebar-item-text sidebar-link">Project example: Learning quantum dynamics with a quantum graph recurrent network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/example-scinet-quantum.html" class="sidebar-item-text sidebar-link">Project example: SciNet finds how many parameters a quantum state has</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../projects/index.html" class="sidebar-item-text sidebar-link">Credit projects</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-25" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-25" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-01.html" class="sidebar-item-text sidebar-link">Project 1. Physical parameters of an oscillator from its trajectory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-02.html" class="sidebar-item-text sidebar-link">Project 2. Data re-uploading circuit against a classical network on measured ANNNI features</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-03.html" class="sidebar-item-text sidebar-link">Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/project-04.html" class="sidebar-item-text sidebar-link">Project 4. Variational ground state of the transverse-field Ising chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/rules.html" class="sidebar-item-text sidebar-link">Rules and grading</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../projects/template.html" class="sidebar-item-text sidebar-link">Report template</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resources.html" class="sidebar-item-text sidebar-link">Resources</a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">About</a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">1&nbsp;Introduction</a></li>
+  <li><a href="#tasks" id="toc-tasks" class="nav-link" data-scroll-target="#tasks">2&nbsp;Tasks</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="toc-actions"><div><i class="bi bi-github"></i></div><div class="action-links"><p><a href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/example-siamese.qmd" class="toc-action">View source</a></p></div></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title d-none d-lg-block">Project example: Discovering invariants with siamese networks</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+</header>
+
+<p>This example builds on Lectures <a href="../lectures/lecture-06.html">6</a> and <a href="../lectures/lecture-08.html">8</a>. It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.</p>
+<p><a href="files/example-siamese/example-siamese-description.pdf" class="btn btn-outline-primary">Problem statement (PDF)</a> <a href="https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-siamese/example-siamese-notebook.ipynb" class="btn btn-outline-primary">Worked solution in Colab</a> <a href="files/example-siamese/example-siamese-notebook.ipynb" class="btn btn-outline-primary" download="example-siamese-notebook.ipynb">Download the worked notebook</a></p>
+<div class="callout-important callout callout-style-default no-icon callout-captioned">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-caption-container flex-fill">
+A solved example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This problem is solved in full in the accompanying notebook, which contains the complete solution with its results. Read the problem and plan your own approach first, then follow the notebook.</p>
+</div>
+</div>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">1&nbsp;Introduction</h2>
+<section id="conserved-quantities-from-examples" class="level3">
+<h3 class="anchored" data-anchor-id="conserved-quantities-from-examples">1.1&nbsp;Conserved quantities from examples</h3>
+<p>The energy of an isolated system, the angular momentum of a planet and the interval between two events in special relativity stay the same while everything else changes. Each of them follows from a symmetry of the laws of motion. A physicist who meets a new system looks for such conserved quantities first, because they confine the dynamics to a smaller set of states, called an orbit, and because their values label the orbits. Two states of a planet lie on the same orbit if and only if all its conserved quantities agree.</p>
+<p>A neural network can be asked to find a conserved quantity from examples alone. The network receives two observations, for example the position and velocity of a planet measured at two times, and decides whether they belong to the same trajectory. The energy and the angular momentum are never shown to it. Wetzel, Melko, Scott, Panju and Ganesh&nbsp;[<a href="#ref-wetzel2020">1</a>] showed that a siamese network, a pair of identical networks that compare two inputs, solves this task by computing a conserved quantity at a single bottleneck neuron. The formula of this quantity can then be extracted from the trained network. For special relativity they obtained the spacetime interval, for the Kepler problem the angular momentum, and with the angular momentum held fixed the energy.</p>
+</section>
+<section id="siamese-neural-networks" class="level3">
+<h3 class="anchored" data-anchor-id="siamese-neural-networks">1.2&nbsp;Siamese neural networks</h3>
+<p>Siamese networks were introduced to verify signatures&nbsp;[<a href="#ref-bromley1993">2</a>] and later used to verify faces&nbsp;[<a href="#ref-chopra2005">3</a>]. In both cases the task is to decide whether two inputs show the same object, a signature or a person, among infinitely many possible objects. A classifier with one output per person fails here, because the people to be compared are unknown when the network is trained. A siamese network learns a measure of similarity between two inputs, which applies equally to objects absent from the training set. In this project the objects are the orbits of a physical system, of which there are infinitely many, and two inputs are similar when they lie on the same orbit.</p>
+<section id="orbits-invariants-and-pairs" class="level4">
+<h4 class="anchored" data-anchor-id="orbits-invariants-and-pairs">1.2.1&nbsp;Orbits, invariants and pairs</h4>
+<p>Let <span class="math inline">\(\mathbf x\in\mathbb R^n\)</span> be the observed state of a system, for instance <span class="math inline">\((x,p)\)</span> for an oscillator. The dynamics, or a symmetry transformation, moves <span class="math inline">\(\mathbf x\)</span> along an orbit <span class="math inline">\(\mathcal O(\mathbf x)\)</span>, the set of all states reachable from <span class="math inline">\(\mathbf x\)</span>. Two states are equivalent, <span class="math inline">\(\mathbf x\sim\mathbf x'\)</span>, when they lie on the same orbit. A function <span class="math inline">\(I(\mathbf x)\)</span> is an invariant, or conserved quantity, when it takes one value on each orbit, <span class="math display">\[I(\mathbf x')=I(\mathbf x)\qquad\text{for all }\mathbf x'\in\mathcal O(\mathbf x).
+\tag{1}\]</span> The data come from <span class="math inline">\(N_o\)</span> orbits, each observed twice, at two random times or after two random transformations, which gives the observations <span class="math inline">\(\mathbf x_i\)</span> and <span class="math inline">\(\mathbf x'_i\)</span> of orbit <span class="math inline">\(i\)</span>. These two observations form a positive pair, with label <span class="math inline">\(y=0\)</span> for the same orbit. A negative pair, with label <span class="math inline">\(y=1\)</span> for different orbits, combines the first observation of orbit <span class="math inline">\(i\)</span> with the second observation of orbit <span class="math inline">\(\pi(i)\)</span>, where <span class="math inline">\(\pi\)</span> is a random permutation of the orbits, <span class="math display">\[\text{positive pair }(\mathbf x_i,\mathbf x'_i),\ y=0,\qquad\text{negative pair }(\mathbf x_i,\mathbf x'_{\pi(i)}),\ y=1,\qquad i=1,\dots,N_o .
+\tag{2}\]</span> The data set thus contains <span class="math inline">\(N=2N_o\)</span> pairs, half of them positive, labelled as in Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. The permutation keeps the distribution of the second members the same in both classes, so the two classes cannot be told apart from one member alone. A random permutation has on average one fixed point, <span class="math inline">\(\pi(i)=i\)</span>, whatever <span class="math inline">\(N_o\)</span>, and each fixed point produces one pair that is labelled negative although its members share an orbit. Figure&nbsp;2 shows positive and negative pairs for the oscillator of Section&nbsp;1.3.1.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/example-siamese/fig-1.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 1.</strong> Siamese network with a one-neuron bottleneck, after Figs.&nbsp;1 and&nbsp;8 of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. The two inputs <span class="math inline">\(\mathbf x\)</span> and <span class="math inline">\(\mathbf x'\)</span> pass through two copies of the same embedding network <span class="math inline">\(f_{\boldsymbol\theta}\)</span>, with two hidden ReLU layers and one linear neuron, the bottleneck. The copies share all weights <span class="math inline">\(\boldsymbol\theta\)</span>. The algebra layer forms the squared difference of the two bottleneck values, and the output neuron turns it into the probability <span class="math inline">\(F\)</span> that the inputs lie on different orbits. Only the output enters the loss.</figcaption><p></p>
+</figure>
+</div>
+</section>
+<section id="architecture" class="level4">
+<h4 class="anchored" data-anchor-id="architecture">1.2.2&nbsp;Architecture</h4>
+<p>The network of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>], sketched in Fig.&nbsp;1, consists of an embedding network, an algebra layer and an output neuron.</p>
+<ol type="1">
+<li><p>The embedding network <span class="math inline">\(f_{\boldsymbol\theta}\)</span> maps one state in <span class="math inline">\(\mathbb R^n\)</span> to one real number. It has two hidden layers of <span class="math inline">\(160\)</span> ReLU units followed by a single linear neuron, <span class="math display">\[f_{\boldsymbol\theta}(\mathbf x)=\boldsymbol w^{(3)}\cdot\mathrm{ReLU}\big(W^{(2)}\,\mathrm{ReLU}(W^{(1)}\boldsymbol z+\boldsymbol b^{(1)})+\boldsymbol b^{(2)}\big)+b^{(3)},\qquad \boldsymbol z=\frac{\mathbf x-\boldsymbol\mu}{\boldsymbol\sigma},
+\tag{3}\]</span> where <span class="math inline">\(\boldsymbol z\)</span> is the input standardised component by component with the mean <span class="math inline">\(\boldsymbol\mu\)</span> and the standard deviation <span class="math inline">\(\boldsymbol\sigma\)</span> of all training states (a vector, written in bold to distinguish it from the sigmoid <span class="math inline">\(\sigma\)</span> below), and the weights <span class="math inline">\(W^{(1)},W^{(2)},\boldsymbol w^{(3)}\)</span> and biases <span class="math inline">\(\boldsymbol b^{(1)},\boldsymbol b^{(2)},b^{(3)}\)</span> form <span class="math inline">\(\boldsymbol\theta\)</span>. The last neuron is the bottleneck, and its value <span class="math inline">\(f_{\boldsymbol\theta}(\mathbf x)\)</span> is called the intermediate output in Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. All information used to compare two states passes through this one number.</p></li>
+<li><p>The algebra layer has no parameters. It receives the two bottleneck values of a pair and computes their squared difference <span class="math display">\[d^2=\big(f_{\boldsymbol\theta}(\mathbf x)-f_{\boldsymbol\theta}(\mathbf x')\big)^2 .
+\tag{4}\]</span></p></li>
+<li><p>The output neuron turns <span class="math inline">\(d^2\)</span> into a probability with one weight <span class="math inline">\(w\)</span> and one bias <span class="math inline">\(b\)</span>, <span class="math display">\[F(\mathbf x,\mathbf x')=\sigma(u),\qquad u=w\,d^2+b,\qquad \sigma(u)=\frac1{1+e^{-u}},
+\tag{5}\]</span> where <span class="math inline">\(\sigma\)</span> is the logistic sigmoid and its argument <span class="math inline">\(u\)</span> is called the logit.</p></li>
+</ol>
+<p>The input of the siamese network is a pair of states, and its output <span class="math inline">\(F\in(0,1)\)</span> is the probability that the two states lie on different orbits. The trainable parameters are <span class="math inline">\(\boldsymbol\theta\)</span>, <span class="math inline">\(w\)</span> and <span class="math inline">\(b\)</span>. The pair is classified as different when <span class="math inline">\(F&gt;1/2\)</span>, that is <span class="math inline">\(u&gt;0\)</span>, which for <span class="math inline">\(w&gt;0\)</span> and <span class="math inline">\(b&lt;0\)</span> means <span class="math display">\[\big|f_{\boldsymbol\theta}(\mathbf x)-f_{\boldsymbol\theta}(\mathbf x')\big|&gt;\tau,\qquad \tau=\sqrt{-b/w}.
+\tag{6}\]</span> The trained network therefore declares two states equivalent when their bottleneck values agree within the tolerance <span class="math inline">\(\tau\)</span>.</p>
+</section>
+<section id="shared-weights" class="level4">
+<h4 class="anchored" data-anchor-id="shared-weights">1.2.3&nbsp;Shared weights</h4>
+<p>The two copies of <span class="math inline">\(f_{\boldsymbol\theta}\)</span> in Fig.&nbsp;1 are one network evaluated twice, so every weight appears in both branches with the same value. Shared weights give <span class="math inline">\(F(\mathbf x,\mathbf x')=F(\mathbf x',\mathbf x)\)</span> for every value of the parameters, as required by the symmetry of the equivalence <span class="math inline">\(\mathbf x\sim\mathbf x'\)</span>. The difference&nbsp;(4) is meaningful only when both numbers measure the same property of a state. Two separate networks could assign the value <span class="math inline">\(1\)</span> to an orbit in the first branch and <span class="math inline">\(5\)</span> in the second. Sharing also makes the bottleneck value a property of a single state, which can be evaluated, plotted and interpreted on its own after training.</p>
+</section>
+<section id="loss" class="level4">
+<h4 class="anchored" data-anchor-id="loss">1.2.4&nbsp;Loss</h4>
+<p>The network is trained with the binary cross-entropy between the output <span class="math inline">\(F_i=F(\mathbf x_i,\mathbf x'_i)\)</span> and the label <span class="math inline">\(y_i\)</span>, averaged over the <span class="math inline">\(N\)</span> training pairs, <span class="math display">\[\mathcal L(\boldsymbol\theta,w,b)=-\frac1N\sum_{i=1}^N\Big[y_i\ln F_i+(1-y_i)\ln(1-F_i)\Big].
+\tag{7}\]</span> The loss of a single pair, <span class="math inline">\(\ell\)</span>, is the term in the square bracket with a minus sign, <span class="math display">\[\ell=\ln\big(1+e^{u}\big)\quad\text{for }y=0,\qquad \ell=\ln\big(1+e^{-u}\big)\quad\text{for }y=1 .
+\tag{8}\]</span> A positive pair has a small loss when <span class="math inline">\(d^2\)</span> is small compared with <span class="math inline">\(\tau^2\)</span>, and a negative pair when <span class="math inline">\(d^2\)</span> is large compared with <span class="math inline">\(\tau^2\)</span>. Minimising <span class="math inline">\(\mathcal L\)</span> therefore pulls the bottleneck values of the two members of a positive pair together and pushes those of a negative pair apart. In the code the logit <span class="math inline">\(u\)</span> is passed to <code>torch.nn.BCEWithLogitsLoss</code>, which evaluates equation&nbsp;(8) and stays finite when <span class="math inline">\(F\)</span> saturates.</p>
+<p>The derivative of <span class="math inline">\(\ell\)</span> with respect to the logit is <span class="math inline">\(F-y\)</span> for both kinds of pairs, and the chain rule through equations&nbsp;(4) and&nbsp;(5) gives <span class="math display">\[\frac{\partial\ell}{\partial\boldsymbol\theta}=(F-y)\,w\,2d\left[\frac{\partial f_{\boldsymbol\theta}(\mathbf x)}{\partial\boldsymbol\theta}-\frac{\partial f_{\boldsymbol\theta}(\mathbf x')}{\partial\boldsymbol\theta}\right],\qquad d=f_{\boldsymbol\theta}(\mathbf x)-f_{\boldsymbol\theta}(\mathbf x'),
+\tag{9}\]</span> so each shared weight collects one contribution from each branch, with opposite signs. In PyTorch the same module is called twice, and automatic differentiation adds the two contributions.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/example-siamese/fig-2.png" class="img-fluid figure-img"></p>
+<p></p><figcaption class="figure-caption"><strong>Figure 2.</strong> Phase plane of the oscillator <span class="math inline">\(H=p^2/2+2x^2\)</span>. The ellipses are the energy shells <span class="math inline">\(E=\tfrac12,1,2\)</span>. The states <span class="math inline">\(\mathbf x_a\)</span> and <span class="math inline">\(\mathbf x_b\)</span> form a positive pair on the shell <span class="math inline">\(E=2\)</span>, and <span class="math inline">\(\mathbf x_a\)</span> and <span class="math inline">\(\mathbf x_c\)</span> form a negative pair. The dashed diamond is the level line <span class="math inline">\(f=2\)</span> of the toy network of Section&nbsp;1.2.5. It passes through <span class="math inline">\(\mathbf x_d\)</span>, which lies on the shell <span class="math inline">\(E=1\)</span>.</figcaption><p></p>
+</figure>
+</div>
+</section>
+<section id="example-of-a-forward-pass" class="level4">
+<h4 class="anchored" data-anchor-id="example-of-a-forward-pass">1.2.5&nbsp;Example of a forward pass</h4>
+<p>We take the oscillator <span class="math inline">\(H=p^2/2+2x^2\)</span> of Fig.&nbsp;2 and a toy embedding network with one hidden layer of four ReLU units, <span class="math display">\[W^{(1)}=\begin{pmatrix}1&amp;0\\-1&amp;0\\0&amp;1\\0&amp;-1\end{pmatrix},\quad \boldsymbol b^{(1)}=\boldsymbol 0,\quad \boldsymbol w^{(2)}=(2,2,1,1),\quad b^{(2)}=0,\quad w=4,\quad b=-2,
+\tag{10}\]</span> acting directly on <span class="math inline">\(\mathbf x=(x,p)\)</span> without standardisation. Here <span class="math inline">\(\boldsymbol w^{(2)}\)</span> and <span class="math inline">\(b^{(2)}\)</span> belong to the bottleneck neuron, and <span class="math inline">\(w\)</span> and <span class="math inline">\(b\)</span> to the output neuron of equation&nbsp;(5). The hidden layer computes <span class="math inline">\(\mathrm{ReLU}(\pm x)\)</span> and <span class="math inline">\(\mathrm{ReLU}(\pm p)\)</span>, and because <span class="math inline">\(\mathrm{ReLU}(v)+\mathrm{ReLU}(-v)=|v|\)</span> the bottleneck value is <span class="math display">\[f(x,p)=2|x|+|p| .
+\tag{11}\]</span> The four states of Fig.&nbsp;2 give <span class="math display">\[\begin{array}{lcccc}
+\hline
+\text{state} &amp; \mathbf x&amp; E &amp; \text{hidden layer} &amp; f\\
+\hline
+\mathbf x_a &amp; (1,0) &amp; 2 &amp; (1,0,0,0) &amp; 2\\
+\mathbf x_b &amp; (0,2) &amp; 2 &amp; (0,0,2,0) &amp; 2\\
+\mathbf x_c &amp; (\tfrac12,0) &amp; \tfrac12 &amp; (\tfrac12,0,0,0) &amp; 1\\
+\mathbf x_d &amp; (\tfrac12,1) &amp; 1 &amp; (\tfrac12,0,1,0) &amp; 2\\
+\hline
+\end{array}\]</span> The positive pair <span class="math inline">\((\mathbf x_a,\mathbf x_b)\)</span> has <span class="math inline">\(d^2=0\)</span> and <span class="math inline">\(u=-2\)</span>, so <span class="math inline">\(F=\sigma(-2)=0.119\)</span> and <span class="math inline">\(\ell=0.127\)</span>, and the network correctly assigns the two states to one orbit. The negative pair <span class="math inline">\((\mathbf x_a,\mathbf x_c)\)</span> has <span class="math inline">\(d^2=1\)</span> and <span class="math inline">\(u=2\)</span>, so <span class="math inline">\(F=0.881\)</span> and <span class="math inline">\(\ell=0.127\)</span>, which is also correct. The negative pair <span class="math inline">\((\mathbf x_a,\mathbf x_d)\)</span> has <span class="math inline">\(d^2=0\)</span> and <span class="math inline">\(F=0.119\)</span>, so the network wrongly assigns the two states to one orbit, with the large loss <span class="math inline">\(\ell=2.13\)</span>. The error comes from the shape of the level line <span class="math inline">\(f=2\)</span> in Fig.&nbsp;2, a diamond that touches the shell <span class="math inline">\(E=2\)</span> only at four points and crosses other shells elsewhere. Training lowers the loss by deforming the level lines of <span class="math inline">\(f\)</span> until each of them follows one energy shell.</p>
+</section>
+<section id="interpretation-of-the-bottleneck" class="level4">
+<h4 class="anchored" data-anchor-id="interpretation-of-the-bottleneck">1.2.6&nbsp;Interpretation of the bottleneck</h4>
+<p>The loss is low when <span class="math inline">\(d^2\)</span> is small for every positive pair and large for every negative pair. The two members of a positive pair are observations of one orbit at random times. The squared difference <span class="math inline">\(d^2\)</span> can therefore vanish for all positive pairs only when the bottleneck takes the same value at all states of an orbit. By equation&nbsp;(1) such a function is an invariant. For the oscillator the orbits are the energy shells, so the bottleneck is then a function of the energy alone, <span class="math display">\[f_{\boldsymbol\theta}(\mathbf x)=h\big(E(\mathbf x)\big),
+\tag{12}\]</span> with a function <span class="math inline">\(h\)</span> that the training chooses. The negative pairs constrain <span class="math inline">\(h\)</span>. If <span class="math inline">\(h\)</span> took the same value on two different shells, every negative pair between them would have <span class="math inline">\(d^2=0\)</span> and be misclassified. The function <span class="math inline">\(h\)</span> therefore takes each value once, and a continuous function with this property is strictly monotonic. When the orbits are labelled by several conserved quantities, as in the Kepler problem, one neuron can carry one function of them, and the loss does not single out any of them. Because <span class="math inline">\(h\)</span> is unknown, the trained bottleneck is examined with the following three tools.</p>
+<p><strong>Rank correlation.</strong>&nbsp;For a candidate invariant <span class="math inline">\(I\)</span> evaluated at <span class="math inline">\(J\)</span> test states <span class="math inline">\(\mathbf x_j\)</span>, the Spearman coefficient&nbsp;[<a href="#ref-spearman1904">5</a>] is the correlation coefficient of the ranks, <span class="math display">\[\rho_S=\frac{\sum_{j}(R_j-\bar R)(Q_j-\bar Q)}{\sqrt{\sum_j(R_j-\bar R)^2\sum_j(Q_j-\bar Q)^2}},
+\tag{13}\]</span> where <span class="math inline">\(R_j\)</span> is the position of <span class="math inline">\(f_{\boldsymbol\theta}(\mathbf x_j)\)</span> in the sorted list of all <span class="math inline">\(J\)</span> bottleneck values, <span class="math inline">\(Q_j\)</span> the position of <span class="math inline">\(I(\mathbf x_j)\)</span> in its sorted list, and bars denote means. It equals <span class="math inline">\(\pm1\)</span> if and only if <span class="math inline">\(f\)</span> is a strictly monotonic function of <span class="math inline">\(I\)</span> on the sample, whatever the shape of <span class="math inline">\(h\)</span> (<code>scipy.stats.spearmanr</code>). The scatter plot of <span class="math inline">\(f\)</span> against <span class="math inline">\(I\)</span> always accompanies the coefficient.</p>
+<p><strong>Polynomial regression.</strong>&nbsp;To find a formula without a candidate, Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>] fits the bottleneck values with a polynomial in the input coordinates. For degree <span class="math inline">\(k\)</span> the features <span class="math inline">\(\phi_m(\mathbf x)\)</span> are all monomials <span class="math inline">\(x_1^{a_1}\cdots x_n^{a_n}\)</span> with <span class="math inline">\(1\le a_1+\dots+a_n\le k\)</span>, and ridge regression&nbsp;[<a href="#ref-hoerl1970">6</a>] finds <span class="math display">\[\hat f(\mathbf x)=c_0+\sum_mc_m\phi_m(\mathbf x),\qquad \boldsymbol c=\arg\min_{\boldsymbol c}\sum_j\big(f_{\boldsymbol\theta}(\mathbf x_j)-\hat f(\mathbf x_j)\big)^2+\alpha\sum_mc_m^2 ,
+\tag{14}\]</span> with a small penalty <span class="math inline">\(\alpha\)</span> that only stabilises the fit (<code>PolynomialFeatures</code> and <code>Ridge</code> of scikit-learn). The quality of the fit is the coefficient of determination <span class="math display">\[R^2=1-\frac{\sum_j\big(f_{\boldsymbol\theta}(\mathbf x_j)-\hat f(\mathbf x_j)\big)^2}{\sum_j\big(f_{\boldsymbol\theta}(\mathbf x_j)-\bar f\big)^2},
+\tag{15}\]</span> which is <span class="math inline">\(1\)</span> for a perfect fit and <span class="math inline">\(0\)</span> for a fit no better than the mean <span class="math inline">\(\bar f\)</span>. The degree <span class="math inline">\(k\)</span> is increased from <span class="math inline">\(1\)</span> to <span class="math inline">\(4\)</span>, as in Tables&nbsp;I to&nbsp;V of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>], and the lowest degree at which <span class="math inline">\(R^2\)</span> stops growing is taken. The coefficients of that fit, divided by the largest one, are compared with the formula of a known invariant. The fit returns the formula of <span class="math inline">\(I\)</span> itself only for a linear <span class="math inline">\(h\)</span>, or when the distribution of the data shares the symmetry of <span class="math inline">\(I\)</span>. The scatter plot of <span class="math inline">\(f\)</span> against <span class="math inline">\(I\)</span> shows how curved <span class="math inline">\(h\)</span> is. When the invariant contains a function that is not a polynomial, such as <span class="math inline">\(1/r\)</span>, that function is added as an extra input feature.</p>
+<p><strong>Constancy along orbits.</strong>&nbsp;A function correlated with an invariant need not be invariant itself. A direct test generates <span class="math inline">\(K\)</span> orbits, evaluates the bottleneck at <span class="math inline">\(M\)</span> states <span class="math inline">\(\mathbf x_{kj}\)</span> of each orbit <span class="math inline">\(k\)</span>, and compares the variance along an orbit with the variance over all states, <span class="math display">\[\eta=\frac{\frac1K\sum_k\frac1M\sum_j\big(f_{kj}-\bar f_k\big)^2}{\frac1{KM}\sum_{k,j}\big(f_{kj}-\bar f\big)^2},\qquad f_{kj}=f_{\boldsymbol\theta}(\mathbf x_{kj}),
+\tag{16}\]</span> where <span class="math inline">\(\bar f_k\)</span> is the mean over orbit <span class="math inline">\(k\)</span> and <span class="math inline">\(\bar f\)</span> the mean over all states. A conserved quantity has <span class="math inline">\(\eta=0\)</span>, and a quantity that varies along an orbit as much as between orbits has <span class="math inline">\(\eta\approx1\)</span>. We call <span class="math inline">\(\eta\)</span> the invariance ratio. The <span class="math inline">\(K\)</span> orbits are always drawn from the same distribution as the training orbits of the network under test, unless a task states otherwise.</p>
+</section>
+</section>
+<section id="three-physical-systems" class="level3">
+<h3 class="anchored" data-anchor-id="three-physical-systems">1.3&nbsp;Three physical systems</h3>
+<section id="the-harmonic-oscillator" class="level4">
+<h4 class="anchored" data-anchor-id="the-harmonic-oscillator">1.3.1&nbsp;The harmonic oscillator</h4>
+<p>A particle of mass <span class="math inline">\(m\)</span> in the potential <span class="math inline">\(m\omega^2x^2/2\)</span>, with the angular frequency <span class="math inline">\(\omega\)</span>, has the Hamiltonian and the solution <span class="math display">\[H=\frac{p^2}{2m}+\frac{m\omega^2x^2}2,\qquad x(t)=x_0\cos\phi,\quad p(t)=-m\omega x_0\sin\phi,\qquad \phi=\omega t+\phi_0,\quad x_0=\sqrt{\frac{2E}{m\omega^2}},
+\tag{17}\]</span> where <span class="math inline">\(x_0\)</span> is the amplitude, <span class="math inline">\(\phi\)</span> the phase and <span class="math inline">\(\phi_0\)</span> its initial value. Every orbit is an energy shell, the ellipse <span class="math inline">\(H(x,p)=E\)</span> with semi-axes <span class="math inline">\(x_0\)</span> along <span class="math inline">\(x\)</span> and <span class="math inline">\(\sqrt{2mE}\)</span> along <span class="math inline">\(p\)</span>. We use <span class="math inline">\(m=1\)</span> and <span class="math inline">\(\omega=2\)</span>, so <span class="math inline">\(H=p^2/2+2x^2\)</span>. The shells are then ellipses with axis ratio two, on which the squared distance <span class="math inline">\(x^2+p^2\)</span> from the origin is not constant. An observation of an orbit at a random time is the state&nbsp;(17) at a phase <span class="math inline">\(\phi\)</span> drawn uniformly from <span class="math inline">\([0,2\pi)\)</span>. The oscillator does not appear in Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. It serves here as the test case with an invariant known in advance.</p>
+</section>
+<section id="the-kepler-problem" class="level4">
+<h4 class="anchored" data-anchor-id="the-kepler-problem">1.3.2&nbsp;The Kepler problem</h4>
+<p>A planet of mass <span class="math inline">\(m\)</span> moves in the plane around a fixed sun in the potential <span class="math inline">\(-k/r\)</span>, with <span class="math inline">\(k=GMm\)</span> and <span class="math inline">\(r=\sqrt{x^2+y^2}\)</span>. We set <span class="math inline">\(m=k=1\)</span>, as in Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>], and observe the state <span class="math inline">\(\mathbf x=(x,y,v_x,v_y)\)</span>. Hamilton’s equations are <span class="math display">\[H=\frac{v_x^2+v_y^2}2-\frac1r,\qquad \dot x=v_x,\quad\dot y=v_y,\quad \dot v_x=-\frac x{r^3},\quad \dot v_y=-\frac y{r^3}.
+\tag{18}\]</span> The motion conserves the energy <span class="math inline">\(E=H\)</span> and the angular momentum <span class="math inline">\(L\)</span>, and because the force falls off as <span class="math inline">\(1/r^2\)</span> it also conserves the Laplace–Runge–Lenz vector <span class="math inline">\(\mathbf A\)</span>&nbsp;[<a href="#ref-goldstein1975">4</a>], <span class="math display">\[E=\frac{v_x^2+v_y^2}2-\frac1r,\qquad L=xv_y-yv_x,\qquad \mathbf A=\Big(v_yL-\frac xr,\ -v_xL-\frac yr\Big),\qquad |\mathbf A|^2=1+2EL^2 .
+\tag{19}\]</span> The vector <span class="math inline">\(\mathbf A\)</span> points from the sun to the pericentre, the closest point of the orbit, and its length is the eccentricity <span class="math inline">\(e\)</span>. A bound orbit (<span class="math inline">\(E&lt;0\)</span>) is the ellipse <span class="math display">\[r(\varphi)=\frac{L^2}{1+e\cos(\varphi-\varphi_p)},\qquad a=\frac{L^2}{1-e^2},\qquad T=2\pi a^{3/2},
+\tag{20}\]</span> where <span class="math inline">\(\varphi\)</span> is the polar angle of the planet, <span class="math inline">\(\varphi_p\)</span> the polar angle of the pericentre, <span class="math inline">\(a\)</span> the semi-major axis and <span class="math inline">\(T\)</span> the period. The orbit is fixed by three numbers, for example <span class="math inline">\((L,e,\varphi_p)\)</span>, and the last relation of equation&nbsp;(19) leaves three independent conserved quantities among <span class="math inline">\(E\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(A_x\)</span> and <span class="math inline">\(A_y\)</span>.</p>
+<p>The notebook places each planet at its pericentre, at the distance <span class="math inline">\(r_p=L^2/(1+e)\)</span>, and integrates equation&nbsp;(18) for all orbits at once with velocity Verlet&nbsp;[<a href="#ref-swope1982">7</a>], <span class="math display">\[\mathbf v_{n+1/2}=\mathbf v_n+\tfrac{\Delta t}2\,\mathbf a(\mathbf r_n),\qquad \mathbf r_{n+1}=\mathbf r_n+\Delta t\,\mathbf v_{n+1/2},\qquad \mathbf v_{n+1}=\mathbf v_{n+1/2}+\tfrac{\Delta t}2\,\mathbf a(\mathbf r_{n+1}),
+\tag{21}\]</span> with the acceleration <span class="math inline">\(\mathbf a(\mathbf r)=-\mathbf r/r^3\)</span> and the time step <span class="math inline">\(\Delta t=4\times10^{-3}\)</span>, and records each orbit at two times drawn uniformly over one period. Three data sets are used. In the free set <span class="math inline">\(|L|\)</span> is uniform in <span class="math inline">\([0.6,1.2]\)</span> with a random sign and <span class="math inline">\(\varphi_p\)</span> is uniform in <span class="math inline">\([0,2\pi)\)</span>. In the two sets with fixed angular momentum <span class="math inline">\(L=1\)</span>, and the pericentre either lies on the positive <span class="math inline">\(x\)</span> axis for every orbit, <span class="math inline">\(\varphi_p=0\)</span>, or has a uniform random direction. The eccentricity is uniform in <span class="math inline">\([0,0.6]\)</span> in all three.</p>
+</section>
+<section id="special-relativity" class="level4">
+<h4 class="anchored" data-anchor-id="special-relativity">1.3.3&nbsp;Special relativity</h4>
+<p>An event is a point <span class="math inline">\(\mathbf x=(t,x,y,z)\)</span> of spacetime, in units with <span class="math inline">\(c=1\)</span>. Two observers in uniform relative motion describe the same event by coordinates related by a Lorentz transformation, <span class="math inline">\(\mathbf x'=\Lambda\mathbf x\)</span>, which preserves the spacetime interval <span class="math display">\[s^2=-t^2+x^2+y^2+z^2=\mathbf x^{\mathsf T}g\,\mathbf x,\qquad g=\mathrm{diag}(-1,1,1,1),\qquad \Lambda^{\mathsf T}g\Lambda=g ,
+\tag{22}\]</span> where <span class="math inline">\(g\)</span> is the Minkowski metric. Following Appendix&nbsp;A of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>], a random Lorentz transformation is a rotation, a boost along <span class="math inline">\(x\)</span> and a second rotation, <span class="math display">\[\Lambda=D_1\Lambda_x(\zeta)D_2,\qquad \Lambda_x(\zeta)=\begin{pmatrix}\cosh\zeta&amp;-\sinh\zeta&amp;0&amp;0\\-\sinh\zeta&amp;\cosh\zeta&amp;0&amp;0\\0&amp;0&amp;1&amp;0\\0&amp;0&amp;0&amp;1\end{pmatrix},\qquad D=\begin{pmatrix}1&amp;0\\0&amp;\mathcal R\end{pmatrix},
+\tag{23}\]</span> where <span class="math inline">\(D_1\)</span> and <span class="math inline">\(D_2\)</span> have the form <span class="math inline">\(D\)</span> with independent random <span class="math inline">\(3\times3\)</span> rotation matrices <span class="math inline">\(\mathcal R\)</span> of determinant one. The parameter <span class="math inline">\(\zeta\)</span> is the rapidity, related to the velocity <span class="math inline">\(\beta\)</span> of the second observer and to the Lorentz factor <span class="math inline">\(\gamma\)</span> by <span class="math inline">\(\beta=\tanh\zeta\)</span> and <span class="math inline">\(\gamma=\cosh\zeta\)</span>. The notebook draws events with independent standard Gaussian coordinates, rotations uniformly from the rotation group and <span class="math inline">\(\zeta\)</span> uniformly in <span class="math inline">\([0,\zeta_{\max}]\)</span> with <span class="math inline">\(\zeta_{\max}=1\)</span>.</p>
+<p>Rotations and boosts generate the proper orthochronous Lorentz group, which contains neither reflections of space nor the reversal of time. An orbit is the set of all descriptions of one event by all observers connected by this group, and the positive pair is <span class="math inline">\((\mathbf x,\Lambda\mathbf x)\)</span>. For a spacelike event, <span class="math inline">\(s^2&gt;0\)</span>, the orbit is the whole one-sheeted hyperboloid of that interval, so <span class="math inline">\(s^2\)</span> labels it completely. For a timelike event, <span class="math inline">\(s^2&lt;0\)</span>, the hyperboloid has two sheets, <span class="math inline">\(t&gt;0\)</span> and <span class="math inline">\(t&lt;0\)</span>, which the group does not connect, so the sign of <span class="math inline">\(t\)</span> is a second invariant there.</p>
+</section>
+</section>
+<section id="criteria" class="level3">
+<h3 class="anchored" data-anchor-id="criteria">1.4&nbsp;Criteria</h3>
+<p>The accuracy is the fraction of test pairs, from orbits not used in training, with the correct decision, <span class="math inline">\(F&gt;1/2\)</span> for <span class="math inline">\(y=1\)</span> and <span class="math inline">\(F&lt;1/2\)</span> for <span class="math inline">\(y=0\)</span>. The physics result is the identification of the bottleneck with a conserved quantity <span class="math inline">\(I\)</span>, which is established for a system when the following four conditions hold.</p>
+<ol type="i">
+<li><p>The test accuracy lies well above the chance level <span class="math inline">\(1/2\)</span>, and the training and validation curves agree.</p></li>
+<li><p>The bottleneck is a monotonic function of <span class="math inline">\(I\)</span> on fresh states, <span class="math inline">\(|\rho_S(f,I)|\ge0.99\)</span>, as the scatter plot of <span class="math inline">\(f\)</span> against <span class="math inline">\(I\)</span> confirms.</p></li>
+<li><p>The regression&nbsp;(14) reaches <span class="math inline">\(R^2\ge0.95\)</span> on test states at the identified degree, and its leading coefficients give the formula of <span class="math inline">\(I\)</span>. For the oscillator the ratio of the coefficients of <span class="math inline">\(x^2\)</span> and <span class="math inline">\(p^2\)</span> lies between <span class="math inline">\(3.8\)</span> and <span class="math inline">\(4.2\)</span>, around the value <span class="math inline">\(m^2\omega^2=4\)</span>.</p></li>
+<li><p>The invariance ratio&nbsp;(16) satisfies <span class="math inline">\(\eta\le0.01\)</span>.</p></li>
+</ol>
+</section>
+<section id="literature" class="level3">
+<h3 class="anchored" data-anchor-id="literature">1.5&nbsp;Literature</h3>
+<p>The results of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>] for special relativity, the Kepler problem and electromagnetic fields were obtained with the architecture of Section&nbsp;1.2.2 and the regression of Section&nbsp;1.2.6. The Kepler problem has a third conserved quantity, the Laplace–Runge–Lenz vector&nbsp;[<a href="#ref-goldstein1975">4</a>], and Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>] leaves open whether a siamese network can find it. The test of constancy along whole orbits, equation&nbsp;(16), is added here to the analysis of that work. The embedding network is a fully connected ReLU network trained with Adam&nbsp;[<a href="#ref-adam">8</a>]. Adam is a variant of gradient descent that rescales the step of every parameter by running averages of its past gradients and of their squares.</p>
+</section>
+</section>
+<section id="tasks" class="level2">
+<h2 class="anchored" data-anchor-id="tasks">2&nbsp;Tasks</h2>
+<p>We train a siamese network on pairs of states labelled by their orbits. The rank correlation&nbsp;(13), the regression&nbsp;(14) and the invariance ratio&nbsp;(16) then determine which conserved quantity its bottleneck has learned. Tasks&nbsp;1 to&nbsp;6 use the harmonic oscillator. The results of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>] are then reproduced for the Kepler problem (Tasks&nbsp;7 to&nbsp;9) or for special relativity (Task&nbsp;10), with the items listed in Table&nbsp;1.</p>
+<p>The accompanying solution notebook contains the data generators of all systems, the pair construction, the training loop and the regression tools, followed by the forward pass, the invariance ratio, every training and every analysis of the tasks below. One training takes between ten seconds and one minute on a CPU with two threads.</p>
+<table class="table">
+<caption><strong>Table 1.</strong> Items of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>] reproduced in the project.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Item of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]</th>
+<th style="text-align: left;">Content</th>
+<th style="text-align: left;">Task</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Figs.&nbsp;1 and&nbsp;8</td>
+<td style="text-align: left;">architecture of the siamese network</td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fig.&nbsp;9</td>
+<td style="text-align: left;">loss and accuracy during training</td>
+<td style="text-align: left;">every training</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fig.&nbsp;4(a), (b), Table&nbsp;II, Eq.&nbsp;(8)</td>
+<td style="text-align: left;">Kepler problem, bottleneck against <span class="math inline">\(L\)</span> and <span class="math inline">\(E\)</span></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fig.&nbsp;5, Table&nbsp;III, Eq.&nbsp;(9)</td>
+<td style="text-align: left;">Kepler problem at fixed <span class="math inline">\(L\)</span>, bottleneck against <span class="math inline">\(E\)</span></td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fig.&nbsp;3, Table&nbsp;I, Eq.&nbsp;(5)</td>
+<td style="text-align: left;">special relativity, bottleneck against <span class="math inline">\(s^2\)</span></td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">end of Sec.&nbsp;III A</td>
+<td style="text-align: left;">training at a fixed interval</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Figs.&nbsp;6, 7, Tables&nbsp;IV, V, Eqs.&nbsp;(12), (13)</td>
+<td style="text-align: left;">electromagnetic fields</td>
+<td style="text-align: left;">further work</td>
+</tr>
+</tbody>
+</table>
+<section id="task-1.-forward-pass-of-a-toy-network" class="level3">
+<h3 class="anchored" data-anchor-id="task-1.-forward-pass-of-a-toy-network">Task 1. Forward pass of a toy network</h3>
+<p>Every later result is extracted from this network, so it is first checked on numbers known in advance. <code>Siamese.forward</code> implements equations&nbsp;(3) to&nbsp;(5), with the one module <code>self.f</code> called on both members and the logit <span class="math inline">\(u\)</span> returned as a tensor of shape <code>(batch,)</code>. Load the toy weights&nbsp;(10) into a network with one hidden layer of four units.</p>
+<p>Compute <span class="math inline">\(f\)</span> of both members, <span class="math inline">\(d^2\)</span>, <span class="math inline">\(F\)</span> and <span class="math inline">\(\ell\)</span> for the pairs <span class="math inline">\((\mathbf x_a,\mathbf x_b)\)</span>, <span class="math inline">\((\mathbf x_a,\mathbf x_c)\)</span> and <span class="math inline">\((\mathbf x_a,\mathbf x_d)\)</span>, and compare them with the table and the three losses of Section&nbsp;1.2.5. For a random pair and <code>Siamese(2, width=8)</code>, compare the gradient of the loss with respect to the first-layer weights from <code>torch.autograd.grad</code> with equation&nbsp;(9) evaluated from two separate passes through <code>self.f</code>. The two gradients agree to the rounding of single-precision numbers. Count the trainable parameters of <code>Siamese(2)</code>.</p>
+<p>Explain how the parameter count and the symmetry <span class="math inline">\(F(\mathbf x,\mathbf x')=F(\mathbf x',\mathbf x)\)</span> would change with separate weights in the two branches. Explain why a negative pair with <span class="math inline">\(d=0\)</span> sends no gradient to <span class="math inline">\(\boldsymbol\theta\)</span> in equation&nbsp;(9), and why training proceeds all the same.</p>
+</section>
+<section id="task-2.-pairs-of-oscillator-states" class="level3">
+<h3 class="anchored" data-anchor-id="task-2.-pairs-of-oscillator-states">Task 2. Pairs of oscillator states</h3>
+<p>All later tasks build their pairs with the same functions, which are checked here on a known invariant. Generate <span class="math inline">\(20\,000\)</span> orbits for training and <span class="math inline">\(5000\)</span> test orbits with <code>oscillator_data</code>, with <span class="math inline">\(E\)</span> uniform in <span class="math inline">\([0.1,2]\)</span> and two uniform phases per orbit. Set aside <span class="math inline">\(20\%\)</span> of these orbits as validation orbits, fit one <code>Standardiser</code> on the states of the remaining training orbits, and build the pairs&nbsp;(2) with <code>make_pairs</code> separately for the training, validation and test orbits, so that no state is shared between the three sets.</p>
+<p>Plot a few positive and negative pairs in the phase plane over the energy shells, as in Fig.&nbsp;2. Both members of every positive pair have the same energy to numerical precision, and half of the labels equal one. Both members of a pair are standardised with the same <span class="math inline">\(\boldsymbol\mu\)</span> and <span class="math inline">\(\boldsymbol\sigma\)</span>, so that the two copies of the network receive states in the same units.</p>
+<p>Explain why the negative pairs are built from the same observations as the positive ones, and what the network could exploit if the second members of the negative pairs came from a different distribution.</p>
+</section>
+<section id="task-3.-training" class="level3">
+<h3 class="anchored" data-anchor-id="task-3.-training">Task 3. Training</h3>
+<p>The networks trained here are interpreted in Task&nbsp;4, and their training curves show whether the accuracies quoted later can be trusted. Train <code>Siamese(2)</code> with <code>train_siamese</code> for <span class="math inline">\(30\)</span> epochs with three different random seeds, using Adam at learning rate <span class="math inline">\(10^{-3}\)</span> and batches of <span class="math inline">\(256\)</span> pairs. Record <span class="math inline">\(w\)</span>, <span class="math inline">\(b\)</span> and the tolerance <span class="math inline">\(\tau\)</span> of equation&nbsp;(6) for each seed.</p>
+<p>Plot the training and validation loss and accuracy against the epoch, the analogue of Fig.&nbsp;9 of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. The test pairs take no part in the training and are evaluated once, after it has ended. Compare the test accuracies with two threshold classifiers from <code>threshold_accuracy</code>, which fits a threshold on the training pairs. The naive classifier uses the distance <span class="math inline">\(|\boldsymbol z-\boldsymbol z'|\)</span> of the standardised states, and the oracle uses <span class="math inline">\(|E(\mathbf x)-E(\mathbf x')|\)</span>. Binomial errors come from <code>binom_err</code>.</p>
+<p>The final training and validation accuracies agree to about <span class="math inline">\(0.01\)</span>, the trained <span class="math inline">\(w\)</span> is positive and <span class="math inline">\(b\)</span> negative. An accuracy that stays at <span class="math inline">\(1/2\)</span> from the first epoch indicates a <code>forward</code> that ignores one member, or members standardised differently.</p>
+<p>A function constant on every shell and strictly monotonic in <span class="math inline">\(E\)</span> would give <span class="math inline">\(d^2=0\)</span> for every positive pair and <span class="math inline">\(d^2&gt;0\)</span> for every negative pair. Find what limits the accuracy of the trained network, among overfitting, the capacity of the network and the data.</p>
+</section>
+<section id="task-4.-bottleneck-and-energy" class="level3">
+<h3 class="anchored" data-anchor-id="task-4.-bottleneck-and-energy">Task 4. Bottleneck and energy</h3>
+<p>The bottleneck is examined here on a system with a known invariant, with the three tools that are later applied unchanged to the Kepler problem and to special relativity. <code>invariance_ratio</code> implements equation&nbsp;(16) for an array of shape <span class="math inline">\((K,M)\)</span>. Applied to <span class="math inline">\(f=E\)</span> on whole oscillator orbits it returns zero to numerical precision, and applied to <span class="math inline">\(f=x\)</span> a value close to one.</p>
+<p>For each seed of Task&nbsp;3, evaluate the bottleneck on the <span class="math inline">\(4000\)</span> fresh states <code>X_eval</code> and on the <span class="math inline">\(25\)</span> orbits <code>X_orbits</code> with <span class="math inline">\(200\)</span> phases each. Compute <span class="math inline">\(\rho_S(f,E)\)</span> and <span class="math inline">\(\eta\)</span>, plot <span class="math inline">\(f\)</span> against <span class="math inline">\(E\)</span> and the level lines of <span class="math inline">\(f\)</span> over the energy shells, and run <code>poly_hierarchy</code> on the physical coordinates <span class="math inline">\((x,p)\)</span> for <span class="math inline">\(k=1,\dots,4\)</span>. Form the ratio of the coefficients of <span class="math inline">\(x^2\)</span> and <span class="math inline">\(p^2\)</span>, and compare <span class="math inline">\(\tau\)</span> with the standard deviation of <span class="math inline">\(f\)</span> along an orbit.</p>
+<p>Criteria (ii) to (iv) of Section&nbsp;1.4 hold with <span class="math inline">\(I=E\)</span>. The regression runs on the physical coordinates, since coefficients obtained in standardised coordinates cannot be compared with a formula. The bottleneck is defined up to a monotonic function, including its sign, so <span class="math inline">\(|\rho_S|\)</span> is compared and the coefficients are divided by the largest one.</p>
+<p>Find the degree that the energy requires and explain the result of the degree-one fit. State which properties of <span class="math inline">\(f\)</span> are common to the three seeds. Explain why the ratio of the two coefficients can equal <span class="math inline">\(m^2\omega^2\)</span> even for a curved <span class="math inline">\(h\)</span>, using the distribution of the phases.</p>
+</section>
+<section id="task-5.-partial-coverage-of-phase-space" class="level3">
+<h3 class="anchored" data-anchor-id="task-5.-partial-coverage-of-phase-space">Task 5. Partial coverage of phase space</h3>
+<p>This task determines which property of the data makes the bottleneck an invariant. The helper <code>osc_experiment</code> generates data with given options of <code>oscillator_data</code> and trains a fresh <code>Siamese(2)</code> for <span class="math inline">\(25\)</span> epochs. Every network is evaluated with the tools of Task&nbsp;4 on the states and orbits of Task&nbsp;4, which cover <span class="math inline">\(E\in[0.1,2]\)</span> and all phases.</p>
+<ol type="a">
+<li><p>The second observation lies within a phase lag <span class="math inline">\(|\Delta\phi|\le\Delta_{\max}\)</span> of the first (<code>max_lag</code>), with <span class="math inline">\(\Delta_{\max}=0.1\)</span>, <span class="math inline">\(0.5\)</span> and <span class="math inline">\(1.5\)</span>, each for three seeds.</p></li>
+<li><p>The training energies are restricted to the window <span class="math inline">\(E\in[0.6,1.2]\)</span> (<code>E_range</code>).</p></li>
+<li><p>Both observations have phases in <span class="math inline">\((-\pi/2,\pi/2)\)</span>, that is <span class="math inline">\(x&gt;0\)</span> (<code>phase_range</code>), and <span class="math inline">\(\eta\)</span> is computed separately on the halves <span class="math inline">\(x&gt;0\)</span> and <span class="math inline">\(x&lt;0\)</span> of the test orbits.</p></li>
+</ol>
+<p>Report for each network the test accuracy on its own kind of pairs, <span class="math inline">\(\rho_S(f,E)\)</span>, <span class="math inline">\(\eta\)</span> and the level lines. For (b) plot <span class="math inline">\(f\)</span> against <span class="math inline">\(E\)</span> with the training window marked. For <span class="math inline">\(\Delta_{\max}=1.5\)</span> criteria (ii) to (iv) hold, as in Task&nbsp;4. The phase lags <span class="math inline">\(\phi_2-\phi_1\)</span> of the generated data confirm that the option <code>max_lag</code> was applied.</p>
+<p>Describe what the network learns when the two observations of an orbit are always close in time, and how much this depends on the seed. State whether a high test accuracy is evidence of an invariant. Explain the behaviour of the bottleneck outside the energy window and on the unseen half of the orbits. A ReLU network is piecewise linear and becomes linear along every ray far from the data.</p>
+</section>
+<section id="task-6.-noise" class="level3">
+<h3 class="anchored" data-anchor-id="task-6.-noise">Task 6. Noise</h3>
+<p>This task separates the effect of noise on the decisions for single pairs from its effect on the learned function, which carries the physics. Independent Gaussian noise is added to every coordinate of every observation of the training and test pairs. Its standard deviation is <span class="math inline">\(\nu\)</span> times the standard deviation of that coordinate over the data set, and <code>osc_experiment(noise=\nu)</code> trains one network per noise level.</p>
+<p>The noise levels are <span class="math inline">\(\nu\in\{0,0.02,0.05,0.1,0.2,0.4\}\)</span>. Plot the test accuracy on noisy pairs against <span class="math inline">\(\nu\)</span>, and <span class="math inline">\(1-|\rho_S(f,E)|\)</span> and <span class="math inline">\(\eta\)</span> of the learned function on noiseless states against <span class="math inline">\(\nu\)</span> on a logarithmic axis. At <span class="math inline">\(\nu=0\)</span> criteria (ii) to (iv) hold, as in Task&nbsp;4.</p>
+<p>Find which degrades first with noise, the decisions on single pairs or the learned function. Compare the noise on the energy of a state with the spread of energies between orbits at the level where the accuracy has fallen halfway to <span class="math inline">\(1/2\)</span>. Explain why noise that is statistically independent of the orbit label leaves the energy shells as the level lines favoured by the loss, although it shifts the mean energy of the noisy states.</p>
+</section>
+<section id="task-7.-kepler-orbits-conserved-quantities-and-pairs" class="level3">
+<h3 class="anchored" data-anchor-id="task-7.-kepler-orbits-conserved-quantities-and-pairs">Task 7. Kepler orbits, conserved quantities and pairs</h3>
+<p>The Kepler problem has several conserved quantities, and Tasks&nbsp;8 and&nbsp;9 determine which of them the bottleneck carries. The data are validated first, because two states of an orbit that is integrated inaccurately do not share its conserved quantities. Generate the three data sets of Section&nbsp;1.3.2, each with <span class="math inline">\(25\,000\)</span> training and <span class="math inline">\(5000\)</span> test orbits, with <code>kepler_data</code> and its options <code>L_fixed</code> and <code>orientation_fixed</code>.</p>
+<p>Compute <span class="math inline">\(E\)</span>, <span class="math inline">\(L\)</span> and <span class="math inline">\(\mathbf A\)</span> of both observations from equation&nbsp;(19), build the pairs of each data set with its own <code>Standardiser</code>, and plot a few orbits with their two observations. The angular momentum agrees between the two observations to numerical precision and the energy to better than <span class="math inline">\(10^{-2}\)</span>, and <span class="math inline">\(|\mathbf A|^2=1+2EL^2\)</span> holds on every state. An orbit that passes too close to the sun for the time step gains energy, so the energy is checked before any training.</p>
+<p>State how many numbers label an orbit in each of the three data sets, and which conserved quantities can distinguish two orbits in each.</p>
+</section>
+<section id="task-8.-free-orbits" class="level3">
+<h3 class="anchored" data-anchor-id="task-8.-free-orbits">Task 8. Free orbits</h3>
+<p>With the data of Task&nbsp;7 validated, the bottleneck of a network trained on free orbits is identified, which reproduces Fig.&nbsp;4, Table&nbsp;II and Eq.&nbsp;(8) of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. Train <code>Siamese(4)</code> on the free pairs for <span class="math inline">\(30\)</span> epochs and evaluate <span class="math inline">\(f\)</span> on fresh test states.</p>
+<p>Compute <span class="math inline">\(\rho_S\)</span> of <span class="math inline">\(f\)</span> with <span class="math inline">\(E\)</span>, <span class="math inline">\(L\)</span>, <span class="math inline">\(A_x\)</span> and <span class="math inline">\(A_y\)</span>, plot <span class="math inline">\(f\)</span> against <span class="math inline">\(L\)</span> and against <span class="math inline">\(E\)</span>, and run <code>poly_hierarchy</code> on <span class="math inline">\((x,y,v_x,v_y)\)</span>. Compute <span class="math inline">\(\eta\)</span> on <span class="math inline">\(40\)</span> fresh free orbits of <span class="math inline">\(100\)</span> states each from <code>kepler_orbit_points</code>, and the two threshold classifiers of Task&nbsp;3 with the oracle on <span class="math inline">\(|L-L'|\)</span>. The identified quantity meets criteria (ii) to (iv), and the plot of <span class="math inline">\(f\)</span> against <span class="math inline">\(L\)</span> is compared with Fig.&nbsp;4(a) of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>] for both senses of rotation.</p>
+<p>Identify the conserved quantity carried by the bottleneck, and explain why a single neuron cannot carry all of them. Explain why the degree-two fit finds this quantity while the energy would need a further feature. Describe how the sense of rotation appears in the plots.</p>
+</section>
+<section id="task-9.-fixed-angular-momentum" class="level3">
+<h3 class="anchored" data-anchor-id="task-9.-fixed-angular-momentum">Task 9. Fixed angular momentum</h3>
+<p>Fixing <span class="math inline">\(L\)</span> removes the quantity found in Task&nbsp;8 from the data, so the network must use another conserved quantity, as in Fig.&nbsp;5, Table&nbsp;III and Eq.&nbsp;(9) of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. The two orientations test whether the result depends on the distribution of the orbits. Train one <code>Siamese(4)</code> on the data set with a common orientation, and three networks with different seeds on the data set with random orientation.</p>
+<p>For every network compute <span class="math inline">\(\rho_S\)</span> of <span class="math inline">\(f\)</span> with <span class="math inline">\(E\)</span>, <span class="math inline">\(A_x\)</span> and <span class="math inline">\(A_y\)</span>, and <span class="math inline">\(\eta\)</span> on fresh orbits drawn with the same options as its training set. Plot <span class="math inline">\(f\)</span> against <span class="math inline">\(E\)</span>, and run <code>poly_hierarchy</code> on <span class="math inline">\((x,y,v_x,v_y)\)</span> and on the extended inputs <span class="math inline">\((x,y,v_x,v_y,1/r)\)</span> from <code>u_features</code>. The feature <span class="math inline">\(1/r\)</span> raises <span class="math inline">\(R^2\)</span> of the degree-two fit when the bottleneck depends on <span class="math inline">\(E\)</span> or <span class="math inline">\(\mathbf A\)</span>. A combination of features that is constant on the whole data set leaves its coefficient undetermined in the regression, so such combinations are identified before the fit is interpreted.</p>
+<p>Identify the quantity used by each network and explain how it depends on the orientation of the orbits and on the seed. State whether any test on the data with a common orientation can distinguish the energy from the length of <span class="math inline">\(\mathbf A\)</span>. Discuss what the results say about the question left open in Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>], whether a siamese network can find the Laplace–Runge–Lenz vector.</p>
+</section>
+<section id="task-10.-events-and-lorentz-transformations" class="level3">
+<h3 class="anchored" data-anchor-id="task-10.-events-and-lorentz-transformations">Task 10. Events and Lorentz transformations</h3>
+<p>The bottleneck of a network trained on events with a free interval is identified first, which reproduces Fig.&nbsp;3, Table&nbsp;I and Eq.&nbsp;(5) of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. Generate <span class="math inline">\(25\,000\)</span> training and <span class="math inline">\(5000\)</span> test pairs <span class="math inline">\((\mathbf x,\Lambda\mathbf x)\)</span> with <code>relativity_data</code> and train <code>Siamese(4)</code>. Plot <span class="math inline">\(f\)</span> against <span class="math inline">\(s^2\)</span>, run <code>poly_hierarchy</code> on <span class="math inline">\((t,x,y,z)\)</span>, and compute <span class="math inline">\(\eta\)</span> with <code>sr_eta</code> on <span class="math inline">\(100\)</span> random Lorentz transformations of each of <span class="math inline">\(40\)</span> events.</p>
+<p>Every generated <span class="math inline">\(\Lambda\)</span> satisfies <span class="math inline">\(\Lambda^{\mathsf T}g\Lambda=g\)</span> to numerical precision, and <span class="math inline">\(s^2\)</span> agrees within every positive pair. The accuracy is compared with the threshold classifiers of Task&nbsp;3, with the oracle on <span class="math inline">\(|s^2-s'^2|\)</span>. Rotations are drawn with <code>random_rotations</code>, because three uniformly drawn Euler angles do not give uniformly distributed rotations.</p>
+<p>The second part is the control at a fixed interval, from which Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>] concludes at the end of its Sec.&nbsp;III&nbsp;A that the interval is the only invariant. Generate data with <code>s2_fixed=1.0</code>, which rescales the spatial part of each event to <span class="math inline">\(s^2=1\)</span>, for <span class="math inline">\(\zeta_{\max}=1\)</span> and <span class="math inline">\(\zeta_{\max}=2\)</span>, and train one network on each. For both compute the accuracy, <span class="math inline">\(\eta\)</span> on events with <span class="math inline">\(s^2=1\)</span>, <span class="math inline">\(\rho_S\)</span> of <span class="math inline">\(f\)</span> with each coordinate, and a linear fit of <span class="math inline">\(f\)</span> to <span class="math inline">\((t,x,y,z)\)</span>.</p>
+<p>Explain why no invariant can separate the pairs at <span class="math inline">\(s^2=1\)</span>. Identify what the network uses if its accuracy stays above <span class="math inline">\(1/2\)</span>, decide with <span class="math inline">\(\eta\)</span> whether that quantity is invariant, and describe the dependence on <span class="math inline">\(\zeta_{\max}\)</span> and the limit of unbounded rapidity. State whether the experiment alone justifies the conclusion of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>], and how the conclusion changes for timelike events. Explain why the spatial coefficients of the degree-two fit are equal to each other while their magnitude may differ from that of <span class="math inline">\(t^2\)</span>.</p>
+</section>
+<section id="ideas-for-further-work" class="level3">
+<h3 class="anchored" data-anchor-id="ideas-for-further-work">Ideas for further work</h3>
+<p><em>Electromagnetic fields.</em> A field configuration <span class="math inline">\((\mathbf E,\mathbf B)\)</span> has two Lorentz invariants, <span class="math inline">\(\mathbf E\cdot\mathbf B\)</span> and <span class="math inline">\(|\mathbf E|^2-|\mathbf B|^2\)</span>, and <code>em_data</code> of the notebook generates pairs of fields seen by two observers. Training on free fields and then on fields with <span class="math inline">\(\mathbf E\cdot\mathbf B=0\)</span> shows which of the two invariants one neuron carries when both are available, as in Figs.&nbsp;6 and&nbsp;7 of Ref.&nbsp;[<a href="#ref-wetzel2020">1</a>]. The generator uses rotations of determinant one. A reflection <span class="math inline">\(\mathcal R\)</span> acts on the axial vector <span class="math inline">\(\mathbf B\)</span> as <span class="math inline">\(\det(\mathcal R)\,\mathcal R\mathbf B\)</span> and therefore reverses the sign of <span class="math inline">\(\mathbf E\cdot\mathbf B\)</span>.</p>
+<p><em>Two bottleneck neurons.</em> With two bottleneck neurons and <span class="math inline">\(d^2=|\mathbf f(\mathbf x)-\mathbf f(\mathbf x')|^2\)</span> on free Kepler orbits, the second neuron may carry a second conserved quantity or a second encoding of the first. The loss may need a further term to separate the two.</p>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ol type="1">
+<li><p><span id="ref-wetzel2020"></span>S. J. Wetzel, R. G. Melko, J. Scott, M. Panju, and V. Ganesh, Discovering symmetry invariants and conserved quantities by interpreting siamese neural networks, Phys. Rev.&nbsp;Res. <strong>2</strong>, 033499 (2020), <a href="https://doi.org/10.1103/PhysRevResearch.2.033499" class="uri">https://doi.org/10.1103/PhysRevResearch.2.033499</a>.</p></li>
+<li><p><span id="ref-bromley1993"></span>J. Bromley, J. W. Bentz, L. Bottou, I. Guyon, Y. LeCun, C. Moore, E. Säckinger, and R. Shah, Signature verification using a “siamese” time delay neural network, Int. J. Pattern Recognit. Artif. Intell. <strong>7</strong>, 669 (1993), <a href="https://doi.org/10.1142/S0218001493000339" class="uri">https://doi.org/10.1142/S0218001493000339</a>.</p></li>
+<li><p><span id="ref-chopra2005"></span>S. Chopra, R. Hadsell, and Y. LeCun, Learning a similarity metric discriminatively, with application to face verification, in <em>2005 IEEE Computer Society Conference on Computer Vision and Pattern Recognition</em> (IEEE, 2005), Vol.&nbsp;1, p.&nbsp;539, <a href="https://doi.org/10.1109/CVPR.2005.202" class="uri">https://doi.org/10.1109/CVPR.2005.202</a>.</p></li>
+<li><p><span id="ref-goldstein1975"></span>H. Goldstein, Prehistory of the “Runge–Lenz” vector, Am. J. Phys. <strong>43</strong>, 737 (1975), <a href="https://doi.org/10.1119/1.9745" class="uri">https://doi.org/10.1119/1.9745</a>.</p></li>
+<li><p><span id="ref-spearman1904"></span>C. Spearman, The proof and measurement of association between two things, Am. J. Psychol. <strong>15</strong>, 72 (1904), <a href="https://doi.org/10.2307/1412159" class="uri">https://doi.org/10.2307/1412159</a>.</p></li>
+<li><p><span id="ref-hoerl1970"></span>A. E. Hoerl and R. W. Kennard, Ridge regression: biased estimation for nonorthogonal problems, Technometrics <strong>12</strong>, 55 (1970), <a href="https://doi.org/10.1080/00401706.1970.10488634" class="uri">https://doi.org/10.1080/00401706.1970.10488634</a>.</p></li>
+<li><p><span id="ref-swope1982"></span>W. C. Swope, H. C. Andersen, P. H. Berens, and K. R. Wilson, A computer simulation method for the calculation of equilibrium constants for the formation of physical clusters of molecules: application to small water clusters, J. Chem. Phys. <strong>76</strong>, 637 (1982), <a href="https://doi.org/10.1063/1.442716" class="uri">https://doi.org/10.1063/1.442716</a>.</p></li>
+<li><p><span id="ref-adam"></span>D. P. Kingma and J. Ba, Adam: a method for stochastic optimization, arXiv:1412.6980 (2014), <a href="https://doi.org/10.48550/arXiv.1412.6980" class="uri">https://doi.org/10.48550/arXiv.1412.6980</a>.</p></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  let localAlternateSentinel = 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    target: function(trigger) {
+      return trigger.previousElementSibling;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../projects/example-equations-of-motion.html" class="pagination-link">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Project example: Discovering equations of motion</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../projects/example-rbm.html" class="pagination-link">
+        <span class="nav-page-text">Project example: Thermodynamics with restricted Boltzmann machines</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">© 2026 <a href="https://marcinplodzien.github.io/">Marcin Płodzień</a></div>   
+    <div class="nav-footer-right"><a href="https://marcinplodzien.github.io/">Homepage</a> · <a href="mailto:marcin.plodzien@uj.edu.pl">Email</a> · <a href="https://orcid.org/0000-0002-0835-1644">ORCID</a> · <a href="https://scholar.google.com/citations?user=eC9nCmgAAAAJ&amp;hl=en">Scholar</a> · <a href="https://github.com/MarcinPlodzien">GitHub</a></div>
+  </div>
+</footer>
+
+
+
+</body></html>

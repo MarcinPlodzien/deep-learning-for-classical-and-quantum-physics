@@ -1,0 +1,60 @@
+---
+title: "Hands-on session 1 · Working with data and ground-state phase diagrams"
+code-tools: false
+toc: true
+aliases:
+  - session-00.html
+  - session-01.html
+  - session-02.html
+  - session-03.html
+---
+
+This class meeting has 4 parts. Work through them in order; whatever you do not finish continues in the next class.
+
+## Part 1 · Working with physics data sets
+
+Before any network is trained, the data have to be organised so that every number can be traced back to the configuration it came from. On the two-dimensional Ising model we generate configurations with a vectorised Metropolis algorithm, store the scalars as a pandas table and the configurations as an array linked by config_id, save, reload and check them, compare them with Onsager's exact results, reproduce and fix typical mistakes (misaligned indexing, correlated samples, leakage between training and validation), build honest splits, a PyTorch Dataset and DataLoader, and train a small convolutional network on the phase. The second notebook practises the habits of a trustworthy experiment: baselines, sanity checks, learning curves, seeds with mean and spread, one change at a time, four classic bugs, and a single final evaluation on the test set.
+
+::: {.nb-item}
+[Hands-on session 1, part 1a: Working with an Ising data set](../notebooks/hands-on-00/session-00a-ising-data-management.ipynb)
+
+Generate, tabulate, save, reload and check the data; typical mistakes; splits, DataLoader and a small CNN.
+:::
+
+::: {.nb-item}
+[Hands-on session 1, part 1b: Experiment practice in deep learning](../notebooks/hands-on-00/session-00b-experiment-practice.ipynb)
+
+Baselines, sanity checks, learning curves, seeds, a results table, classic bugs and one final test evaluation.
+:::
+
+## Part 2 · A toolkit for many-qubit simulation
+
+A quantum state of N spins can live in a computer in two ways, as a vector of 2^N amplitudes acted on by matrices built from Kronecker products, or as a tensor with one index per spin acted on by contractions. This session builds the toolkit used in all later sessions and computes every operation in both pictures, with numpy.einsum for the tensor one: the einsum rule on familiar linear algebra, gates on one, two and three qubits at any positions, a circuit simulated in both pictures, overlaps, expectation values and correlators, density matrices, partial traces over any set of qubits, the entanglement entropy of every cut, Born-rule sampling and mixed states.
+
+::: {.nb-item}
+[Hands-on session 1, part 2: A toolkit for many-qubit simulation](../notebooks/hands-on-01/session-01-einsum-quantum-many-body.ipynb)
+
+Vectors and tensors, and every operation in both pictures: gates on any qubits, observables, density matrices, partial traces and entanglement.
+:::
+
+## Part 3 · Phase diagram of the XXZ chain in a transverse field
+
+A complete solution of a physics problem from start to end. We build the Hamiltonian of the XXZ chain in a transverse field from Kronecker products, compute its ground states over a grid of anisotropy and field, and map the known physics with order parameters, the parity and the entanglement entropy. The density matrices of the ground states then become data, and PCA, t-SNE and autoencoders trained in one phase find the phase boundaries without labels. Every map is compared with the physics, sharp boundaries are separated from crossovers, and the limits of eight spins are discussed.
+
+::: {.nb-item}
+[Hands-on session 1, part 3: Phase diagram of the XXZ chain in a transverse field](../notebooks/hands-on-02/session-02-xxz-transverse-field.ipynb)
+
+Exact diagonalisation from Kronecker products, ground-state observables and entanglement, the density matrix as data, PCA, t-SNE and autoencoder anomaly detection.
+:::
+
+## Part 4 · Problem: the J1–J2 chain in a magnetic field
+
+You solve the problem of the previous session yourself for a new model, the spin chain with nearest-neighbour coupling J1 and next-nearest-neighbour coupling J2 in a magnetic field along z. The problem sheet introduces the model and its physics and guides you through the tasks, from the Hamiltonian and its checks to the phase diagram found by an autoencoder and its comparison with the physics. The starter notebook contains the tools of the previous sessions and marks what you write.
+
+**Problem sheet** [Download the problem sheet (PDF)](files/session-03-problem-sheet.pdf){.btn .btn-outline-primary}
+
+::: {.nb-item}
+[Hands-on session 1, part 4: Starter notebook for the J1–J2 chain in a magnetic field](../notebooks/hands-on-03/session-03-starter-j1j2-field.ipynb)
+
+The tools of the previous sessions and the tasks to complete.
+:::

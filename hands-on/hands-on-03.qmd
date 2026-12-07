@@ -1,0 +1,32 @@
+---
+title: "Hands-on session 3 · Principal components as Fourier modes"
+code-tools: false
+toc: true
+aliases:
+  - session-06.html
+  - session-07.html
+---
+
+This class meeting has 2 parts. Work through them in order; whatever you do not finish continues in the next class.
+
+## Part 1 · PCA as Fourier modes: the 2D Ising model
+
+We sample the two-dimensional Ising model with our own Monte Carlo code, checked against exact enumeration and Onsager's results, and ask what principal component analysis finds in the snapshots. Because the system is translation invariant, the covariance of the spins depends only on the separation of two sites, so the principal components are plane waves and their variances are the structure factor S(k). The leading component of all temperatures together is the magnetisation, and the smallest wave vectors give the correlation length ξ(T).
+
+::: {.nb-item}
+[Hands-on session 3, part 1: PCA as Fourier modes of the 2D Ising model](../notebooks/hands-on-06/session-06-ising-pca-fourier.ipynb)
+
+Monte Carlo with checks, covariance and translation invariance, principal components as plane waves, S(k) and ξ(T).
+:::
+
+## Part 2 · Problem: PCA of the XY ring
+
+You apply the reasoning of part 1 yourself to a ring of planar XY spins and to the six-state clock ring, where the transfer matrix gives an exact reference for every quantity. The problem sheet introduces the models and guides you from the exact samples and their checks to the principal components, their relation to Fourier modes, the Ornstein–Zernike correlation length, and the difference between a continuous and a discrete symmetry. The starter notebook contains the tools and marks what you write.
+
+**Problem sheet** [Download the problem sheet (PDF)](files/session-07-problem-sheet.pdf){.btn .btn-outline-primary}
+
+::: {.nb-item}
+[Hands-on session 3, part 2: Starter notebook for PCA of the XY ring](../notebooks/hands-on-07/session-07-starter-xy-ring-pca.ipynb)
+
+The tools and the tasks to complete.
+:::

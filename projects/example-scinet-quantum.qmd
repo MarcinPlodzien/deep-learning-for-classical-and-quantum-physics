@@ -1,0 +1,213 @@
+---
+title: "Project example: SciNet finds how many parameters a quantum state has"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lectures [6](../lectures/lecture-06.qmd) and [12](../lectures/lecture-12.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+
+[Problem statement (PDF)](files/example-scinet-quantum/example-scinet-quantum-description.pdf){.btn .btn-outline-primary} [Worked solution in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-scinet-quantum/example-scinet-quantum-notebook.ipynb){.btn .btn-outline-primary} [Download the worked notebook](files/example-scinet-quantum/example-scinet-quantum-notebook.ipynb){.btn .btn-outline-primary download="example-scinet-quantum-notebook.ipynb"}
+
+::: {.callout-important icon=false}
+## How to use this document
+
+
+This problem is solved in full in the accompanying notebook, which contains the complete solution with its results. Its sections headed Task 1 to Task 6 follow the tasks below, and its equation numbers are those of this document. Read the problem and plan your own approach first, then follow the notebook.
+
+:::
+
+## 1 Introduction
+
+### 1.1 The number of parameters of a quantum state
+
+An experimentalist prepares a quantum system with one device and measures it with another, and the accessible data are outcome probabilities, estimated from many repetitions. Without any knowledge of quantum mechanics she can still ask how many real numbers about the preparation must be recorded to predict the outcome probability of every later measurement. Quantum mechanics answers two for one qubit, the two angles of the Bloch sphere, and six for two qubits.
+
+In this project a neural network finds these numbers from measurement data alone. The network, SciNet of Iten *et al.* \[[1](#ref-iten)\], receives the outcome probabilities of a fixed set of measurements on a state and compresses them into a few latent neurons. From these neurons it must predict the outcome probability of a new measurement, which is specified only at the input of its second half. With too few latent neurons the predictions fail. Once their number reaches the number of parameters of the state the prediction error becomes small, and further neurons improve it little. We reproduce this result of Ref. \[[1](#ref-iten)\] for one and two qubits and show that the same scan reveals measurements that miss part of the information about the state.
+
+### 1.2 Pure states, the Bloch sphere and the Born rule
+
+A pure state of $N$ qubits is a normalised vector $|\psi\rangle$ of the Hilbert space $\mathbb C^D$ with $D=2^N$. We write it in the computational basis $|k\rangle=|b_1b_2\cdots b_N\rangle$, where $b_j\in\{0,1\}$ is the bit of qubit $j$ and $k=\sum_jb_j2^{N-j}$, so that qubit 1 is the leftmost and most significant bit. For two qubits the basis states are ordered $|00\rangle,|01\rangle,|10\rangle,|11\rangle$. With complex amplitudes $c_k$ the state reads $$|\psi\rangle=\sum_{k=0}^{D-1}c_k|k\rangle,\qquad \sum_k|c_k|^2=1 .
+\tag{1}$$ Two vectors that differ by a global phase, $|\psi'\rangle=e^{i\gamma}|\psi\rangle$, describe the same physical state, because they give the same probabilities for every measurement. The $D$ complex amplitudes are $2D$ real numbers. Normalisation removes one and the global phase another, so a pure state has $$n_{\rm par}=2D-2=2^{N+1}-2
+\tag{2}$$ real parameters, two for one qubit and six for two qubits.
+
+For one qubit we choose the phase so that $c_0$ is real and nonnegative, and normalisation leaves $$|\psi\rangle=\cos\tfrac\vartheta2|0\rangle+e^{i\varphi}\sin\tfrac\vartheta2|1\rangle,\qquad \vartheta\in[0,\pi],\ \varphi\in[0,2\pi).
+\tag{3}$$ The expectation values of the Pauli operators $\hat\sigma_x$, $\hat\sigma_y$ and $\hat\sigma_z$ in this state form the Bloch vector \[[2](#ref-nielsen)\], $$\boldsymbol r_\psi=\big(\langle\psi|\hat\sigma_x|\psi\rangle,\langle\psi|\hat\sigma_y|\psi\rangle,\langle\psi|\hat\sigma_z|\psi\rangle\big)=(\sin\vartheta\cos\varphi,\ \sin\vartheta\sin\varphi,\ \cos\vartheta),
+\tag{4}$$ a unit vector with polar angle $\vartheta$ and azimuth $\varphi$. Every pure qubit state is therefore a point on the unit sphere, the Bloch sphere of Figure 1, with $|0\rangle$ at the north pole. At the two poles the azimuth is undefined, and $\varphi=0$ and $\varphi=2\pi$ label the same point, so the pair $(\vartheta,\varphi)$ is no continuous coordinate system of the whole sphere.
+
+![**Figure 1.** The Bloch sphere. A pure qubit state (3) is the point $\boldsymbol r_\psi$ with polar angle $\vartheta$ and azimuth $\varphi$. A projective measurement onto a state $|\alpha_i\rangle$ is the direction $\boldsymbol n_{\alpha_i}$ (green), and the probability of the outcome "yes" depends only on the angle between $\boldsymbol n_{\alpha_i}$ and $\boldsymbol r_\psi$, equation (6).](figures/example-scinet-quantum/fig-1.png)
+
+A binary projective measurement asks whether the system is in a given state $|\omega\rangle$. Its two outcomes are "yes", with the projector $\hat\Pi_\omega=|\omega\rangle\langle\omega|$, and "no", with $\mathds{1}-\hat\Pi_\omega$. By the Born rule the probability of "yes" on the state $|\psi\rangle$ is $$p(\omega,\psi)=\langle\psi|\hat\Pi_\omega|\psi\rangle=|\langle\omega|\psi\rangle|^2\in[0,1] .
+\tag{5}$$ On a device this measurement is realised with a unitary $\hat U_\omega$ that prepares the state, $\hat U_\omega|0\cdots 0\rangle=|\omega\rangle$. One applies $\hat U_\omega^\dagger$ to the system and measures every qubit in the computational basis, and "yes" is the outcome $0\cdots0$. For two qubits a Haar-random $|\omega\rangle$ is entangled, so the measurement acts jointly on both qubits and single-qubit measurements cannot replace it.
+
+For one qubit the projector is $\hat\Pi_\omega=\tfrac12(\mathds{1}+\boldsymbol n_\omega\cdot\hat{\boldsymbol\sigma})$, with $\boldsymbol n_\omega$ the Bloch vector of $|\omega\rangle$, and the Born rule becomes $$p(\omega,\psi)=\tfrac12\big(1+\boldsymbol n_\omega\cdot\boldsymbol r_\psi\big) ,
+\tag{6}$$ a linear function of the Bloch vector of the state and of the Bloch vector of the measurement. For two qubits the fifteen expectation values $r_{st}=\langle\psi|\hat\sigma_s\otimes\hat\sigma_t|\psi\rangle$ take the role of the Bloch vector. Here $s,t\in\{0,x,y,z\}$ with $\hat\sigma_0=\mathds{1}$ and $(s,t)\neq(0,0)$, and the first factor acts on qubit 1. With $n_{st}$ the same numbers for $|\omega\rangle$, $$p(\omega,\psi)=\tfrac14\Big(1+\sum_{(s,t)\neq(0,0)}n_{st}\,r_{st}\Big) ,
+\tag{7}$$ and the pure states form a six-dimensional surface in the fifteen-dimensional space of the $r_{st}$.
+
+A mixed state, prepared for example by a device that produces $|\psi_1\rangle$ or $|\psi_2\rangle$ at random, is described by a density operator $\hat\rho$, and the Born rule reads $p(\omega,\hat\rho)=\langle\omega|\hat\rho|\omega\rangle$. For one qubit $$\hat\rho=\tfrac12\big(\mathds{1}+\boldsymbol r\cdot\hat{\boldsymbol\sigma}\big),\qquad |\boldsymbol r|\le1 ,
+\tag{8}$$ so the mixed states fill the Bloch ball and have three parameters, and equation (6) holds for them unchanged.
+
+### 1.3 Random states and measurements
+
+We draw states from the Haar measure, the distribution on normalised vectors that no unitary transformation changes. A Haar-random state is obtained by drawing the real and imaginary parts of the $D$ amplitudes from independent standard normal distributions and dividing the vector by its norm. For one qubit the Bloch vector is then uniformly distributed on the sphere, so that $\cos\vartheta$ is uniform in $[-1,1]$ and $\varphi$ in $[0,2\pi)$. For two independent Haar-random states $|\omega\rangle$ and $|\psi\rangle$ in dimension $D$, the probability $a=|\langle\omega|\psi\rangle|^2$ has the distribution $$P(a)=(D-1)(1-a)^{D-2},\qquad \langle a\rangle=\frac1D,\qquad \mathrm{Var}(a)=\frac{D-1}{D^2(D+1)},
+\tag{9}$$ which is uniform in $[0,1]$ for one qubit. Mixed one-qubit states are drawn with Bloch vectors uniform in the ball, which is the Hilbert--Schmidt measure on qubit density operators \[[8](#ref-zyczkowski)\].
+
+### 1.4 Observation, question and answer
+
+The experiment of Ref. \[[1](#ref-iten)\] has two fixed sets of states, chosen once at random and then kept. The $n_1$ reference measurements $\hat\Pi_{\alpha_1},\dots,\hat\Pi_{\alpha_{n_1}}$ are performed on the unknown state, and their outcome probabilities form the *observation* $$\boldsymbol o=(o_1,\dots,o_{n_1}),\qquad o_i=p(\alpha_i,\psi)=|\langle\alpha_i|\psi\rangle|^2 .
+\tag{10}$$ The *question* is a new measurement $\hat\Pi_\omega$. The network receives it as the outcome probabilities of $n_2$ fixed measurements $\hat\Pi_{\chi_j}$ on the state $|\omega\rangle$, $$\boldsymbol q=(q_1,\dots,q_{n_2}),\qquad q_j=|\langle\chi_j|\omega\rangle|^2 ,
+\tag{11}$$ a list of numbers that identifies the measurement, as the settings of the dials of a measurement device would. Reference \[[1](#ref-iten)\] calls the states $|\chi_j\rangle$ by the letter $\beta_j$, which we reserve for the weight of the loss. The correct *answer* is the Born probability $a=|\langle\omega|\psi\rangle|^2$ of equation (5). Every training example is a triple $(\boldsymbol o,\boldsymbol q,a)$ for an independent pair of Haar-random states $|\psi\rangle$ and $|\omega\rangle$. As in Ref. \[[1](#ref-iten)\] we use $n_1=n_2=10$ for one qubit and $n_1=n_2=30$ for two qubits, with all $|\alpha_i\rangle$ and $|\chi_j\rangle$ Haar random.
+
+A set of reference measurements is *tomographically complete* if the observation determines every state, pure or mixed \[[3](#ref-paris)\]. The observation is linear in $\hat\rho$, $o_i=\mathrm{Tr}(\hat\Pi_{\alpha_i}\hat\rho)$, and a density operator has $D^2-1$ real parameters, so the condition is $$\mathrm{span}\big\{\mathds{1},\hat\Pi_{\alpha_1},\dots,\hat\Pi_{\alpha_{n_1}}\big\}=\text{all Hermitian operators on }\mathbb C^D,\qquad n_1\ge D^2-1 .
+\tag{12}$$ At least three reference states are needed for one qubit and fifteen for two qubits. For one qubit the condition means, by equation (6), that the directions $\boldsymbol n_{\alpha_i}$ span three-dimensional space, and ten or thirty Haar-random states satisfy (12) with probability one.
+
+Reference states with real amplitudes violate the condition, because their projectors are real symmetric matrices. For one qubit, $|\alpha_i\rangle=\cos t_i|0\rangle+\sin t_i|1\rangle$ has its Bloch vector in the $xz$ plane, so the observation fixes $r_x$ and $r_z$ and leaves the sign of $r_y$ open. The state (3) and its complex conjugate, with $\varphi\to-\varphi$, then give the same observation. For two qubits the incomplete sets of Ref. \[[1](#ref-iten)\] are real superpositions of the first $K$ basis states.
+
+### 1.5 SciNet
+
+SciNet \[[1](#ref-iten)\] is a network in three parts (Figure 2).
+
+-   The *encoder* is a feed-forward network with two hidden layers and ELU activations, $\mathrm{ELU}(u)=u$ for $u>0$ and $e^u-1$ otherwise. It maps the observation $\boldsymbol o$ to $2d$ numbers, a mean $\mu_\ell$ and a log-variance $\ln\sigma_\ell^2$ for each of the $d$ latent neurons.
+
+-   Each *latent neuron* passes on a noisy number, $$z_\ell=\mu_\ell+\sigma_\ell\,\xi_\ell,\qquad \xi_\ell\sim\mathcal N(0,1),\quad \ell=1,\dots,d,
+    \tag{13}$$ with fresh noise $\xi_\ell$ for every example. This form is the reparametrisation of the variational autoencoder \[[4](#ref-kingma)\], through which the gradient reaches $\mu_\ell$ and $\sigma_\ell$.
+
+-   The *decoder* is a second feed-forward network with two hidden layers. It receives the latent values together with the question, $(z_1,\dots,z_d,q_1,\dots,q_{n_2})$, and returns the prediction $\hat a$.
+
+The encoder never sees the question and the decoder never sees the observation. Everything the decoder knows about the state must pass through the $d$ latent neurons, which makes them a representation of the state learned from data. With $d=0$ the decoder sees only the question.
+
+![**Figure 2.** SciNet for the quantum-state example. The observation $\boldsymbol o$ of a state $|\psi\rangle$ and the description $\boldsymbol q$ of a question measurement $\hat\Pi_\omega$ come from the two fixed sets of measurements. The encoder compresses $\boldsymbol o$ into $d$ noisy latent neurons, and the decoder predicts $\hat a$ from the latent values and $\boldsymbol q$. The grey neuron carries no information about the state, so its value is pure noise and the decoder ignores it.](figures/example-scinet-quantum/fig-2.png)
+
+#### The loss
+
+Each latent neuron is charged for what it transmits. The charge is the Kullback--Leibler divergence of its distribution $\mathcal N(\mu_\ell,\sigma_\ell^2)$ from the standard normal distribution, $$\mathrm{KL}_\ell=\tfrac12\big(\mu_\ell^2+\sigma_\ell^2-\ln\sigma_\ell^2-1\big)\ \ge0 ,
+\tag{14}$$ in nats. It vanishes only for $\mu_\ell=0$ and $\sigma_\ell=1$, when the neuron passes pure noise that does not depend on the observation. A neuron that transmits a value with small noise needs a small $\sigma_\ell$ and therefore a large $\mathrm{KL}_\ell$. The mean of $\mathrm{KL}_\ell$ over the observations is an upper bound on the information, in nats, that the neuron carries about the observation.
+
+For a mini-batch of $B$ examples $(\boldsymbol o_m,\boldsymbol q_m,a_m)$ the loss is the $\beta$-VAE cost of Ref. \[[5](#ref-higgins)\] with the reconstruction replaced by the answer, as in Ref. \[[1](#ref-iten)\], $$\mathcal L=\frac1B\sum_{m=1}^B\big(\hat a_m-a_m\big)^2+\beta\,\frac1B\sum_{m=1}^B\sum_{\ell=1}^d\mathrm{KL}_\ell(\boldsymbol o_m) ,
+\tag{15}$$ where $\hat a_m$ is computed with the noisy latent values (13) and $\beta\ge0$ sets the price of information. Training switches off a neuron whose contribution to the prediction is worth less than $\beta\mathrm{KL}_\ell$, which means $\mu_\ell\to0$ and $\sigma_\ell\to1$. We use $\beta=10^{-4}$ as Ref. \[[1](#ref-iten)\].
+
+#### One forward pass
+
+Take one qubit with the three reference states $|0\rangle$, $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$ and $|+i\rangle=(|0\rangle+i|1\rangle)/\sqrt2$, whose Bloch vectors are $\boldsymbol e_z$, $\boldsymbol e_x$ and $\boldsymbol e_y$, and use the same three states as $|\chi_j\rangle$. For $|\psi\rangle=|+\rangle$ equation (6) gives the observation $\boldsymbol o=(\tfrac12,1,\tfrac12)$. For the question $|\omega\rangle=|0\rangle$ it gives $\boldsymbol q=(1,\tfrac12,\tfrac12)$ and the answer $a=\tfrac12$.
+
+Suppose the encoder of a network with $d=2$ returns $\boldsymbol\mu=(0.8,-0.3)$ and $\ln\sigma_\ell^2=-6$ for both neurons, so that $\sigma_\ell=0.05$. With the noise $\boldsymbol\xi=(0.4,-1.0)$ the latent values are $\boldsymbol z=(0.82,-0.35)$, and the decoder receives the five numbers $(0.82,-0.35,1,\tfrac12,\tfrac12)$. If it returns $\hat a=0.47$, the squared error is $9\times10^{-4}$. Equation (14) gives $\mathrm{KL}_1=2.82$ and $\mathrm{KL}_2=2.55$ nats, and the loss of this example is $9\times10^{-4}+10^{-4}\times5.37=1.44\times10^{-3}$. A third neuron with $\mu_3=0$ and $\ln\sigma_3^2=0$ would cost nothing and would send the decoder a standard normal random number.
+
+#### The trained network
+
+Two quantities are taken from trained networks. The first follows the protocol of Ref. \[[1](#ref-iten)\]. One trains networks with $d=0,1,2,\dots$ latent neurons and evaluates each on test data with the noise switched off, $z_\ell=\mu_\ell$, by the root-mean-square error $$\varepsilon(d)=\Big[\frac1{M}\sum_{m=1}^{M}\big(\hat a_m-a_m\big)^2\Big]^{1/2}
+\tag{16}$$ over $M$ test examples. The error decreases with $d$ until the latent neurons can hold the state. The second quantity is the mean $\overline{\mathrm{KL}}_\ell$ of (14) over the test observations. A neuron with $\overline{\mathrm{KL}}_\ell$ near zero carries no information, and we call a neuron active if its $\overline{\mathrm{KL}}_\ell$ exceeds a tenth of the largest one in the network.
+
+A trained encoder is a continuous function of the observation. The Bloch sphere cannot be mapped continuously and one-to-one onto a region of the plane, whereas three numbers, for example the Bloch vector, describe it continuously. Reference \[[1](#ref-iten)\] attributes to this fact a further small decrease of the error from two to three latent neurons.
+
+To test what the latent neurons hold, a target quantity $y$, such as a component of the Bloch vector, is fitted by a linear function $\hat y$ of the latent means. The quality of the fit on $M'$ states that were not used for the fit is the coefficient of determination $$R^2=1-\frac{\sum_{m=1}^{M'}(y_m-\hat y_m)^2}{\sum_{m=1}^{M'}(y_m-\bar y)^2} ,
+\tag{17}$$ with $\bar y$ the mean of the $y_m$. It equals one for a perfect linear relation and zero for a fit that is no better than the mean.
+
+### 1.6 Baselines, criterion and data
+
+A network is useful only if it beats predictions that use no information about the state. The *mean predictor* returns $\langle a\rangle=1/D$ for every example, and by equation (9) its error is $$\varepsilon_0=\sqrt{\mathrm{Var}(a)}=\Big[\frac{D-1}{D^2(D+1)}\Big]^{1/2} ,
+\tag{18}$$ which is $1/\sqrt{12}\approx0.289$ for one qubit and $\sqrt{3/80}\approx0.194$ for two qubits. The *linear regression* predicts $a$ by a linear function of the $n_1+n_2$ inputs $(\boldsymbol o,\boldsymbol q)$ with a constant term, whose coefficients minimise the squared error on the training data.
+
+We call $d^\ast$ the smallest number of latent neurons whose test error lies below a quarter of the error of the mean predictor, $$d^\ast=\min\{d\,|\,\varepsilon(d)<0.25\,\varepsilon_0\} ,
+\tag{19}$$ where for each $d$ the seed with the smallest validation error is used, as Ref. \[[1](#ref-iten)\] kept the best of three runs. The factor one quarter is a convention of this project, and the tasks test how far it can be changed without changing $d^\ast$. A second indicator needs no threshold. It is the factor $\varepsilon(d-1)/\varepsilon(d)$ by which one added neuron lowers the error, which is largest at the number of parameters.
+
+One qubit uses $5\times10^4$ training pairs and $5\times10^3$ test pairs, and both networks have hidden layers of $100$ and $100$ neurons. Two qubits use $2\times10^5$ training pairs, $10^4$ test pairs and an encoder with $300$ and $100$ neurons. A tenth of the training pairs is held out for validation. The validation error gives the learning curves and decides between seeds, and the test set is evaluated once, for each network that is kept. Training uses Adam, a gradient descent whose step for each weight is scaled by running averages of the gradient and of its square, with mini-batches of $512$. The learning rate is $\eta$ for the first four fifths of the epochs and $\eta/10$ for the rest, with $\eta=10^{-3}$ for one qubit as in Ref. \[[1](#ref-iten)\]. For two qubits we use $\eta=5\times10^{-3}$ and rescale every gradient whose norm exceeds one to norm one, since the smaller rate needs more epochs than the project allows.
+
+The log-variances start at $\ln\sigma_\ell^2=-4$. With $\sigma_\ell=1$ at the start the latent values would be pure noise, and the decoder could settle on the mean answer before the encoder sends anything. Reference \[[1](#ref-iten)\] used $9.5\times10^4$ and $4.9\times10^5$ training pairs and $300$ epochs, so our errors are somewhat larger than theirs.
+
+### 1.7 Literature
+
+Quantum state tomography reconstructs a state from measured outcome frequencies \[[3](#ref-paris)\], and its standard methods assume quantum mechanics from the start, with a density operator fitted to the data. Neural networks have been used to represent states of many qubits for tomography, as restricted Boltzmann machines \[[6](#ref-torlai)\] and as generative models of measurement outcomes \[[7](#ref-carrasquilla)\]. These works also build the structure of quantum mechanics into the model of the data.
+
+Iten *et al.* \[[1](#ref-iten)\] trained SciNet on operational data only, outcome probabilities and descriptions of measurements, and took the number of parameters of the state from the latent layer. They found two parameters for one qubit and six for two qubits, and an error that stays finite for tomographically incomplete measurements. The same network found the conserved angular momentum in a collision experiment and the heliocentric angles of planetary orbits. This project reproduces the qubit result with a smaller computational budget, adds the mixed one-qubit state, and compares the incomplete case with the exact lower bound on the error.
+
+## 2 Tasks
+
+Tasks 1 to 4 reproduce the result of Ref. \[[1](#ref-iten)\] for complete measurement sets. Task 5 changes the observation to an incomplete set and Task 6 changes the states to mixed ones. The starter notebook provides the quantum-mechanical code, which covers Haar-random states, the Born rule, Bloch vectors and cached data sets. It also provides the class `SciNet` with its forward pass, the KL per neuron, the training loop, the function `latent_scan` for the scan over $d$ and the plotting functions. The loss, the baselines, the analysis of the scans and the interpretation of the latent neurons are the work of the project. All six tasks together run in half an hour to an hour on a CPU with two threads, depending on the load of the machine, of which the two-qubit scan of Task 4 takes 20 to 40 minutes.
+
+### Task 1. States, measurements and the Born rule
+
+Every later result is a prediction of Born probabilities, so the generators of states and the probabilities are tested first against exact properties. We draw $10^5$ Haar-random states of one qubit and of two qubits and compute the answers $a$ of $10^5$ random pairs in both dimensions.
+
+The norms equal one and the four probabilities of the two-qubit computational basis sum to one, both to numerical precision. For one qubit, equation (6) with the Bloch vectors (4) agrees with the direct overlap (5) to numerical precision. The mean and the variance of $a$ agree with equation (9) within a few standard errors. The standard deviation of the test answers agrees with $\varepsilon_0$ of equation (18) to two digits.
+
+The figures show the histograms of $\cos\vartheta$ and $\varphi$ of the one-qubit states and the histograms of $a$ with $P(a)$ of equation (9). A histogram of $a$ for one qubit that is not flat points to states drawn with real amplitudes or with a uniform angle $\vartheta$.
+
+Explain why $\cos\vartheta$ is uniform for Haar-random states while $\vartheta$ is not, and why the mean answer is $1/D$. State the largest and the smallest value that $o_i$ can take and the states that reach them. Find the number of real numbers on which the ten components of a one-qubit observation depend, and the geometric object that the observations of all pure states form in $\mathbb R^{10}$.
+
+### Task 2. The loss and the first network
+
+The loss is the one piece of SciNet that the starter leaves open. A single network with enough latent neurons then tests the whole chain of data, network, loss and training before the scans repeat it many times.
+
+We write `scinet_loss`, which returns the loss (15) with its two parts, the mean squared error and the KL term. The KL is summed over the neurons before it is averaged over the batch, since an average over the neurons would make $\beta$ effectively $d$ times smaller. On the numbers of the forward pass of the Introduction the function returns $1.44\times10^{-3}$.
+
+We then train one network with $d=3$ on the one-qubit data for $60$ epochs. Its test error starts near $\varepsilon_0$ and ends below $0.25\,\varepsilon_0$, and its predictions lie on the diagonal of a plot of $\hat a$ against $a$. An error that stays near $\varepsilon_0$ for more than about ten epochs points to a wrong sign of the KL term or to a loss that does not use the noisy latent values.
+
+The network is compared with three predictions on the test data, the mean predictor, the linear regression on $(\boldsymbol o,\boldsymbol q)$, and the same regression on the $n_1n_2$ products $o_iq_j$.
+
+Explain the error of the linear regression on $(\boldsymbol o,\boldsymbol q)$ with the help of equation (6). Explain the error of the regression on the products for one qubit, and predict it for two qubits from equation (7). State what this regression leaves unknown about the state and the latent layer of SciNet provides. Explain why the test error is evaluated with $z_\ell=\mu_\ell$.
+
+### Task 3. The latent-size scan for one qubit
+
+This task reproduces the one-qubit panel of Fig. 2 of Ref. \[[1](#ref-iten)\] and then asks what the network stores. We train networks with $d=0,1,\dots,5$ for $100$ epochs from two seeds each and keep for every $d$ the seed with the smaller validation error.
+
+A function `d_star` applies criterion (19). The bar chart of $\varepsilon(d)$ with the line $0.25\,\varepsilon_0$ is the main figure, together with the mean KL of every neuron for each $d$ and the factors $\varepsilon(d-1)/\varepsilon(d)$. The error at $d=0$ agrees with $\varepsilon_0$, and the criterion returns the number of parameters of equation (2). The network with $d=2$ converges more slowly than the others, and with $60$ epochs its error is still several times larger than with $100$.
+
+For the network with $d=2$ we draw $10^3$ states on the map $(\varphi,\cos\vartheta)$ of the Bloch sphere. They are coloured by $\mu_1$, by $\mu_2$, and by the absolute error $|\hat a-a|$ averaged over $50$ questions per state. For the network with $d=3$ we fit the Bloch vector $\boldsymbol r_\psi$ linearly from $(\mu_1,\mu_2,\mu_3)$ on half of these states and compute $R^2$ of equation (17) on the other half.
+
+Finally we train networks with $d=5$ at $\beta=10^{-4}$, $10^{-3}$, $3\times10^{-3}$ and $10^{-2}$ from one seed each. The number of active neurons and the test error are plotted against $\beta$, and the linear fit of the Bloch vector is repeated from the active neurons alone.
+
+Explain why $\varepsilon(0)$ equals the error of the mean predictor. Find the region of the Bloch sphere where the error of the $d=2$ network is largest and relate it to the two latent maps and to the topology of the sphere. Explain why a linear function of the observation can return the Bloch vector. Report the number of active neurons for every $\beta$, compare it with the counts of the scan and with the number of parameters, and explain the difference. State what limits $\beta$ from above.
+
+### Task 4. Two qubits
+
+The two-qubit case tests whether the network counts parameters where no sphere shows the answer. We train networks with $d=0,4,5,6,7,8$ on the two-qubit data for $150$ epochs, with the encoder of $300$ and $100$ neurons, the rate $\eta=5\times10^{-3}$ and the gradient norm limited to one.
+
+Every size is trained from one seed, which keeps the scan at 20 to 40 minutes. The sizes $d=5$, $6$ and $7$ decide the result. One network takes four to eight minutes on two threads, and saving the errors to a file after each network protects a long scan against a lost session. The error at $d=0$ agrees with $\varepsilon_0$ of two qubits, and every network with $d\ge1$ beats the two baselines of Task 2 computed on the two-qubit data.
+
+The figures show the bar chart of $\varepsilon(d)$ with the line $0.25\,\varepsilon_0$, the KL of every neuron for $d=6$ and $d=8$, and the test error against the epoch for $d=5$, $6$ and $7$. A loss that jumps by orders of magnitude, or an error that returns to $\varepsilon_0$, signals a learning rate that is too large or a missing limit on the gradient norm.
+
+Determine $d^\ast$ and the factors $\varepsilon(d-1)/\varepsilon(d)$, and compare them with equation (2). State the number of parameters of a two-qubit density operator and explain which of the two numbers the network finds. Judge from the training curves whether the networks have converged, and explain what this means for the comparison of $d=6$ with $d=7$. Find the number of latent neurons that a product state $|\psi_1\rangle\otimes|\psi_2\rangle$ would need.
+
+### Task 5. Tomographically incomplete measurements
+
+The scan of Task 3 measures how much the network can learn about the state from the observation. Here the observation lacks part of the state, and the scan shows the gap. The reference states have real amplitudes, `reference_sets(1, 10, 10, seed, incomplete_k=2)`, and the question states stay Haar random.
+
+We train networks with $d=0,\dots,4$ for $60$ epochs and plot the scan together with the complete scan of Task 3. The error of the networks with $d\ge2$ no longer depends on $d$.
+
+Derive the smallest test error that any predictor can reach with this observation. The derivation uses equation (6), the two states that share one observation, and $\langle r_y^2\rangle=\langle n_{\omega,y}^2\rangle=\tfrac13$ for Haar-random states. The errors of the trained networks with $d\ge2$ agree with this floor to two digits, and none lies below it by more than the statistical error of the test set.
+
+State the best prediction of $a$ when only $r_x$ and $r_z$ are known. Report the number of active neurons and the quantities they store. Find the smallest number of reference states that makes a set complete, and give one state that completes the real set.
+
+### Task 6. Mixed states
+
+A preparation device that adds noise produces mixed states, and equation (8) then predicts one parameter more than for pure states. The data are built with `make_dataset(..., mixed=True)`, which draws Bloch vectors uniformly in the ball, with the reference sets of Task 3.
+
+We train networks with $d=0,\dots,5$ for $60$ epochs from one seed each. The scan is plotted with the threshold $0.25\,\varepsilon_0$, where $\varepsilon_0$ is now the standard deviation of the mixed-state answers. The Bloch vector is fitted linearly from the latent means of the $d=3$ network as in Task 3.
+
+Derive $\varepsilon_0$ for mixed states from equation (6) and from $\langle|\boldsymbol r|^2\rangle$ in the ball. The value agrees with the standard deviation of the test answers to two digits, and $d^\ast$ equals the number of parameters of equation (8).
+
+Compare the errors of the pure-state and the mixed-state networks at $d=2$ and at $d=3$ and explain both comparisons, the second one with the topology of the ball. For the three scans of Tasks 3, 4 and 6, find the interval of the factor in criterion (19) over which all three values of $d^\ast$ stay the same.
+
+### Ideas for further work
+
+*Finite numbers of measurements.* An experiment estimates every $o_i$ from a finite number $S$ of repetitions, as the frequency of the outcome "yes". With `make_dataset(..., shots=S)` the exact observations are replaced by such frequencies. One-qubit networks with $d=3$ trained for several $S$ between $10$ and $10^4$ show how the statistical error of the observation propagates through the latent layer into the prediction. The least-squares estimate of $\boldsymbol r_\psi$ from the ten noisy probabilities serves as the reference.
+
+*Incomplete measurements on two qubits.* Task 5 can be repeated for two qubits with reference states that are real superpositions of the first $K=2$ or $K=3$ basis states, as in the Supplemental Material of Ref. \[[1](#ref-iten)\]. The open point is the number of parameters of a two-qubit state that such an observation fixes, and whether the error floor and the number of active neurons follow this count.
+
+## References
+
+1.  []{#ref-iten}R. Iten, T. Metger, H. Wilming, L. del Rio, and R. Renner, Discovering physical concepts with neural networks, Phys. Rev. Lett. **124**, 010508 (2020), <https://doi.org/10.1103/PhysRevLett.124.010508>. The Supplemental Material with the qubit example is in arXiv:1807.10300.
+
+2.  []{#ref-nielsen}M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, 10th anniversary edition (Cambridge University Press, 2010), <https://doi.org/10.1017/CBO9780511976667>.
+
+3.  []{#ref-paris}M. Paris and J. Řeháček (eds.), *Quantum State Estimation*, Lecture Notes in Physics **649** (Springer, 2004), <https://doi.org/10.1007/b98673>.
+
+4.  []{#ref-kingma}D. P. Kingma and M. Welling, Auto-encoding variational Bayes, arXiv:1312.6114 (2013), <https://arxiv.org/abs/1312.6114>.
+
+5.  []{#ref-higgins}I. Higgins, L. Matthey, A. Pal, C. Burgess, X. Glorot, M. Botvinick, S. Mohamed, and A. Lerchner, $\beta$-VAE: Learning basic visual concepts with a constrained variational framework, International Conference on Learning Representations (2017), <https://openreview.net/forum?id=Sy2fzU9gl>.
+
+6.  []{#ref-torlai}G. Torlai, G. Mazzola, J. Carrasquilla, M. Troyer, R. Melko, and G. Carleo, Neural-network quantum state tomography, Nat. Phys. **14**, 447 (2018), <https://doi.org/10.1038/s41567-018-0048-5>.
+
+7.  []{#ref-carrasquilla}J. Carrasquilla, G. Torlai, R. G. Melko, and L. Aolita, Reconstructing quantum states with generative models, Nat. Mach. Intell. **1**, 155 (2019), <https://doi.org/10.1038/s42256-019-0028-1>.
+
+8.  []{#ref-zyczkowski}K. Życzkowski and H.-J. Sommers, Induced measures in the space of mixed quantum states, J. Phys. A **34**, 7111 (2001), <https://doi.org/10.1088/0305-4470/34/35/335>.

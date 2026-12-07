@@ -1,0 +1,284 @@
+---
+title: "Project example: The order of the phase transition in the Potts model"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lectures [5](../lectures/lecture-05.qmd)–[6](../lectures/lecture-06.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+
+[Problem statement (PDF)](files/example-potts/example-potts-description.pdf){.btn .btn-outline-primary} [Worked solution in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-potts/example-potts-notebook.ipynb){.btn .btn-outline-primary} [Download the worked notebook](files/example-potts/example-potts-notebook.ipynb){.btn .btn-outline-primary download="example-potts-notebook.ipynb"}
+
+::: {.callout-important icon=false}
+## A solved example
+
+
+This problem is solved in full in the accompanying notebook, which contains the complete solution with its results. Its sections headed Task 1 to Task 7 follow the tasks below, and its equation numbers are those of this document. Read the problem and plan your own approach first, then follow the notebook.
+
+:::
+
+## 1 Introduction
+
+### 1.1 The physical problem
+
+Phase transitions come in two kinds. At a continuous transition, such as the Curie point of a ferromagnet, the order parameter vanishes continuously, the correlation length diverges and the energy is a continuous function of the temperature. At a first-order transition, such as melting, the energy jumps by the latent heat, the two phases coexist at the transition temperature and the correlation length stays finite. A first-order transition with a small latent heat has a correlation length far larger than any simulated sample, and on such samples the two kinds are hard to tell apart.
+
+Unsupervised machine learning locates phase transitions from configurations without labels. Principal component analysis (PCA) of Ising snapshots finds the magnetisation and the critical temperature \[[8](#ref-wang)\], and neural networks trained on configurations learn order parameters \[[10](#ref-tirelli), [11](#ref-tseng)\]. This project tests whether the same methods also determine the order of a transition, on Monte Carlo snapshots of the two-dimensional $q$-state Potts model \[[1](#ref-wu)\]. The model is the standard test case, because its transition temperature is known for every $q$ and the order of the transition changes with $q$. The transition is continuous for $q\le4$ and first order for $q\ge5$.
+
+### 1.2 The Potts model
+
+On an $L\times L$ square lattice with periodic boundaries, each of the $N=L^2$ sites carries a colour $s_i\in\{0,1,\dots,q-1\}$. Two neighbouring sites lower the energy by $J$ when they have the same colour, $$E(\mathbf s)=-J\sum_{\langle ij\rangle}\delta_{s_i,s_j},\qquad e=\frac{E}{N},
+\tag{1}$$ where $\langle ij\rangle$ runs over the $2N$ nearest-neighbour bonds, each counted once, $\delta_{a,b}=1$ for $a=b$ and $0$ otherwise, and $e$ is the energy per site. The energy is unchanged by any permutation of the colours. We set $J=k_B=1$. In equilibrium at temperature $T$ a configuration occurs with the Boltzmann probability $$P_T(\mathbf s)=\frac{e^{-E(\mathbf s)/T}}{Z},\qquad Z=\sum_{\mathbf s}e^{-E(\mathbf s)/T}.
+\tag{2}$$ At high temperature the colours are random and $e\to-2/q$. At low temperature one colour occupies most sites, $e\to-2$, and the permutation symmetry is broken. The model is self-dual \[[1](#ref-wu)\], which fixes the transition temperature and the energy at the transition for every $q$, $$T_c=\frac{1}{\ln(1+\sqrt q)},
+\tag{3}$$ $$e_c=-\Big(1+\frac{1}{\sqrt q}\Big).
+\tag{4}$$ For $q\le4$ the energy is continuous and $e(T_c)=e_c$. For $q>4$ the energy jumps at $T_c$ from the ordered value $e_{\rm o}$ to the disordered value $e_{\rm d}$, with the midpoint $(e_{\rm o}+e_{\rm d})/2=e_c$ and the latent heat per site found by Baxter \[[2](#ref-baxter)\], $$\Delta e=e_{\rm d}-e_{\rm o}=2\Big(1+\frac1{\sqrt q}\Big)\tanh\frac\theta2\prod_{j=1}^{\infty}\tanh^2(j\theta),\qquad 2\cosh\theta=\sqrt q .
+\tag{5}$$
+
+For $q=2$ the Potts model is the Ising model. With the Ising variable $\eta_i=2\delta_{s_i,0}-1=\pm1$ one has $\delta_{s_i,s_j}=(1+\eta_i\eta_j)/2$, so that $$E=-N-\frac12\sum_{\langle ij\rangle}\eta_i\eta_j .
+\tag{6}$$ The result is an Ising model with unit coupling at the doubled temperature $2T$, and the energies are related by $$e_{\rm Potts}(T)=-1+\tfrac12\,e_{\rm Ising}(2T),
+\tag{7}$$ where $e_{\rm Ising}$ is Onsager's energy per spin of the infinite Ising lattice, provided in the starter notebook. Onsager's formula contains a factor that vanishes at $T_c$ multiplied by an elliptic integral that diverges there. Their product vanishes, the energy is finite, and equation (7) gives $e_c$ of $q=2$ at $T_c$.
+
+The order parameter measures how unequal the colour fractions $\rho_a=N_a/N$ are, where $N_a$ is the number of sites of colour $a$, $$|m|=\sqrt{\frac{q\sum_{a}\rho_a^2-1}{q-1}} .
+\tag{8}$$ It equals $1$ when all sites share one colour and $0$ when all colours are equally frequent. For random colours it is of order $N^{-1/2}$, because the fractions fluctuate around $1/q$.
+
+    $q$  $T_c$      $e_c$     $\Delta e$  $\xi_{\rm d}$
+  ----- -------- ----------- ------------ ------------------------------
+      2  1.1346   $-1.7071$       0       $\infty$ (continuous, Ising)
+      3  0.9950   $-1.5774$       0       $\infty$ (continuous)
+      4  0.9102   $-1.5000$       0       $\infty$ (continuous)
+      5  0.8515   $-1.4472$     0.0529    2512.2
+      7  0.7731   $-1.3780$     0.3533    48.1
+     10  0.7012   $-1.3162$     0.6960    10.6
+
+  : **Table 1.** The two-dimensional $q$-state Potts model at its transition. The columns give $T_c$ from equation (3), $e_c$ from (4), the latent heat from (5), and the correlation length of the disordered phase at $T_c$, in lattice spacings, from Ref. \[[3](#ref-buffenoir)\]. The starter notebook provides all four quantities.
+
+### 1.3 The two kinds of transition on a finite lattice
+
+A finite lattice has no sharp transition, and both kinds of transition must be identified through the way finite lattices approach the limit $L\to\infty$.
+
+#### 1.3.1 Continuous transition
+
+At $T_c$ the correlation length of the infinite system diverges, so on a lattice of size $L$ the only length scale is $L$ itself. Fluctuations of all sizes up to $L$ are present, and the energy distribution $P(e)$ has a single peak near $e_c$, which approaches $e_c$ as $L$ grows. Dimensionless ratios of moments, such as the Binder cumulant of the order parameter, take values at $T_c$ that do not depend on $L$. The case $q=4$ is marginal. Its finite-size scaling carries logarithmic corrections \[[14](#ref-salas)\], so its finite-lattice quantities approach their limits slowly.
+
+#### 1.3.2 First-order transition
+
+At $T_c$ the $q$ ordered phases and the disordered phase have equal free energies. The correlation length $\xi_{\rm d}$ of the disordered phase is finite, and a lattice with $L\gg\xi_{\rm d}$ is, most of the time, in one of the $q+1$ pure phases. Its energy distribution has two peaks, near $e_{\rm o}$ and $e_{\rm d}$ (Figure 1). Intermediate energies require a mixed configuration in which an ordered slab is separated from the disordered rest by two interfaces, each of length $L$ on the periodic lattice. Each interface costs the free energy $\sigma_{\rm od}L$, where $\sigma_{\rm od}$ is the order--disorder interface tension per unit length in units of $k_BT_c$, so mixed configurations are suppressed by $e^{-2\sigma_{\rm od}L}$. For the Potts model the interface tension is known \[[4](#ref-borgs_janke)\], $2\sigma_{\rm od}=1/\xi_{\rm d}$.
+
+We measure the suppression through the barrier $$\Delta F(L)=\ln\frac{P_{\rm peak}}{P_{\rm min}}\simeq\frac{L}{\xi_{\rm d}}+\text{const},
+\tag{9}$$ where $P_{\rm peak}$ is the lower of the two maxima of a histogram and $P_{\rm min}$ the minimum between them. The linear growth of $\Delta F$ with $L$ is the finite-size signature of a first-order transition \[[6](#ref-lee_kosterlitz)\], and at a continuous transition $\Delta F$ stays bounded. For $L\gg\xi_{\rm d}$ each of the $q+1$ phases has the same weight at $T_c$ on a periodic lattice, up to corrections that vanish exponentially in $L$ \[[5](#ref-borgs_kotecky)\]. The disordered phase then has the weight $$w_{\rm d}=\frac{1}{q+1},
+\tag{10}$$ and the ordered phases together have $q/(q+1)$. Both statements presuppose $L\gg\xi_{\rm d}$. A lattice with $L$ comparable with $\xi_{\rm d}$ or smaller is in a crossover regime, in which the two peaks overlap and neither equation (9) nor equation (10) holds quantitatively.
+
+#### 1.3.3 Energy cumulant
+
+A second standard test uses the moments of the energy alone, through the cumulant of Challa, Landau and Binder \[[9](#ref-clb)\], $$V_L=1-\frac{\langle e^4\rangle}{3\langle e^2\rangle^2}.
+\tag{11}$$ For a single energy peak whose width shrinks with $L$, $\langle e^4\rangle\to\langle e^2\rangle^2$ and $V_L\to2/3$ at every temperature, also at a continuous transition. At a first-order transition the energy is a mixture of two narrow peaks at $e_{\rm o}$ and $e_{\rm d}$ with weights that change with $T$. Minimising equation (11) over the weight gives the limit $$V_{\min}\to\frac23-\frac{(e_{\rm o}^2-e_{\rm d}^2)^2}{12\,e_{\rm o}^2e_{\rm d}^2}\qquad(L\to\infty),
+\tag{12}$$ which lies below $2/3$ by an amount set by the latent heat. The minimum of $V_L(T)$ over temperature, compared with $2/3$ and with equation (12), is the reference for every criterion computed from snapshots at the same $L$.
+
+![**Figure 1.** Left, a mixed configuration at a first-order transition on a periodic lattice, an ordered slab of one colour between two interfaces of length $L$, with random colours elsewhere. Its probability is suppressed by $e^{-2\sigma_{\rm od}L}$ relative to a pure phase. Right, schematic energy distributions at the transition, one peak for a continuous transition and two peaks separated by the latent heat $\Delta e$ for a first-order one. The minimum between the peaks belongs to the mixed configurations on the left.](figures/example-potts/fig-1.png)
+
+### 1.4 Monte Carlo sampling
+
+#### 1.4.1 Metropolis updates
+
+A Metropolis update proposes for site $i$ a new colour, uniform among the $q-1$ others, and accepts it with the probability $\min(1,e^{-\Delta E/T})$. The energy change is $$\Delta E=-(\nu_{\rm new}-\nu_{\rm old}),
+\tag{13}$$ where $\nu_{\rm new}$ and $\nu_{\rm old}$ count the neighbours of $i$ with the new and with the present colour. The rule satisfies detailed balance with respect to the distribution (2). The provided sampler updates the two sublattices of a chessboard in turn, which requires even $L$ on a periodic lattice. One sweep is one attempted update per site.
+
+#### 1.4.2 Swendsen--Wang updates
+
+Near $T_c$, and between coexisting phases, single-site updates are slow. The Swendsen--Wang algorithm \[[7](#ref-sw)\] updates whole clusters of equal colour at once, in three stages. Every bond between two neighbours of equal colour is occupied with the probability $$p_{\rm b}=1-e^{-J/T}.
+\tag{14}$$ The occupied bonds join sites into clusters, and every cluster receives a new colour, drawn uniformly from the $q$ colours. The recolouring makes all $q$ ordered phases equally frequent in the data, whatever the initial configuration. The starter runs many independent chains at once, stored in one array of shape (chains, $L$, $L$).
+
+#### 1.4.3 Autocorrelation
+
+Consecutive configurations of a chain are correlated. For an observable $O_t$ measured after sweep $t$, the normalised autocorrelation function at the lag $u$ and the integrated autocorrelation time are $$\Gamma(u)=\frac{\langle O_tO_{t+u}\rangle-\langle O\rangle^2}{\langle O^2\rangle-\langle O\rangle^2},\qquad \tau_{\rm int}=\frac12+\sum_{u=1}^{\Lambda}\Gamma(u),
+\tag{15}$$ where the window $\Lambda$ is the smallest lag with $\Lambda\ge6\,\tau_{\rm int}(\Lambda)$. A mean over $K$ consecutive measurements has the error of $K/(2\tau_{\rm int})$ independent ones. The average $\langle O\rangle$ in equation (15) is the mean over all chains.
+
+The window rule can fail in two ways. When the series is too short, no window up to the largest usable lag satisfies the rule, and the truncated sum is a lower bound on $\tau_{\rm int}$. When the chains never change phase, each chain keeps its own mean, $\Gamma(u)$ does not decay, and the sum again stops at the largest lag. The provided function `tau_int` therefore returns the estimate together with a flag that says whether the rule was satisfied. A value without the flag is a lower bound, and a number of independent samples derived from it is an upper bound.
+
+At a first-order transition $\tau_{\rm int}$ of the energy is set by the time a chain needs to cross from one phase to the other through a mixed configuration, which grows roughly as $e^{2\sigma_{\rm od}L}$. To make the phase weights testable, the starter starts half of the chains with colour $0$ on every site and half from random colours. A run is long enough when both halves give the same averages.
+
+#### 1.4.4 Reweighting
+
+Configurations sampled at $T_0$ can be turned into samples at a nearby $T$ by weighting configuration $k$ with $$\omega_k\propto\exp\Big[-\Big(\frac1T-\frac1{T_0}\Big)N e_k\Big],
+\tag{16}$$ which is the ratio of the Boltzmann factors (2) at the two temperatures. The weighted average $\sum_k\omega_kO_k/\sum_k\omega_k$ is the average of $O$ at $T$. The method works as long as the energy histogram at $T_0$ covers the energies typical at $T$. The effective number of samples $$K_{\rm eff}=\frac{\big(\sum_k\omega_k\big)^2}{\sum_k\omega_k^2}
+\tag{17}$$ measures this. It equals the number $K$ of samples for equal weights and falls to one when a single sample carries all the weight. We keep a reweighted temperature only when $K_{\rm eff}$ exceeds a tenth of $K$.
+
+### 1.5 Snapshots as data
+
+#### 1.5.1 One-hot encoding
+
+A colour is a label without order, so each site is encoded by a vector of $q$ numbers, one of which is $1$, $$x_{i,a}=\delta_{s_i,a},\qquad \mathbf x=(x_{1,0},\dots,x_{1,q-1},x_{2,0},\dots,x_{N,q-1})\in\{0,1\}^{Nq}.
+\tag{18}$$ Figure 2 shows the encoding of a $2\times2$ patch with $q=3$. An integer input $s_i$ would rank colour $2$ above colour $1$, which breaks the permutation symmetry of the energy.
+
+#### 1.5.2 PCA and the colour fractions
+
+PCA finds the orthogonal directions along which a data set varies most, ordered by the variance along them. For $K$ snapshots $\mathbf x^{(k)}$ with mean $\bar{\mathbf x}$ it diagonalises the covariance matrix, $$C=\frac1K\sum_{k=1}^K(\mathbf x^{(k)}-\bar{\mathbf x})(\mathbf x^{(k)}-\bar{\mathbf x})^{\mathsf T},\qquad C\mathbf v_\ell=\lambda_\ell\mathbf v_\ell,\qquad y_\ell=\mathbf v_\ell\cdot(\mathbf x-\bar{\mathbf x}),
+\tag{19}$$ with eigenvalues $\lambda_1\ge\lambda_2\ge\dots$, eigenvectors $\mathbf v_\ell$ and projections $y_\ell$. The Swendsen--Wang data contain all colours with equal frequency, so every entry of $\bar{\mathbf x}$ is close to $1/q$.
+
+The largest variance of Potts snapshots comes from the colour fractions, which change between snapshots of different phases and of different ordered colours. The direction that measures colour $a$ is uniform over the sites. It is the vector $\mathbf b_a$ with the components $(\mathbf b_a)_{i,c}=\delta_{ac}/\sqrt N$, for which $\mathbf b_a\cdot\mathbf x=\sqrt N\rho_a$. The $q$ fractions sum to one, so they span $q-1$ independent directions, and the permutation symmetry makes all of them equivalent. PCA should therefore find $q-1$ leading components of equal variance. Their projections form a $(q-1)$-component vector $\mathbf y$, whose length follows from $\sum_a(\rho_a-1/q)^2=\sum_a\rho_a^2-1/q$ and equation (8), $$r=\frac{|\mathbf y|}{\sqrt N}=\Big[\sum_a\Big(\rho_a-\frac1q\Big)^2\Big]^{1/2}=\sqrt{\frac{q-1}{q}}\,|m| .
+\tag{20}$$ The length $r$ of the PCA latent vector is therefore the order parameter, found without prior knowledge of it. In the plane of the first two components for $q=3$ (Figure 2), the three ordered phases sit at the corners of a triangle and the disordered phase at its centre.
+
+#### 1.5.3 Coexisting clusters
+
+At a first-order transition the latent vectors of the snapshots at $T_c$ fall into two separate groups with few points in between. These are a disordered cluster around $r\approx0$ and the $q$ ordered clusters at $r$ near its ordered value. The histogram of $r$ then has two peaks, and equation (9) applied to it gives a barrier $\Delta F_r(L)$ computed from snapshots alone. At a continuous transition the snapshots at $T_c$ spread continuously from the centre to the corners.
+
+The two groups can also be separated by $k$-means clustering with two groups. The algorithm assigns each value of $r$ to the nearer of two centres, moves each centre to the mean of its group, and repeats both steps until the assignment no longer changes.
+
+#### 1.5.4 A Binder-like cumulant
+
+For an $n$-component vector of length $r$ we use $$U=\frac12\Big[(n+2)-n\frac{\langle r^4\rangle}{\langle r^2\rangle^2}\Big],
+\tag{21}$$ with $n=q-1$ for the PCA latent vector. For an isotropic Gaussian vector, as in the disordered phase, $\langle r^4\rangle=(1+2/n)\langle r^2\rangle^2$ and $U=0$. For a vector of fixed length, as in the ordered phase, $U=1$. Near a continuous transition $U(T)$ falls from $1$ to $0$, and the curves for different $L$ cross close to $T_c$.
+
+At a first-order transition a mixture of the two phases makes $U$ negative. Let a fraction $w_{\rm d}$ of the snapshots be disordered, with Gaussian components of variance $\gamma^2$ of order $1/N$, and let the rest be ordered, with $r=r_{\rm o}$ of order one. Then $$\langle r^2\rangle=(1-w_{\rm d})r_{\rm o}^2+w_{\rm d}n\gamma^2,\qquad \langle r^4\rangle\simeq(1-w_{\rm d})r_{\rm o}^4 .
+\tag{22}$$ With $\kappa=(1-w_{\rm d})r_{\rm o}^2$ and $w_{\rm d}\approx1$, the ratio of the moments is $$\frac{\langle r^4\rangle}{\langle r^2\rangle^2}\simeq\frac{\kappa\,r_{\rm o}^2}{(\kappa+n\gamma^2)^2}.
+\tag{23}$$ It is largest at $\kappa=n\gamma^2$, where it equals $r_{\rm o}^2/(4n\gamma^2)$, so that $$U_{\min}\simeq\frac{n+2}{2}-\frac{r_{\rm o}^2}{8\gamma^2}\propto-N=-L^2 .
+\tag{24}$$ The minimum lies on the disordered side of $T_c$, where only a fraction of order $1/N$ of the snapshots is still ordered. A minimum of $U$ that deepens in proportion to $L^2$ is the cumulant signature of a first-order transition \[[13](#ref-vollmayr)\]. It presupposes two well defined phases on the lattice, $L\gg\xi_{\rm d}$.
+
+![**Figure 2.** Left, one-hot encoding (18) of four sites with $q=3$. Right, the plane of the two leading principal components for $q=3$. The ordered phases (one colour everywhere) lie at the corners, the disordered phase at the centre, and the distance $r$ from the centre is the order parameter, equation (20).](figures/example-potts/fig-2.png)
+
+### 1.6 The autoencoder
+
+PCA is linear. An autoencoder is a network trained to reproduce its input after passing it through a layer with few units. It compresses each snapshot through a nonlinear encoder into a latent vector $\mathbf z$ with two components and reconstructs it with a decoder (Figure 3). We use a dense network with layers of $256$ and $64$ rectified linear units, $\mathrm{ReLU}(x)=\max(0,x)$. The decoder ends with $Nq$ numbers $h_{i,a}$, the logits, and a softmax over the colours turns them into the probability that site $i$ has colour $a$, $$\hat p_{i,a}=\frac{e^{h_{i,a}}}{\sum_{c=0}^{q-1}e^{h_{i,c}}} .
+\tag{25}$$ The loss of a minibatch of $B$ snapshots is the categorical cross-entropy per site, $$\mathcal L=-\frac{1}{BN}\sum_{k=1}^B\sum_{i=1}^N\sum_{a=0}^{q-1}x^{(k)}_{i,a}\ln\hat p^{(k)}_{i,a},
+\tag{26}$$ in nats per site, minimised with the Adam optimiser. It is the negative log-likelihood of a decoder whose sites are independent categorical variables.
+
+Two decoders without training set the scale of $\mathcal L$. A decoder that predicts $\hat p_{i,a}=1/q$ everywhere gives $\mathcal L=\ln q$. A decoder that knows the colour fractions $\rho_a$ of each snapshot, and nothing else, predicts $\hat p_{i,a}=\rho_a$ and gives the mean entropy of the fractions, $$\mathcal L_\rho=-\Big\langle\sum_a\rho_a\ln\rho_a\Big\rangle .
+\tag{27}$$ A trained autoencoder must lie well below $\ln q$, and its comparison with $\mathcal L_\rho$ shows whether the latent vector stores more than the colour fractions.
+
+As an example of one forward pass, take $q=3$ and the patch of Figure 2. Site $1$ has colour $0$, so $\mathbf x_1=(1,0,0)$. If the decoder returns the logits $(2,0,0)$ for this site, the softmax gives $\hat p_{1,\cdot}=(0.79,0.11,0.11)$ and the site contributes $-\ln0.79=0.24$ to the sum in equation (26), below $\ln3=1.10$ for the uniform guess. A site of colour $2$ with the same logits would contribute $-\ln0.11=2.2$.
+
+The encoder is trained on snapshots of all temperatures of one $(q,L)$, and the temperature of a snapshot is never given to the network. Afterwards the latent vectors of the snapshots at $T_c$ are plotted, and separate groups at $T_c$ indicate coexisting phases. The disordered group is located by the mean latent vector $\bar{\mathbf z}_{\rm hot}$ of the snapshots at the highest temperature. The distance $$R_z=|\mathbf z-\bar{\mathbf z}_{\rm hot}|
+\tag{28}$$ serves as a scalar summary, whose histogram at $T_c$ is analysed like that of $r$.
+
+![**Figure 3.** The autoencoder. A one-hot snapshot of $Nq$ numbers passes through dense layers of $256$ and $64$ ReLU units to the latent vector $\mathbf z$ with two components. The decoder mirrors the encoder and returns $q$ logits per site, which the softmax (25) turns into colour probabilities $\hat p_{i,a}$.](figures/example-potts/fig-3.png)
+
+### 1.7 Literature
+
+The Potts model and its exact results are reviewed in Ref. \[[1](#ref-wu)\]. The self-duality fixes $T_c$, Baxter computed the latent heat \[[2](#ref-baxter)\], and the correlation length of the disordered phase at $T_c$ \[[3](#ref-buffenoir)\] and the interface tension \[[4](#ref-borgs_janke)\] are also known exactly. For periodic lattices at a first-order transition, the weights of the coexisting phases and the finite-size corrections were derived rigorously \[[5](#ref-borgs_kotecky)\]. The growth of the barrier in the energy histogram with $L$ is the standard numerical test of a first-order transition \[[6](#ref-lee_kosterlitz)\], and the minimum of the energy cumulant below $2/3$ is the corresponding moment test \[[9](#ref-clb)\]. The order-parameter cumulant at a first-order transition was analysed in Ref. \[[13](#ref-vollmayr)\]. The Swendsen--Wang algorithm makes the necessary samples affordable \[[7](#ref-sw)\].
+
+Principal component analysis finds order parameters and transition temperatures from snapshots without labels \[[8](#ref-wang)\]. Applied to the Potts model with $q=3,4,5$ on lattices up to $L=80$, PCA and nonlinear embeddings were reported to distinguish the first-order case $q=5$ from the continuous ones \[[10](#ref-tirelli)\]. A supervised network trained on lattices of about four million spins found evidence of the weak first-order transition of $q=5$ \[[11](#ref-tseng)\], and dedicated methods exist for weakly first-order transitions \[[12](#ref-demidio)\]. Table 1 gives $\xi_{\rm d}\approx2500$ for $q=5$, and Task 7 assesses these reports against the finite-size argument of Section 1.3.
+
+## 2 Tasks
+
+The starter notebook provides the samplers with the data generation, the exact results of Table 1, the exact solution of small lattices and the autocorrelation time. It also provides the one-hot encoding, PCA, the cumulants, the reweighting, the barrier analysis, the autoencoder with its training loop, and plotting helpers. The tasks consist of the analysis and its interpretation. Every Monte Carlo data set is stored in the folder `data` when it is first generated, and later sessions load it. On Colab this folder is kept on Google Drive or downloaded before the session ends.
+
+### Task 1. The samplers and their exact checks
+
+Every criterion of the project rests on equilibrium samples, and a first-order transition is where samplers fail first. The samplers are therefore checked against exact results before any data are used.
+
+For $L=4$ and $q=3$ and $5$ at $T_c$ we run `run_chains` with both algorithms and compare $\langle e\rangle$ with `exact_small`, the result of the row transfer matrix. The error of the mean is the standard deviation of the chain means divided by the square root of the number of chains, which accounts for the autocorrelation within each chain. Both samplers agree with the exact energies within three standard errors.
+
+For $q=2$ and $L=32$ we compare $\langle e\rangle$ at $T=0.9$ and $1.4$ with equation (7), evaluated by `e_ising_mapped`. The two agree to the third decimal place away from $T_c$, where the finite-size correction is small.
+
+We measure $\tau_{\rm int}$ of $e$ at $T_c$ for $q=3$ and $q=10$ at $L=16$ with both samplers, and plot $e(t)$ of a few chains for $q=10$. Every value is reported with its flag, and a value with an unsatisfied window rule is reported as a lower bound.
+
+Explain why all sites of one chessboard colour may be updated simultaneously. Explain why Metropolis is slow at $T_c$ for $q=10$, in terms of the configurations a chain must pass through. Explain why $\tau_{\rm int}$ of the energy at a first-order transition is set by the lattice size more than by the algorithm.
+
+### Task 2. The energy histogram at $T_c$
+
+The energy distribution is the physics reference of the project. It uses the Hamiltonian, which the later tasks do not use, and it decides the order of each transition against the exact results.
+
+The function `load_tc` returns the run at $T_c$ for every $q$ in `Q_LIST` and every $L$ in `L_CORE`. After $500$ discarded sweeps each run records the energy after every sweep and stores $6400$ snapshots spread over the run. Most runs have $64$ chains of $2500$ sweeps. The first-order cases have fewer and longer chains, up to $16$ chains of $120\,000$ sweeps for $q=10$ at $L=32$, because the number of phase changes per chain decides the quality of the phase weights. A run is in equilibrium when its ordered-start and random-start halves give the same mean energy within errors.
+
+For each run `histogram_barrier` gives the histogram of all recorded energies, its peak positions and $\Delta F$. The function smooths the histogram by a running mean over three bins and ignores maxima lower than a twentieth of the highest, so that single counts in the tails create no peaks. The energy per site takes the discrete values $-j/N$, and the argument `step` gives every bin the same number of levels. We plot $P(e)$ for each $q$ with $e_c$ and $e_c\pm\Delta e/2$ marked, and $\Delta F$ against $L$ together with the slope $1/\xi_{\rm d}$.
+
+For $q=7$ and $10$ the minimum between the peaks splits the recorded energies into the two phases, and the disordered fraction is compared with equation (10). Table 1 shows that only $q=10$ satisfies $L\gg\xi_{\rm d}$ on these lattices. The case $q=7$ has $L<\xi_{\rm d}$ and lies in the crossover regime.
+
+We compute $V_L(T)$ of equation (11) by reweighting every tenth recorded energy, on temperatures in $T_c(1\pm0.05)$ for $q\le5$ and in $T_c(1\pm0.02)$ for $q=7$ and $10$, with the test on $K_{\rm eff}$ of equation (17). The distance $2/3-V_{\min}$ is plotted against $L$ for all $q$ with the limits (12).
+
+Find the values of $q$ with two peaks. Compare the peak separation with $\Delta e$, the midpoint with $e_c$, and the disordered fraction with equation (10). Describe how $P(e)$ of $q=4$ and $q=5$ changes with growing $L$, and decide whether these histograms distinguish the two cases. Describe how $2/3-V_{\min}$ behaves for $q=10$ and for $q\le5$.
+
+### Task 3. PCA of one-hot snapshots
+
+This task turns snapshots into the latent vector $\mathbf y$ without the energy or the order parameter. All later criteria are computed from it.
+
+The function `load_grid` returns snapshots at $T/T_c=0.90$, $0.95$, $1.05$ and $1.10$. For each $q$ at $L=32$ we stack these with a random subset of $2048$ snapshots of the run at $T_c$, encode them with `onehot` and fit a PCA with $q+4$ components. The snapshots are then projected on the first $q-1$ components, and $r$ of equation (20) is compared with $|m|$ from `order_parameter`. The relation (20) holds snapshot by snapshot, with a correlation coefficient close to one.
+
+We plot the first $q+3$ explained-variance ratios for each $q$ on a logarithmic axis, the first component of $q=3$ as $L\times L\times q$ images, and the $(y_1,y_2)$ plane of $q=3$ and of $q=10$, coloured by temperature. The sign and the orientation of the components within the degenerate block are arbitrary, so only rotation-invariant quantities such as $r$ are comparable between runs.
+
+Verify that the spectrum has the $q-1$ leading components of equal variance derived in Section 1.5. Identify the physical quantity that the next components describe, using the Fourier transform of their weights over the lattice. Explain why the $(y_1,y_2)$ plane of $q=10$ is harder to read than that of $q=3$, and what $r$ uses that the plane does not show.
+
+### Task 4. Coexisting latent clusters at $T_c$
+
+The two clusters of Section 1.5 are the snapshot counterpart of the two energy peaks of Task 2. This task measures them and their dependence on $L$.
+
+For every $q$ and every $L$ in `L_CORE` we compute $r$ of the snapshots at $T_c$ with the PCA of that $(q,L)$. Its histogram gives the barrier $\Delta F_r$, with the same number of bins for all sizes. We plot the histograms of $r$ and $\Delta F_r$ against $L$ together with $\Delta F$ of the energy.
+
+For $q\ge5$ a $k$-means clustering with two groups on $r$ gives the fraction of snapshots in the group with the smaller centre. Its error follows from the scatter of the fractions of the individual chains. The number of independent samples $K/(2\tau_{\rm int})$ gives a second estimate, which is an upper bound whenever `tau_int` reports an unsatisfied window rule. For $q=10$ at $L=32$ the fraction agrees with equation (10) within about two errors.
+
+As a baseline the $q-1$ leading components are replaced by $q-1$ random orthonormal directions in $\mathbb R^{Nq}$, from the QR decomposition of a Gaussian matrix. The radius of this projection shows no two-peak structure for any $q$.
+
+Explain why $P(r)$ vanishes at $r=0$ although the colour fractions fluctuate around $1/q$. Compare the growth of $\Delta F_r$ with that of $\Delta F$ and explain why they can differ. Explain what the random projection measures and why it misses the clusters.
+
+### Task 5. The Binder-like cumulant
+
+The histogram barrier needs a choice of bins and peaks. The cumulant (21) is a single number per temperature with opposite behaviour at the two kinds of transition, equation (24).
+
+For every $q$ and $L$ we take $r$ of the snapshots at $T_c$ and their energies, compute the weights (16) on the temperature windows of Task 2 and evaluate $U(T)$ with `binder_vec`. The energies enter only the weights, and every value of $U$ is a function of the latent vectors. Temperatures that fail the test on $K_{\rm eff}$ are discarded, because reweighting beyond the energy range of the run gives a smooth curve carried by a handful of snapshots.
+
+Without reweighting, at the grid temperatures of Task 3, $U$ lies close to $1$ at $0.90\,T_c$ and falls towards $0$ at $1.10\,T_c$. For $q\le5$ the reweighting window ends before the minimum of $U$, so the grid temperatures above $T_c$ are included in $U_{\min}$. The resulting $U_{\min}$ is then a value at the edge of the accessible range, and its change with $L$ follows the window, which narrows as $1/N$.
+
+We plot $U(T)$ against $T/T_c$ for each $q$ with the three sizes, and $U_{\min}$ against $L^2$.
+
+Find the values of $q$ for which the curves cross, and the crossing temperature. Find the values of $q$ for which $U$ becomes negative, the side of $T_c$ on which this happens, and the dependence of $U_{\min}$ on $L$, and compare it with equation (24). Decide whether the sign of $U_{\min}$ alone identifies a first-order transition.
+
+### Task 6. An autoencoder
+
+PCA finds the order parameter because the colour fractions are linear in the one-hot input. This task tests whether a nonlinear network trained only on the reconstruction of snapshots finds the same coexistence.
+
+For $q=3$, $5$ and $10$ at $L=16$ and $32$ we train `PottsAE` on the snapshots of the PCA, with the loss (26) written as a function `ce_loss` of the logits and the one-hot input. The input has the shape (batch, $Nq$) and the logits (batch, $N$, $q$), so the input is reshaped in the order in which `onehot` built it. Thirty epochs with batches of $128$ and the learning rate $10^{-3}$ suffice. A loss that stays at $\ln q$ signals misaligned logits and targets. A quarter of the chains is held out as a validation set, and the loss on these snapshots shows whether the network describes snapshots it has not seen.
+
+We compare the loss of the trained network with the baselines $\ln q$ and $\mathcal L_\rho$ of equation (27). The snapshots are then encoded, the latent plane is plotted with the snapshots at $T_c$ highlighted, and the histogram of $R_z$ of equation (28) is analysed for both sizes, for the snapshots at $T_c$ that were not used in training. The training is sound when the loss lies well below $\ln q$ and the latent vectors at the highest temperature form one compact group.
+
+The latent plane has no preferred orientation and changes with the seed, so only distances between latent points are comparable between runs. A nonlinear encoder can also compress a continuous range of snapshots onto a small region of the plane, which gives $P(R_z)$ two peaks without any coexistence. Every such peak is checked against its size dependence and against the calibrated radius $r$ of PCA.
+
+Decide whether the trained loss lies above or below $\mathcal L_\rho$ and explain what $\mathbf z$ stores. Count the groups at $T_c$ for $q=10$ and identify them. Determine whether the gap between the groups grows with $L$. Describe the set that the snapshots of $q=3$ form at $T_c$ and explain it.
+
+### Task 7. The classification and the case $q=5$
+
+This task collects the criteria and classifies the six transitions. It then confronts the classification of $q=5$ with the exact results.
+
+The table has one row per $q$. Its columns for the energy are the number of peaks at $L=32$, the slope of $\Delta F(L)$ and $2/3-V_{\min}$ at $L=32$. Its columns for the snapshots are the number of latent clusters at $L=32$, the slope of $\Delta F_r(L)$ and the sign of $U_{\min}$ with its trend in $L$. The last column is the resulting classification. The threshold for a significant barrier is fixed before the table is filled, for example from the largest barrier of the single-peaked cases $q\le3$ together with a required growth from $L=16$ to $32$. The trend of $U_{\min}$ is the slope of $\ln|U_{\min}|$ against $\ln L$, to be compared with the value $2$ of equation (24).
+
+For $q=5$, $7$ and $10$ we compare the measured $\Delta F$ with the prediction $L/\xi_{\rm d}$ of equation (9) and plot $\Delta F$ and $\Delta F_r$ against $L/\xi_{\rm d}$. For $q=10$ the measured barrier follows the prediction up to an $L$-independent constant. We also correlate $r$ with $e$ for the snapshots at $T_c$. Finally we estimate the lattice size at which $q=5$ would show a barrier of one, with the memory and the time of one Swendsen--Wang sweep of that lattice.
+
+Find the values of $q$ that the snapshot criteria classify correctly, and explain the classification of $q=5$ in terms of $\xi_{\rm d}$ and $L$. Decide whether the snapshot criteria classify any $q$ differently from the energy criteria at the same $L$. State what a single-peaked histogram that does not change with $L$ implies for the order of the transition of an unknown model. Reports of a first-order signal for $q=5$ at $L\le80$ \[[10](#ref-tirelli)\] use similar criteria. Assess which part of such a signal could come from the slow drift of finite-size corrections that $q=4$ shows.
+
+### Ideas for further work
+
+The notebook works out both ideas in its last two sections.
+
+The runs at $T_c$ and the grid can be generated for $L=48$ and $q\le7$ and added to Tasks 2, 4, 5 and 7. The aim is to establish whether the growth of $\Delta F$, $\Delta F_r$ and $|U_{\min}|$ for $q=7$ continues as $L/\xi_{\rm d}$ predicts, and whether a lattice three times larger than the smallest one separates $q=5$ from $q=4$.
+
+For $q=7$ and $10$, reweighting the energy histogram gives the temperature $T_L$ at which its two peaks have equal height, the temperature used in Ref. \[[6](#ref-lee_kosterlitz)\]. Equal weights of the ordered and the disordered peak, with $q$ ordered phases, are reached at $$T_w-T_c\simeq\frac{T_c^2\ln q}{N\Delta e}.
+\tag{29}$$ The aim is to measure $T_L-T_c$, to compare it with equation (29), and to derive the correction that the unequal widths of the two peaks add to the equal-height temperature.
+
+## References
+
+1.  []{#ref-wu}F. Y. Wu, The Potts model, Rev. Mod. Phys. **54**, 235 (1982), <https://doi.org/10.1103/RevModPhys.54.235>.
+
+2.  []{#ref-baxter}R. J. Baxter, Potts model at the critical temperature, J. Phys. C **6**, L445 (1973), <https://doi.org/10.1088/0022-3719/6/23/005>.
+
+3.  []{#ref-buffenoir}E. Buffenoir and S. Wallon, The correlation length of the Potts model at the first-order transition point, J. Phys. A **26**, 3045 (1993), <https://doi.org/10.1088/0305-4470/26/13/009>.
+
+4.  []{#ref-borgs_janke}C. Borgs and W. Janke, An explicit formula for the interface tension of the 2D Potts model, J. Phys. I France **2**, 2011 (1992), <https://doi.org/10.1051/jp1:1992261>.
+
+5.  []{#ref-borgs_kotecky}C. Borgs and R. Kotecký, A rigorous theory of finite-size scaling at first-order phase transitions, J. Stat. Phys. **61**, 79 (1990), <https://doi.org/10.1007/BF01013955>.
+
+6.  []{#ref-lee_kosterlitz}J. Lee and J. M. Kosterlitz, New numerical method to study phase transitions, Phys. Rev. Lett. **65**, 137 (1990), <https://doi.org/10.1103/PhysRevLett.65.137>.
+
+7.  []{#ref-sw}R. H. Swendsen and J.-S. Wang, Nonuniversal critical dynamics in Monte Carlo simulations, Phys. Rev. Lett. **58**, 86 (1987), <https://doi.org/10.1103/PhysRevLett.58.86>.
+
+8.  []{#ref-wang}L. Wang, Discovering phase transitions with unsupervised learning, Phys. Rev. B **94**, 195105 (2016), <https://doi.org/10.1103/PhysRevB.94.195105>.
+
+9.  []{#ref-clb}M. S. S. Challa, D. P. Landau, and K. Binder, Finite-size effects at temperature-driven first-order transitions, Phys. Rev. B **34**, 1841 (1986), <https://doi.org/10.1103/PhysRevB.34.1841>.
+
+10. []{#ref-tirelli}A. Tirelli, D. O. Carvalho, L. A. Oliveira, J. P. de Lima, N. C. Costa, and R. R. dos Santos, Unsupervised machine learning approaches to the $q$-state Potts model, Eur. Phys. J. B **95**, 189 (2022), <https://doi.org/10.1140/epjb/s10051-022-00453-3>.
+
+11. []{#ref-tseng}Y.-H. Tseng, Y.-H. Tseng, and F.-J. Jiang, Neural network evidence of a weakly first-order phase transition for the two-dimensional 5-state Potts model, Eur. Phys. J. Plus **137**, 1374 (2022), <https://doi.org/10.1140/epjp/s13360-022-03597-4>.
+
+12. []{#ref-demidio}J. D'Emidio, A. A. Eberharter, and A. M. Läuchli, Diagnosing weakly first-order phase transitions by coupling to order parameters, SciPost Phys. **15**, 061 (2023), <https://doi.org/10.21468/SciPostPhys.15.2.061>.
+
+13. []{#ref-vollmayr}K. Vollmayr, J. D. Reger, M. Scheucher, and K. Binder, Finite size effects at thermally-driven first order phase transitions, a phenomenological theory of the order parameter distribution, Z. Phys. B **91**, 113 (1993), <https://doi.org/10.1007/BF01316713>.
+
+14. []{#ref-salas}J. Salas and A. D. Sokal, Logarithmic corrections and finite-size scaling in the two-dimensional 4-state Potts model, J. Stat. Phys. **88**, 567 (1997), <https://doi.org/10.1023/B:JOSS.0000015164.98296.85>.

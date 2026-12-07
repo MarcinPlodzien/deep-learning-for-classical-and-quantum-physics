@@ -1,0 +1,230 @@
+---
+title: "Project example: Thermodynamics with restricted Boltzmann machines"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lecture [14](../lectures/lecture-14.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+
+[Problem statement (PDF)](files/example-rbm/example-rbm-description.pdf){.btn .btn-outline-primary} [Worked solution in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-rbm/example-rbm-notebook.ipynb){.btn .btn-outline-primary} [Download the worked notebook](files/example-rbm/example-rbm-notebook.ipynb){.btn .btn-outline-primary download="example-rbm-notebook.ipynb"}
+
+::: {.callout-important icon=false}
+## A solved example
+
+
+This problem is solved in full in the accompanying notebook, which contains the complete solution with its results. It is not offered for credit. Read the problem and plan your own approach first, then follow the notebook.
+
+:::
+
+## 1 Introduction
+
+### 1.1 A generative network in place of a simulation
+
+A Monte Carlo simulation of a model in thermal equilibrium produces a long list of configurations drawn from the Gibbs distribution, and every thermodynamic quantity is an average over this list. A generative neural network trained on the list could replace the simulation if its own configurations gave the same averages and the same fluctuations. The specific heat is such a fluctuation. It measures the variance of the energy, and a model with the right mean energy can still get it wrong.
+
+Torlai and Melko \[[1](#ref-torlai)\] tested this idea on the Ising ferromagnet on a square lattice. They trained one restricted Boltzmann machine (RBM), an energy-based generative network with one layer of hidden units, on Monte Carlo configurations at each of several temperatures. They then generated new configurations from each machine and compared the energy, the magnetisation, the specific heat and the susceptibility with Monte Carlo. Far from the critical temperature a few hidden units sufficed. Near the critical temperature, where the correlation length reaches the size of the lattice, the specific heat converged only with many hidden units, and their number grew with the lattice.
+
+The project first reproduces this result, from the Monte Carlo data to the comparison of the four observables. It then measures the number of hidden units that the specific heat requires as a function of temperature and lattice size. Finally it separates the errors that limit a machine near the critical temperature. A $4\times4$ lattice has $2^{16}=65\,536$ configurations, few enough to compute the Gibbs distribution and the distribution of a trained machine by summation. On this lattice a machine that is too small, an incomplete optimisation, a biased training rule and a slow sampling chain can be told apart.
+
+The figure numbers of Ref. \[[1](#ref-torlai)\] used below are those of its arXiv version, <https://arxiv.org/abs/1606.02718>. Its Fig. 3 shows histograms of the weights of machines with 32 hidden units at a low and a high temperature. Fig. 4 shows the four observables against temperature for $L=8$ and 4, 16 and 64 hidden units. Fig. 5 shows the specific heat against the number of hidden units, at five temperatures for $L=8$ and at the critical temperature for $L=4$, 6, 8 and 10.
+
+### 1.2 The Ising model and Metropolis sampling
+
+Spins $s_i=\pm1$ sit on a square lattice of $L\times L$ sites with periodic boundaries, so there are $N=L^2$ spins and $2N$ bonds between nearest neighbours. The energy of a configuration $\mathbf s=(s_1,\dots,s_N)$ and its probability at temperature $T$ are $$H(\mathbf s)=-J\sum_{\langle i,j\rangle}s_is_j,\qquad p_T(\mathbf s)=\frac{e^{-H(\mathbf s)/T}}{Z_T},\qquad Z_T=\sum_{\mathbf s}e^{-H(\mathbf s)/T},
+\tag{1}$$ with the ferromagnetic coupling $J=1$ and $k_B=1$, so temperatures are in units of $J/k_B$. The ground states are the two fully ordered configurations, with the energy $-2N$. On the infinite lattice the model orders below $T_c=2/\ln(1+\sqrt2)\approx2.269$ \[[5](#ref-onsager)\].
+
+The Metropolis algorithm \[[4](#ref-metropolis)\] proposes to flip one spin and accepts the flip with the probability $\min(1,e^{-\Delta H/T})$. Here $$\Delta H=2s_i\sum_{j\in\partial i}s_j
+\tag{2}$$ is the change of the energy and $\partial i$ denotes the four neighbours of site $i$. This rule satisfies detailed balance with respect to $p_T$, so the Gibbs distribution (1) is the stationary distribution of the chain. One sweep attempts every spin once. The provided sampler colours the lattice as a checkerboard and proposes all spins of one colour at once, then all spins of the other colour. With periodic boundaries this colouring exists only for even $L$, so all lattices of the project have even $L$. Chains below $T_c$ start from a fully ordered configuration with a random sign, and chains above $T_c$ start from random spins, so that the discarded sweeps begin close to equilibrium.
+
+### 1.3 The restricted Boltzmann machine
+
+The RBM has $N$ visible units $v_i\in\{0,1\}$, one per lattice site with $s_i=1-2v_i$, and $M$ hidden units $h_j\in\{0,1\}$ (Figure 1). Its energy and its distribution are $$E(\mathbf v,\mathbf h)=-\mathbf a\cdot\mathbf v-\mathbf c\cdot\mathbf h-\mathbf v^{\mathsf T}W\mathbf h,\qquad P(\mathbf v,\mathbf h)=\frac{e^{-E(\mathbf v,\mathbf h)}}{Z},
+\tag{3}$$ with visible biases $a_i$, hidden biases $c_j$ and weights $W_{ij}$, together called $\theta$, and with the partition function $Z$ of the machine. Units of one layer are not coupled to each other, so given one layer the units of the other are independent, $$\begin{aligned}
+P(h_j=1\,|\,\mathbf v)&=\sigma(\lambda_j),\qquad \lambda_j=c_j+\sum_iv_iW_{ij},\\
+P(v_i=1\,|\,\mathbf h)&=\sigma\Big(a_i+\sum_jW_{ij}h_j\Big),\qquad \sigma(x)=\frac1{1+e^{-x}} .
+\end{aligned}
+\tag{4}$$ The quantity $\lambda_j$ is the input that hidden unit $j$ receives from the visible layer. Summing out the hidden layer gives the distribution of the visible units, $$P(\mathbf v)=\frac{e^{-F(\mathbf v)}}{Z},\qquad F(\mathbf v)=-\mathbf a\cdot\mathbf v-\sum_{j=1}^M\ln\big(1+e^{\lambda_j(\mathbf v)}\big),
+\tag{5}$$ where $F(\mathbf v)$ is the free energy of the visible configuration. Each hidden unit adds a nonlinear function of a weighted sum of visible units, which couples these units to each other.
+
+A machine with one hidden unit per bond reproduces the Gibbs distribution (1) without error. This bond machine has $M=2N$ hidden units. The unit of the bond $\langle i,k\rangle$ has the weight $w$ on the two sites $i$ and $k$ and zero elsewhere, and the hidden bias $-w$. Its input is $\lambda=w(n-1)$, where $n=v_i+v_k\in\{0,1,2\}$ counts the units of the bond that are on, and summing over its state $h\in\{0,1\}$ gives the factor $1+e^{w(n-1)}$ in $e^{-F(\mathbf v)}$. Every site belongs to four bonds, so we give each visible unit the bias $-2w$ and assign the share $-w/2$ of it to each of its bonds. The bond then contributes $$f(n)=e^{-wn/2}\big(1+e^{w(n-1)}\big),\qquad f(0)=f(2)=1+e^{-w},\qquad f(1)=2e^{-w/2},$$ so it distinguishes only parallel spins, $n=0$ or $2$ with $s_is_k=+1$, from antiparallel spins, $n=1$ with $s_is_k=-1$. The Gibbs weight of a bond, $e^{Js_is_k/T}$, has the ratio $e^{2J/T}$ between the two cases, and the bond factor has the ratio $$\frac{f(0)}{f(1)}=\frac{e^{w/2}+e^{-w/2}}{2}=\cosh\frac w2 .$$ Both ratios agree when $$\cosh\frac w2=e^{2J/T},\qquad F(\mathbf v)=\frac{H(\mathbf s)}T+\text{const},
+\tag{6}$$ where the second relation follows because $e^{-F(\mathbf v)}=\prod_{\langle i,k\rangle}f(n_{ik})$ is then proportional to $\prod_{\langle i,k\rangle}e^{Js_is_k/T}=e^{-H(\mathbf s)/T}$. A machine with fewer hidden units has to find a compressed description.
+
+![**Figure 1.** (a) A configuration of the Ising model on a periodic lattice (filled circles $s_i=-1$, open circles $s_i=+1$), mapped to bits by $v_i=(1-s_i)/2$. (b) The RBM. Every visible unit is connected to every hidden unit, with the weight $W_{ij}$ on the edge between $v_i$ and $h_j$, and there are no edges within a layer. The machine receives no information about which sites are neighbours.](figures/example-rbm/fig-1.png)
+
+### 1.4 Training by contrastive divergence
+
+For a data set of $D$ configurations $\mathbf v_\mu$, $\mu=1,\dots,D$, the log-likelihood per configuration is $$\ell(\theta)=\frac1D\sum_{\mu=1}^D\ln P(\mathbf v_\mu).
+\tag{7}$$ It is maximised by gradient ascent. Its gradient is the difference between an average over the data and an average over the model, called the positive and the negative phase, $$\begin{aligned}
+\frac{\partial\ell}{\partial W_{ij}}&=\langle v_i\,P(h_j=1|\mathbf v)\rangle_{\rm data}-\langle v_ih_j\rangle_{\rm model},\\
+\frac{\partial\ell}{\partial a_i}&=\langle v_i\rangle_{\rm data}-\langle v_i\rangle_{\rm model},\qquad
+\frac{\partial\ell}{\partial c_j}=\langle P(h_j=1|\mathbf v)\rangle_{\rm data}-\langle h_j\rangle_{\rm model}.
+\end{aligned}
+\tag{8}$$ Maximising $\ell$ is the same as minimising the Kullback--Leibler divergence from the data distribution to the model, $$D_{\rm KL}(P_{\rm data}\|P)=\sum_{\mathbf v}P_{\rm data}(\mathbf v)\ln\frac{P_{\rm data}(\mathbf v)}{P(\mathbf v)}.
+\tag{9}$$
+
+The model average requires the partition function $Z$, a sum over all configurations, so contrastive divergence (CD-$k$) \[[2](#ref-hinton)\] approximates it with short chains. The data set is divided at random into mini-batches of a fixed number of configurations, and the parameters are updated once per mini-batch. One pass through all mini-batches is an epoch. For each configuration $\mathbf v^{(0)}$ of a mini-batch a chain performs $k$ sampling steps $\mathbf v^{(0)}\to\mathbf h^{(0)}\to\mathbf v^{(1)}\to\dots\to\mathbf v^{(k)}$ with the conditionals (4), and the configurations $\mathbf v^{(k)}$ take the place of model samples, $$W_{ij}\leftarrow W_{ij}+\eta\Big[\langle v^{(0)}_iP(h_j=1|\mathbf v^{(0)})\rangle_{\rm batch}-\langle v^{(k)}_iP(h_j=1|\mathbf v^{(k)})\rangle_{\rm batch}\Big],
+\tag{10}$$ and similarly for the biases, with the step size $\eta$. The update is biased for finite $k$, because the chain has not reached the model distribution. Persistent contrastive divergence (PCD) \[[3](#ref-tieleman)\] keeps a fixed set of negative chains that continue from one update to the next and are never reset to the data.
+
+The plain update (10) uses the same step size for every parameter. The Adam optimiser \[[6](#ref-adam)\] keeps running averages of the gradient of each parameter and of its square, and divides the averaged gradient by the square root of the averaged square. Every parameter then moves by about $\eta$ per update, whatever the size of its gradient, which speeds up the weights that learn slowly. After training, block Gibbs sampling generates new configurations. It is the same alternating chain, run for many steps from a random start.
+
+### 1.5 Four thermodynamic observables
+
+A configuration is described by its energy and magnetisation per spin, $$e(\mathbf s)=\frac{H(\mathbf s)}N,\qquad m(\mathbf s)=\frac1N\sum_{i=1}^Ns_i ,
+\tag{11}$$ and the ground-state energy per spin is $e_0=-2$. The specific heat per spin measures the change of the mean energy with temperature. Differentiating $\langle H\rangle=\sum_{\mathbf s}H\,e^{-H/T}/Z_T$ with respect to $T$ gives $$C=\frac1N\frac{d\langle H\rangle}{dT}=\frac{\langle H^2\rangle-\langle H\rangle^2}{NT^2}=\frac{N}{T^2}\Big(\langle e^2\rangle-\langle e\rangle^2\Big),
+\tag{12}$$ so the specific heat is the variance of the energy. In the same way a magnetic field $B$, which adds $-B\sum_is_i$ to the energy, gives the susceptibility at $B=0$, $$\chi=\frac1N\frac{\partial\langle \sum_is_i\rangle}{\partial B}=\frac NT\Big(\langle m^2\rangle-\langle m\rangle^2\Big).
+\tag{13}$$
+
+On a finite lattice the symmetry $\mathbf s\to-\mathbf s$ of (1) makes $\langle m\rangle=0$ at every temperature. Equation (13) then reduces to $N\langle m^2\rangle/T$, which keeps growing below $T_c$ and has no maximum. Following Ref. \[[1](#ref-torlai)\] and most Monte Carlo studies, we therefore use the absolute value of the magnetisation and its fluctuation, and work with the four observables $$\langle e\rangle,\qquad \langle |m|\rangle,\qquad C=\frac{N}{T^2}\Big(\langle e^2\rangle-\langle e\rangle^2\Big),\qquad \chi'=\frac{N}{T}\Big(\langle m^2\rangle-\langle |m|\rangle^2\Big).
+\tag{14}$$ The quantity $\chi'$ differs from the susceptibility (13). Below $T_c$ the distribution of $m$ has two narrow peaks at opposite values, and $\chi'$ measures the width of one peak, which is the susceptibility of one ordered state. Far above $T_c$, where the correlation length is much shorter than $L$, the magnetisation is Gaussian with zero mean, so that $\langle |m|\rangle^2=(2/\pi)\langle m^2\rangle$ and $$\chi'=\Big(1-\frac2\pi\Big)\chi .
+\tag{15}$$ On a finite lattice $C$ and $\chi'$ have a maximum that grows with $L$ and becomes a divergence in the infinite system. Both maxima lie above $T_c$, and the maximum of $\chi'$ lies further above $T_c$ than that of $C$. The averages are taken over Monte Carlo configurations or over configurations generated by a trained machine. The second moments $C$ and $\chi'$ test whether the machine reproduces the width of the distribution as well as its centre.
+
+### 1.6 Exact values for a small lattice
+
+For $L=4$ all $2^{16}$ configurations can be listed. The Gibbs distribution (1) and every average (14) then follow from sums over the list, without sampling. The same list gives the distribution of a trained RBM through the free energy (5), $$\ln P(\mathbf v)=-F(\mathbf v)-\ln Z,\qquad \ln Z=\ln\sum_{\mathbf v}e^{-F(\mathbf v)},
+\tag{16}$$ and with it the divergence of the machine from the Gibbs distribution and its observables, $$D_{\rm KL}(p_T\|P)=\sum_{\mathbf s}p_T(\mathbf s)\ln\frac{p_T(\mathbf s)}{P(\mathbf v(\mathbf s))},\qquad \langle O\rangle_P=\sum_{\mathbf v}P(\mathbf v)\,O(\mathbf s(\mathbf v)).
+\tag{17}$$ The terms $e^{-F}$ overflow, so $\ln Z$ is evaluated with `scipy.special.logsumexp`.
+
+The gradient (8) is also available as a sum over the list, with the Gibbs distribution in the positive phase and $P(\mathbf v)$ in the negative phase. Training with this exact gradient has no sampling error and no CD bias. The machine it produces still depends on the initial parameters and on the number of steps, so its divergence is an upper bound on the smallest divergence that $M$ hidden units allow.
+
+### 1.7 Statistical errors and mixing
+
+Every number of the project carries an error bar, and the speed at which a chain forgets its initial configuration decides how many of its configurations are independent. The starter notebook implements the tools of this subsection, and Task 1 checks them.
+
+#### 1.7.1 Autocorrelation time
+
+Successive configurations of a Markov chain are correlated. For an observable $O_t$ measured at the steps $t=1,\dots,n$ of a chain in equilibrium, the normalised autocorrelation function at the lag $u$ and the integrated autocorrelation time are $$\rho(u)=\frac{\langle O_tO_{t+u}\rangle-\langle O\rangle^2}{\langle O^2\rangle-\langle O\rangle^2},\qquad \tau_{\rm int}=\frac12+\sum_{u=1}^{\Lambda}\rho(u).
+\tag{18}$$ The function $\rho(u)$ starts at $\rho(0)=1$ and decays to zero, roughly as $e^{-u/\tau}$, and for $\tau\gg1$ the sum gives $\tau_{\rm int}\approx\tau$. The mean of $n$ correlated measurements has the variance $$\mathrm{Var}\big(\bar O\big)=\frac{2\tau_{\rm int}}{n}\,\mathrm{Var}(O),
+\tag{19}$$ so a chain of $n$ steps contains about $n/(2\tau_{\rm int})$ independent measurements.
+
+At large lags the estimated $\rho(u)$ is dominated by noise, so the sum is cut at a window $\Lambda$. A common rule takes the smallest window with $\Lambda\ge6\,\tau_{\rm int}(\Lambda)$. When no window up to the largest recorded lag satisfies the rule, the sum has been truncated and the result is only a lower bound on $\tau_{\rm int}$. The provided function `tau_int` therefore returns the estimate together with a flag that says whether the rule was satisfied. The products in (18) are averaged over many independent chains run side by side, which is cheap with arrays of shape (steps, chains).
+
+#### 1.7.2 Error bars from independent chains and the jackknife
+
+The data consist of $R$ independent chains with $n$ stored configurations each, spaced by at least $2\tau_{\rm int}$ sweeps. For a plain average such as $\langle e\rangle$ the error is the standard deviation of the $R$ chain means divided by $\sqrt R$, because different chains are independent. The specific heat and $\chi'$ are nonlinear functions of averages, and their errors follow from the jackknife. The $R$ chains are split into $K$ blocks. With $\hat C$ the estimate from all data and $\hat C_{(b)}$ the estimate from all data except block $b$, the jackknife error is $$\delta C=\sqrt{\frac{K-1}{K}\sum_{b=1}^K\big(\hat C_{(b)}-\bar C\big)^2},\qquad \bar C=\frac1K\sum_{b=1}^K\hat C_{(b)} .
+\tag{20}$$ The quoted value is the full-sample estimate $\hat C$, and $\bar C$ enters only the error. The factor $K-1$ compensates for the strong overlap of the leave-one-out samples. The same procedure applies to configurations generated by a trained machine, with its independent sampling chains in place of Monte Carlo chains. The symbol $\delta$ always denotes such a statistical error.
+
+### 1.8 Success criterion
+
+The temperature grid of Ref. \[[1](#ref-torlai)\] has eleven values spaced by $0.254$ from $1.0$ to $3.54$, with the sixth value set to $2.269\approx T_c$. For each temperature $T$ of the grid a Monte Carlo data set $\mathcal D_T$ is generated and one machine is trained on it. Block Gibbs sampling from the machine gives a set $\mathcal S_T$ of configurations. For each of the four observables $O$ of (14) the two estimates are compared through their deviation and its error, $$d_O(T,M)=O_{\mathcal S_T}-O_{\mathcal D_T},\qquad \delta d_O=\sqrt{\delta O_{\mathcal S}^2+\delta O_{\mathcal D}^2}.
+\tag{21}$$ The machine reproduces $O$ at temperature $T$ when $$|d_O(T,M)|\le\max\big(2\,\delta d_O,\ \epsilon\,S_O\big),\qquad \epsilon=0.05,
+\tag{22}$$ where $S_O$ is the natural scale of the observable, $$S_e=\langle e\rangle_{\mathcal D_T}-e_0,\qquad S_O=|O_{\mathcal D_T}|\quad\text{for}\quad O=\langle |m|\rangle,\ C,\ \chi' .
+\tag{23}$$ A deviation therefore counts as a failure only if it is statistically significant and exceeds the fraction $\epsilon$ of the scale. The scale of the energy is the excitation energy above the ground state, because the zero of the energy (1) is a convention. A tolerance measured from that zero would accept any machine at low temperature.
+
+The number of hidden units needed for an observable, $M^\ast(T,L)$, is the smallest $M$ of the sequence $1,2,4,\dots$ for which (22) holds at this and at every larger trained $M$. For $L=4$ the divergence $D_{\rm KL}(p_T\|P)$ of (17) gives a second measure, free of sampling error.
+
+### 1.9 Literature
+
+The exact solution of the two-dimensional Ising model \[[5](#ref-onsager)\] fixes its critical temperature, and Metropolis sampling \[[4](#ref-metropolis)\] produces its equilibrium configurations. Restricted Boltzmann machines are trained by contrastive divergence \[[2](#ref-hinton)\], and its persistent variant keeps the negative chains running between updates \[[3](#ref-tieleman)\]. Reference \[[1](#ref-torlai)\] trained one machine per temperature on Ising configurations and found that the specific heat near the critical temperature converges only with many hidden units, whose number grows with the lattice.
+
+## 2 Tasks
+
+Tasks 1 to 4 reproduce the results of Ref. \[[1](#ref-torlai)\], and Tasks 5 to 8 measure the number of hidden units and separate the errors at $T_c$. Every trained machine is kept in a dictionary indexed by $(L,T,M,\text{seed})$, because later tasks reuse the machines of earlier ones.
+
+### Task 1. Monte Carlo data and their errors
+
+Every result of the project is a difference between a machine and Monte Carlo, so the data sets and their error bars are checked first. The starter notebook provides the sampler, the four observables, the jackknife, the autocorrelation analysis and exact enumeration of the $4\times4$ lattice. Its data cell generates $2\times10^4$ configurations per set, from 400 chains with 50 stored configurations each, spaced by 20 sweeps after 1000 discarded sweeps. The sets cover the eleven temperatures for $L=8$ and $L=4$, and $T=2.269$ for $L=6$ and $L=10$.
+
+We measure $\tau_{\rm int}$ of $e$ and $|m|$ for $L=8$ at $T=1.0$, $2.269$ and $3.54$ from a few hundred chains with every sweep recorded, and plot $\rho(u)$. The spacing of the data sets is adequate when the largest $\tau_{\rm int}$ is several times shorter than 20 sweeps and the window rule was satisfied.
+
+For $L=4$ we compare the four observables with exact enumeration at every temperature, in units of the jackknife error, and plot them against $T$ together with the exact curves. The data pass when the deviations stay within about two error bars and no observable deviates with the same sign at all eleven temperatures. The exact energy at $T=1.0$ lies close to $e_0$, and at temperatures far above the grid it approaches $-2\tanh(1/T)$, the leading term of the high-temperature expansion.
+
+We also compare the jackknife error of $\langle e\rangle$ with the standard deviation of the 400 chain means divided by $\sqrt{400}$, and with the error obtained when all $2\times10^4$ configurations are treated as independent.
+
+Find the temperature of the largest $\tau_{\rm int}$ and explain it. Explain why $|m|$ and $e$ have different autocorrelation times, and how the signs of the deviations of $\langle e\rangle$ and $\langle |m|\rangle$ from the exact values are related. Compare $\langle |m|\rangle$ of the $8\times8$ lattice at $T=3.54$ with the value $\sqrt{2/(\pi N)}$ of independent spins and explain the difference. Locate the maximum of $C$ for $L=8$ relative to $T_c$. Explain why the checkerboard update keeps the Gibbs distribution stationary although half of the spins are proposed at once.
+
+### Task 2. Training of one machine per temperature
+
+The training settings are fixed once, because Tasks 3 to 8 compare machines that differ only in $M$, $T$ or $L$. Ref. \[[1](#ref-torlai)\] used CD-20, plain gradient steps with $\eta=0.01$ and mini-batches of 50. That choice converges too slowly for the computing time of this project. We recommend CD-10, mini-batches of 100 configurations and Adam with an initial step size of $10^{-2}$ that falls linearly to zero during the training. The decay keeps the noise of the last mini-batches out of the final parameters.
+
+The biases start at zero and the weights at Gaussian random numbers of standard deviation $0.01$. The function `train_rbm` of the starter implements these settings, and the spins of a data set enter as units $v_i=(1-s_i)/2$ in an array of shape $(D,N)$. A first machine with $M=64$ at $T=2.269$ for $L=8$ is trained and its four observables are compared with Monte Carlo.
+
+To fix the number of epochs we train machines with $M=64$ for 10, 25, 50 and 100 epochs at one temperature below, at and above $T_c$. These are separate runs, because the step size decays over the whole run. Whole chains, 80 of the 400 of every data set, are held out for validation, and all machines of the project are trained on the remaining 320 chains. The deviations of $\langle e\rangle$ and $C$ from the values of the validation chains are plotted against the number of epochs, together with the difference of the mean free energies $F(\mathbf v)$ of (5) between validation and training configurations, which grows when a machine memorises its training data. One number of epochs is then chosen for all later runs.
+
+The function `rbm_log_prob_all` evaluates $\ln P(\mathbf v)$ of (16) for all $2^{16}$ configurations of the $4\times4$ lattice. It is correct when the bond machine (6) with $M=32$ gives a divergence (17) that vanishes to numerical precision. For a machine trained at $L=4$ the divergence decreases with the length of the training. At low temperature the weights become large and $1/(1+e^{-x})$ overflows, so the sigmoid is evaluated with `scipy.special.expit` or as $\tfrac12[1+\tanh(x/2)]$.
+
+Find the temperature that needs the longest training for $\langle e\rangle$ and the one for $C$, and explain what the parameters must do there. Explain why the log-likelihood (7) is not available as a training curve for $N=64$.
+
+### Task 3. Generated configurations and the four observables
+
+This task reproduces Fig. 4 of Ref. \[[1](#ref-torlai)\], the central result of the paper. It shows at which temperatures and for which observables a small machine fails.
+
+For $L=8$ we train one machine with $M=4$, $16$ and $64$ at each of the eleven temperatures. Each machine generates about 2000 independent block Gibbs chains from random visible units, with the first $10^3$ steps discarded and 10 configurations kept per chain, spaced by 10 steps. The errors of all four observables come from the jackknife over the chains, which stays valid when the spacing is shorter than $2\tau_{\rm int}$ of the machine's chain. The number of configurations equals that of the Monte Carlo set, so that both errors are comparable.
+
+We plot the four observables against $T$, with Monte Carlo as a line with an error band and the three machines as points with error bars. A second figure shows the deviations (21) with their errors, and a third shows generated configurations at $T=1.0$, $2.269$ and $3.54$ next to Monte Carlo configurations. For each set of configurations we also compute $-2\langle m^2\rangle$, the energy of configurations in which every spin is independent with the same magnetisation.
+
+The machines with $M=64$ are trained well enough when they satisfy (22) for $\langle |m|\rangle$ at every temperature and for $\langle e\rangle$ at $T_c$ and above. Their configurations at $T=1.0$ are then almost fully polarised. The sign of $m$ of a generated configuration is examined in Task 8, and until then only $|m|$ is used.
+
+Find the observable that is reproduced with the fewest hidden units and explain why. Explain what the comparison of $\langle e\rangle$ with $-2\langle m^2\rangle$ says about the machines with few hidden units. Find where the deviations of $C$ and $\chi'$ concentrate. Explain why the energy is harder for the machine than the magnetisation, although the energy (1) involves only nearest neighbours. Determine the sign of the deviation of $\langle e\rangle$ and explain what it says about the generated configurations.
+
+### Task 4. The weights
+
+The weights show how a machine represents the ordered and the disordered phase (Fig. 3 of Ref. \[[1](#ref-torlai)\]). We train machines with $M=32$ at $T=1.0$ and $T=3.54$, which Task 5 reuses. The histograms of all weights $W_{ij}$ of the two machines are plotted in one panel. The weights of the hidden units with the largest norm of their weight vector are shown as $8\times8$ images.
+
+At $T=3.54$ both spin values are equally likely, so the visible probabilities $P(v_i=1|\mathbf h)$ along generated chains average to $1/2$. Their histogram shows how the individual values are distributed around this mean.
+
+Explain the shape of the histogram at high temperature, and find where on the lattice the large weights sit. Explain what the hidden units with large weights do at low temperature and how they produce the two ordered states. Describe how a unit of the bond machine (6) would appear in such an image.
+
+### Task 5. Specific heat against the number of hidden units
+
+This task measures the number $M^\ast$ of hidden units that an observable requires at each temperature (Fig. 5(a) of Ref. \[[1](#ref-torlai)\]). For $L=8$ and the five temperatures $T=1.0$, $1.762$, $2.269$, $2.778$ and $3.54$ we complete the set $M\in\{1,2,4,8,16,32,64,128\}$, reusing the machines of Tasks 3 and 4.
+
+For every machine we compute $C$ and $\langle e\rangle$ with errors, apply (22) and determine $M^\ast(T,8)$ for both observables. We plot $C$ against $M$ on a logarithmic axis, with the Monte Carlo value as a dashed line, and the deviation $d_C$ against $M$ for the five temperatures in one panel.
+
+A single training run is one sample of a random process. All values of $M$ at $T=2.269$ are therefore trained a second time with another seed, and the spread between the two seeds decides which differences between neighbouring $M$ are meaningful. When the largest machines fail (22), the strict $M^\ast$ is undefined. This outcome is reported together with the smallest $M$ from which $C$ stays within the tolerance, and the largest machine is trained with more epochs before a conclusion is drawn.
+
+Describe how $M^\ast$ depends on $T$ for $C$ and for $\langle e\rangle$. Find from which side $C$ converges to the Monte Carlo value at each temperature and explain it. Compare $M^\ast$ at $T_c$ with the $2N$ hidden units of the bond machine. Assess the claim that a machine with fixed $M$ learns best away from criticality.
+
+### Task 6. Lattice size at $T_c$
+
+The dependence of $M^\ast(T_c)$ on the lattice size decides whether the cost of the machine near the critical point grows with the system (Fig. 5(b) of Ref. \[[1](#ref-torlai)\]). We take the Monte Carlo data sets at $T=2.269$ for $L=4$, $6$, $8$ and $10$ and train machines with $M\in\{1,2,4,\dots,128\}$ for each size. The $L=8$ machines exist from Task 5.
+
+We plot $C$ against $M$ for the four sizes, each with its Monte Carlo value, and $M^\ast(T_c,L)$ against $N$ together with the line $M=2N$. For $L=4$ the Monte Carlo value of $C$ agrees with exact enumeration within its error.
+
+Describe how $M^\ast(T_c)$ changes with $N$ and whether the data support a constant ratio $M^\ast/N$. Explain why the specific heat at $T_c$ grows with $L$ and how this affects the task of the machine.
+
+### Task 7. Exact analysis of the $4\times 4$ lattice
+
+On the $4\times4$ lattice the distribution of a machine follows from (16) without sampling, and training with the exact gradient removes the CD bias. Two errors remain, the finite number of hidden units and the incomplete optimisation of a finite training from one initialisation.
+
+We write a training loop with the exact gradient (8). The positive phase is a sum weighted by $p_T(\mathbf s)$ and the negative phase a sum weighted by $P(\mathbf v)$. The update uses the class `Adam` of the starter with an initial step size of order $0.1$ that decays linearly to zero. Machines with $M\in\{2,4,8\}$ are trained for about 1000 steps at the five temperatures of Task 5, with $D_{\rm KL}$ recorded every few steps. For each machine we compute the divergence and the observables of (17).
+
+For $T=1.0$, $2.269$ and $3.54$ and one value of $M$ we plot $D_{\rm KL}$ against the training step, together with $p_T(\mathbf s)$ and $P(\mathbf v)$ of the most probable configurations. We also plot the final $D_{\rm KL}$ against $T$ for each $M$, and $C$ of the machines against $T$ with the exact Ising curve.
+
+The training is sound when $D_{\rm KL}$ decreases with $M$ at each temperature and when the observables (17) of a machine agree with those of its Gibbs samples within errors. Repeating one training with twice as many steps and with other initial parameters measures the optimisation error.
+
+Find the temperature range in which $D_{\rm KL}$ is largest for fixed $M$. Determine at each temperature whether a small machine overestimates or underestimates $C$. Explain what this implies for the results of Task 5, where the training used CD and the observables used sampling.
+
+### Task 8. Contrastive divergence bias and chain mixing
+
+The two remaining sources of error are the bias of contrastive divergence and the mixing of the sampling chain. Their comparison with the errors of Task 7 completes the analysis at $T_c$.
+
+For $L=4$ at $T=2.269$ and one temperature on each side we train machines with one fixed $M$ on the same Monte Carlo data with CD-1, CD-10 and PCD-10. A modified trainer of Task 7 takes the positive phase as the average over the data set and the negative phase from $P(\mathbf v)$. This exact gradient of the data set separates the CD bias from the effect of the finite sample. For all machines, and for the machine of Task 7 with the same $M$, we tabulate $D_{\rm KL}$ and $C$ from (17). Every training is repeated with several seeds.
+
+Divergences of different machines do not add, so the errors are compared separately for $D_{\rm KL}$ and for $C$. For each quantity the differences between the rows of the table are set against the spread over the seeds. Below $T_c$, at $T=1.762$, the divergence reached by CD depends strongly on the seed and lies, on average over the seeds, an order of magnitude above that of the exact gradient of the same data, because a short chain started at the data stays in the ordered state in which it starts. For PCD both $D_{\rm KL}$ and $C$ are inspected, because $C$ alone can hide a defect of the distribution.
+
+For the $L=8$ machines of Task 3 with $M=64$ we run a few hundred block Gibbs chains for a few thousand steps with every step recorded. After the first $10^3$ steps are discarded, we measure $\tau_{\rm int}$ of $e$ and of $|m|$ at all temperatures. We also count the sign changes of $m$ along a chain and record the fraction of chains with positive $m$. The results are plotted against $T$ together with $\tau_{\rm int}$ of Metropolis from Task 1. One Gibbs step costs of order $NM$ operations and one Metropolis sweep of order $N$, which enters any comparison of the two chains.
+
+Find where the CD bias is largest and explain its growth. Determine whether PCD removes it. Compare the machine's chain with Metropolis and find the temperature at which it slows down most. Describe the sign of $m$ along a chain below $T_c$ and its consequence for $\langle m\rangle$ and $\langle |m|\rangle$. Decide which source of error dominates the deviation of $C$ at $T_c$, and whether the same ordering holds for $D_{\rm KL}$.
+
+### Ideas for further work
+
+The notebook carries out both ideas after Task 8.
+
+The bond machine (6) with $M=2N$ hidden units for $L=8$ at $T_c$ can serve as the starting point of a CD-10 training, with the specific heat of its samples followed during the training. The aim is to establish whether contrastive divergence keeps a machine that already equals the Gibbs distribution, and to relate the outcome to Task 8.
+
+The spin correlation function $G(r)=\langle s_is_{i+r}\rangle$ along a lattice direction can be computed from generated and from Monte Carlo configurations at $T_c$ for several $M$. The aim is to establish which distances a machine with a given number of hidden units reproduces.
+
+## References
+
+1.  []{#ref-torlai}G. Torlai and R. G. Melko, Learning thermodynamics with Boltzmann machines, Phys. Rev. B **94**, 165134 (2016), <https://doi.org/10.1103/PhysRevB.94.165134>.
+
+2.  []{#ref-hinton}G. E. Hinton, Training products of experts by minimizing contrastive divergence, Neural Comput. **14**, 1771 (2002), <https://doi.org/10.1162/089976602760128018>.
+
+3.  []{#ref-tieleman}T. Tieleman, Training restricted Boltzmann machines using approximations to the likelihood gradient, in *Proceedings of the 25th International Conference on Machine Learning* (ACM, New York, 2008), p. 1064, <https://doi.org/10.1145/1390156.1390290>.
+
+4.  []{#ref-metropolis}N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, and E. Teller, Equation of state calculations by fast computing machines, J. Chem. Phys. **21**, 1087 (1953), <https://doi.org/10.1063/1.1699114>.
+
+5.  []{#ref-onsager}L. Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, Phys. Rev. **65**, 117 (1944), <https://doi.org/10.1103/PhysRev.65.117>.
+
+6.  []{#ref-adam}D. P. Kingma and J. Ba, Adam, a method for stochastic optimization, arXiv:1412.6980 (2014), <https://arxiv.org/abs/1412.6980>.

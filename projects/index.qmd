@@ -1,0 +1,20 @@
+---
+title: "Credit projects"
+toc: false
+code-tools: false
+---
+
+The course ends with a project in which each of you answers one physical question with a neural network. You choose one project from the table and announce your choice to the lecturer by e-mail, at the latest on 3 January 2027. Each project has a description, which is also available as a PDF, and a starter notebook that runs on Google Colab or on a laptop.
+
+The finished project is uploaded as one ZIP archive named `PROJECT_NN_SURNAME_NAME.zip`, for example `PROJECT_03_KOWALSKI_JAN.zip`, through the course's [Dropbox file request](https://www.dropbox.com/request/90qo9fisli2saj4i160l), which needs no Dropbox account. The archive holds the executed notebook and the report PDF with its sources, all under the same name, as the page [Rules and grading](rules.qmd) describes. The file request closes on **17 January 2027**, the final deadline for every project.
+
+[Submit a project](https://www.dropbox.com/request/90qo9fisli2saj4i160l){.btn .btn-primary} [Rules and grading](rules.qmd){.btn .btn-outline-primary} [Report template](template.qmd){.btn .btn-outline-primary} [Project examples](solved.qmd){.btn .btn-outline-primary}
+
+The [project examples](solved.qmd) are complete worked solutions of other problems, published with their notebooks, which show how a problem is tackled and the expected level of a submission. They are not offered for credit.
+
+| No. | Project | Builds on | Description and starter |
+|---|---|---|---|
+| 1 | [Physical parameters of an oscillator from its trajectory](project-01.qmd) | Lecture [6](../lectures/lecture-06.qmd) | [PDF](files/project-01/project-01-description.pdf) · [Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-01/project-01-starter.ipynb) |
+| 2 | [Data re-uploading circuit against a classical network on measured ANNNI features](project-02.qmd) | Lecture [12](../lectures/lecture-12.qmd) | [PDF](files/project-02/project-02-description.pdf) · [Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-02/project-02-starter.ipynb) |
+| 3 | [Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice](project-03.qmd) | Lecture [12](../lectures/lecture-12.qmd) | [PDF](files/project-03/project-03-description.pdf) · [Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-03/project-03-starter.ipynb) |
+| 4 | [Variational ground state of the transverse-field Ising chain](project-04.qmd) | Lecture [12](../lectures/lecture-12.qmd) | [PDF](files/project-04/project-04-description.pdf) · [Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-04/project-04-starter.ipynb) |

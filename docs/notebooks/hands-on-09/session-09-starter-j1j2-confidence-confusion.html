@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.2.280">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Deep Learning in Classical and Quantum Physics - Hands-on session 4, part 2: Starter notebook for confidence and confusion on the J1–J2 chain</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1.6em;
+  vertical-align: middle;
+}
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/hands-on-08/session-08-ising-confidence-confusion.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 20,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit"
+  }
+}</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+</head>
+
+<body class="nav-sidebar floating nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-dark ">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../assets/course_logo.svg" alt="Deep Learning in Classical and Quantum Physics" class="navbar-logo">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Deep Learning in Classical and Quantum Physics</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../index.html" aria-current="page">
+ <span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lectures" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Lectures</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-01.html">
+ <span class="dropdown-text">1 · From Artificial Intelligence to Neural Networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-02.html">
+ <span class="dropdown-text">2 · Elements of Deep Learning</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-03.html">
+ <span class="dropdown-text">3 · Training a Network on MNIST</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-04.html">
+ <span class="dropdown-text">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-05.html">
+ <span class="dropdown-text">5 · Unsupervised Learning and Phase Diagrams without Labels</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-06.html">
+ <span class="dropdown-text">6 · Generative Models: Variational Autoencoders and Disentanglement</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-07.html">
+ <span class="dropdown-text">7 · Time Series: Dynamical Systems, Chaos and Embedding</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-08.html">
+ <span class="dropdown-text">8 · Forecasting Models: Linear, Neural and Physics-Informed</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-09.html">
+ <span class="dropdown-text">9 · Reservoir Computing</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-10.html">
+ <span class="dropdown-text">10 · Reinforcement Learning for Quantum State Preparation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-11.html">
+ <span class="dropdown-text">11 · Quantum Information for Newcomers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-12.html">
+ <span class="dropdown-text">12 · Parametrised Quantum Circuits as Variational Ansätze</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-13.html">
+ <span class="dropdown-text">13 · Learning Quantum States and Hamiltonians</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-14.html">
+ <span class="dropdown-text">14 · Energy-Based Models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-15.html">
+ <span class="dropdown-text">15 · Neural Quantum States and Entanglement Certification</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-16.html">
+ <span class="dropdown-text">16 · Ground States and Time Evolution with Neural Quantum States</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../lectures/lecture-17.html">
+ <span class="dropdown-text">17 · Recurrent Neural Network Quantum States</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-hands-on-sessions" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Hands-on sessions</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-hands-on-sessions">    
+        <li>
+    <a class="dropdown-item" href="../../hands-on/hands-on-01.html">
+ <span class="dropdown-text">Hands-on session 1 · Working with data and ground-state phase diagrams</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../hands-on/hands-on-02.html">
+ <span class="dropdown-text">Hands-on session 2 · Finite-temperature phase diagrams</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../hands-on/hands-on-03.html">
+ <span class="dropdown-text">Hands-on session 3 · Principal components as Fourier modes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../hands-on/hands-on-04.html">
+ <span class="dropdown-text">Hands-on session 4 · Confidence and learning by confusion</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-project-examples" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Project examples</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-project-examples">    
+        <li>
+    <a class="dropdown-item" href="../../projects/solved.html">
+ <span class="dropdown-text">All project examples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-ising.html">
+ <span class="dropdown-text">Ising phases with a supervised network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-ising-energy.html">
+ <span class="dropdown-text">Learning the Ising energy with a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-inverse-ising.html">
+ <span class="dropdown-text">Ising couplings learned by a convolutional network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-equations-of-motion.html">
+ <span class="dropdown-text">Discovering equations of motion</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-siamese.html">
+ <span class="dropdown-text">Discovering invariants with siamese networks</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-rbm.html">
+ <span class="dropdown-text">Thermodynamics with restricted Boltzmann machines</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-potts.html">
+ <span class="dropdown-text">The order of the phase transition in the Potts model</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-qgrnn.html">
+ <span class="dropdown-text">Learning quantum dynamics with a quantum graph recurrent network</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/example-scinet-quantum.html">
+ <span class="dropdown-text">SciNet finds how many parameters a quantum state has</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-credit-projects" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Credit projects</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-credit-projects">    
+        <li>
+    <a class="dropdown-item" href="../../projects/index.html">
+ <span class="dropdown-text">All credit projects</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/project-01.html">
+ <span class="dropdown-text">Project 1: Physical parameters of an oscillator from its trajectory</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/project-02.html">
+ <span class="dropdown-text">Project 2: Data re-uploading circuit against a classical network on measured ANNNI features</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/project-03.html">
+ <span class="dropdown-text">Project 3: Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/project-04.html">
+ <span class="dropdown-text">Project 4: Variational ground state of the transverse-field Ising chain</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/rules.html">
+ <span class="dropdown-text">Rules and grading</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../projects/template.html">
+ <span class="dropdown-text">Report template</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../resources.html">
+ <span class="menu-text">Resources</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html">
+ <span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics"><i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://marcinplodzien.github.io/"><i class="bi bi-house" role="img" aria-label="Homepage">
+</i> 
+ <span class="menu-text"></span></a>
+  </li>  
+</ul>
+              <div class="quarto-toggle-container">
+                  <a href="" class="quarto-color-scheme-toggle nav-link" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+              </div>
+              <div id="quarto-search" class="" title="Search"></div>
+          </div> <!-- /navcollapse -->
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+    <div class="container-fluid d-flex justify-content-between">
+      <h1 class="quarto-secondary-nav-title">Hands-on session 4, part 2: Starter notebook for confidence and confusion on the J1–J2 chain</h1>
+      <button type="button" class="quarto-btn-toggle btn" aria-label="Show secondary navigation">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/course_logo.svg" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+      </div>
+      <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">Start here</a>
+  </div>
+</li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">Lectures</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-01.html" class="sidebar-item-text sidebar-link">1 · From Artificial Intelligence to Neural Networks</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/lab-001-python-matplotlib-pandas.html" class="sidebar-item-text sidebar-link">Lab 001: Python, Matplotlib and Pandas</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/lab-002-numpy.html" class="sidebar-item-text sidebar-link">Lab 002: NumPy, thinking in arrays</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/lab-003-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003: PyTorch tensors, devices and layers</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/lab-003c-jax.html" class="sidebar-item-text sidebar-link">Lab 003c: JAX, arrays, randomness, compilation, differentiation and vectorisation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/lab-003a-trained-networks-pytorch.html" class="sidebar-item-text sidebar-link">Lab 003a: Working with trained networks in PyTorch</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/lab-003b-trained-networks-jax.html" class="sidebar-item-text sidebar-link">Lab 003b: Working with trained networks in JAX and Flax NNX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/lab-003d-framework-benchmark.html" class="sidebar-item-text sidebar-link">Lab 003d: NumPy, JAX, PyTorch and Keras on the same tasks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-01/nonlinearity-and-universal-approximation.html" class="sidebar-item-text sidebar-link">Non-linear activations and universal approximation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-02.html" class="sidebar-item-text sidebar-link">2 · Elements of Deep Learning</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-02/lab-004-automatic-differentiation.html" class="sidebar-item-text sidebar-link">Lab 004: Automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-02/lab-005-n-pendulum.html" class="sidebar-item-text sidebar-link">Lab 005: The N-link pendulum with SymPy and automatic differentiation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-02/lab-006-uat-and-minimisers.html" class="sidebar-item-text sidebar-link">Lab 006: Universal approximation and the choice of minimiser</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-02/lab-007-building-and-training.html" class="sidebar-item-text sidebar-link">Lab 007: Building and training neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-02/lab-008-analysing-networks.html" class="sidebar-item-text sidebar-link">Lab 008: Analysing a neural network</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-03.html" class="sidebar-item-text sidebar-link">3 · Training a Network on MNIST</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-03/lab-009-mnist.html" class="sidebar-item-text sidebar-link">Lab 009: MNIST, regression versus cross-entropy</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-04.html" class="sidebar-item-text sidebar-link">4 · CNNs, Class Activation Maps, Adversarial Examples and the 2D Ising Model</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-04/lab-010-ising-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 010: Monte Carlo samples of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-04/lab-011-cnn-tc.html" class="sidebar-item-text sidebar-link">Lab 011: Tc of the 2D Ising model from the confidence of a CNN</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-04/lab-012-onsager.html" class="sidebar-item-text sidebar-link">Lab 012: Onsager’s exact solution of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-04/ising-2d-monte-carlo-and-cnn.html" class="sidebar-item-text sidebar-link">The 2D Ising model and a CNN</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-05.html" class="sidebar-item-text sidebar-link">5 · Unsupervised Learning and Phase Diagrams without Labels</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-016-pca-tsne-clustering.html" class="sidebar-item-text sidebar-link">Lab 016: PCA, t-SNE and clustering in JAX</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-017-autoencoders-anomaly-detection.html" class="sidebar-item-text sidebar-link">Lab 017: Autoencoders and anomaly detection</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-018-spin-models-monte-carlo.html" class="sidebar-item-text sidebar-link">Lab 018: Classical spin models in JAX, the 2D Ising and the J1–J2 model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-019-ising-without-labels.html" class="sidebar-item-text sidebar-link">Lab 019: The 2D Ising transition without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-020-j1j2-without-labels.html" class="sidebar-item-text sidebar-link">Lab 020: The J1–J2 phase diagram without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-021-xy-without-labels.html" class="sidebar-item-text sidebar-link">Lab 021: The 2D XY model without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-022-gauge-without-labels.html" class="sidebar-item-text sidebar-link">Lab 022: Ising gauge theory without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-023-sk-without-labels.html" class="sidebar-item-text sidebar-link">Lab 023: The SK spin glass without labels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-029-physics-j1j2.html" class="sidebar-item-text sidebar-link">Lab 029: Physics of the frustrated J1–J2 Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-030-physics-2d-xy.html" class="sidebar-item-text sidebar-link">Lab 030: Physics of the 2D XY model and the Berezinskii–Kosterlitz–Thouless transition</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-031-physics-ising-gauge.html" class="sidebar-item-text sidebar-link">Lab 031: Physics of the Ising lattice gauge theory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-05/lab-032-physics-sk-spin-glass.html" class="sidebar-item-text sidebar-link">Lab 032: Physics of the Sherrington–Kirkpatrick spin glass</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-06.html" class="sidebar-item-text sidebar-link">6 · Generative Models: Variational Autoencoders and Disentanglement</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-06/lab-024-vae-cvae.html" class="sidebar-item-text sidebar-link">Lab 024: Variational and conditional autoencoders</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-06/lab-025-cvae-physics.html" class="sidebar-item-text sidebar-link">Lab 025: Synthetic spin configurations from a conditional VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-06/lab-026-beta-vae.html" class="sidebar-item-text sidebar-link">Lab 026: Disentangled representations and the β-VAE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-06/lab-028-trajectories.html" class="sidebar-item-text sidebar-link">Lab 028: Physical parameters from trajectories</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-06/lab-027-galaxy-morphology.html" class="sidebar-item-text sidebar-link">Lab 027: Galaxy morphology with a β-VAE</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-07.html" class="sidebar-item-text sidebar-link">7 · Time Series: Dynamical Systems, Chaos and Embedding</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-07/lab-033-signal-characterisation.html" class="sidebar-item-text sidebar-link">Lab 033: Signal characterisation</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-08.html" class="sidebar-item-text sidebar-link">8 · Forecasting Models: Linear, Neural and Physics-Informed</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-034-linear-models-nvar.html" class="sidebar-item-text sidebar-link">Lab 034: Forecasting with linear models and NVAR</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-035-koopman.html" class="sidebar-item-text sidebar-link">Lab 035: Lifting and the Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-036-recurrent-networks.html" class="sidebar-item-text sidebar-link">Lab 036: Recurrent neural networks and reservoirs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-037-mlp-forecaster.html" class="sidebar-item-text sidebar-link">Lab 037: MLP forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-038-rnn-forecaster.html" class="sidebar-item-text sidebar-link">Lab 038: RNN forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-039-lstm-forecaster.html" class="sidebar-item-text sidebar-link">Lab 039: LSTM forecaster</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-041-pinn.html" class="sidebar-item-text sidebar-link">Lab 041: Physics-informed neural networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-042-neural-ode.html" class="sidebar-item-text sidebar-link">Lab 042: Neural ordinary differential equations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-043-pendulum-friction.html" class="sidebar-item-text sidebar-link">Lab 043: Pendulum with unknown friction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-044-predator-prey.html" class="sidebar-item-text sidebar-link">Lab 044: Predator–prey with unknown interaction</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/lab-045-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Lab 045: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/exercise-01-rossler-oscillators.html" class="sidebar-item-text sidebar-link">Exercise 01: Rössler system and superimposed oscillators</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/exercise-02-stock-market-returns.html" class="sidebar-item-text sidebar-link">Exercise 02: Stock market returns</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/exercise-03-koopman.html" class="sidebar-item-text sidebar-link">Exercise 03: Koopman operator</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-08/exercise-04-schroedinger-pinn.html" class="sidebar-item-text sidebar-link">Exercise 04: Schrödinger equation with PINNs</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-09.html" class="sidebar-item-text sidebar-link">9 · Reservoir Computing</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-09/lab-046-echo-state-networks.html" class="sidebar-item-text sidebar-link">Lab 046: Echo state networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-09/lab-047-quantum-reservoir-computing.html" class="sidebar-item-text sidebar-link">Lab 047: Quantum reservoir computing</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-09/lab-049-reservoir-climate.html" class="sidebar-item-text sidebar-link">Lab 049: Weather and climate of an echo state network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-09/lab-050-cellular-automaton-reservoir.html" class="sidebar-item-text sidebar-link">Lab 050: Cellular automaton reservoir</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-10.html" class="sidebar-item-text sidebar-link">10 · Reinforcement Learning for Quantum State Preparation</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-063-bellman-from-experience.html" class="sidebar-item-text sidebar-link">Lab 063: Bellman equations from sampled experience</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-061-cartpole.html" class="sidebar-item-text sidebar-link">Lab 061: Balancing a pole on a cart</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-062-lunarlander.html" class="sidebar-item-text sidebar-link">Lab 062: Landing with discrete engine commands</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-057-ghz-w-dicke-target-states.html" class="sidebar-item-text sidebar-link">Lab 057: GHZ, W and Dicke target states</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-058-finite-budget-ghz.html" class="sidebar-item-text sidebar-link">Lab 058: Finite-budget GHZ compilation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-059-continuous-angles.html" class="sidebar-item-text sidebar-link">Lab 059: Continuous angles with REINFORCE</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-060-cavity-checks.html" class="sidebar-item-text sidebar-link">Lab 060: Cavity feedback checks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-056a-pendulum-planning.html" class="sidebar-item-text sidebar-link">Lab 056a: Pendulum swing-up by planning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-052-quantum-circuit-compilation.html" class="sidebar-item-text sidebar-link">Lab 052: Quantum circuit compilation (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-055-continuous-state-compilation.html" class="sidebar-item-text sidebar-link">Lab 055: Compilation with continuous angles (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-054-quantum-state-preparation.html" class="sidebar-item-text sidebar-link">Lab 054: Preparation with Hamiltonian evolutions (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-053-fock-state-cavity.html" class="sidebar-item-text sidebar-link">Lab 053: One photon in a leaky cavity (full study)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-10/lab-056-pendulum-swing-up.html" class="sidebar-item-text sidebar-link">Lab 056: Pendulum swing-up with Q-learning (full study)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-11.html" class="sidebar-item-text sidebar-link">11 · Quantum Information for Newcomers</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-11/lab-064-one-qubit.html" class="sidebar-item-text sidebar-link">Lab 064: One qubit, measurements and gates as rotations</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-11/lab-065-two-spin-register.html" class="sidebar-item-text sidebar-link">Lab 065: The two-spin register</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-11/lab-066-density-matrices-noise.html" class="sidebar-item-text sidebar-link">Lab 066: Density matrices, measurement and noise</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-11/lab-066a-allows-and-forbids.html" class="sidebar-item-text sidebar-link">Lab 066a: What quantum information allows and forbids</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-11/lab-067-atom-light-qubit.html" class="sidebar-item-text sidebar-link">Lab 067: An atom in laser light as a qubit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-11/lab-068-interacting-qubits-gates.html" class="sidebar-item-text sidebar-link">Lab 068: Interactions and two-qubit gates</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-12.html" class="sidebar-item-text sidebar-link">12 · Parametrised Quantum Circuits as Variational Ansätze</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-068t-quantum-toolbox.html" class="sidebar-item-text sidebar-link">Lab 068T: Quantum toolbox (recap of Lecture 11)</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-069-circuits-gradients.html" class="sidebar-item-text sidebar-link">Lab 069: Parametrised circuits and their gradients</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-069a-spsa-adam.html" class="sidebar-item-text sidebar-link">Lab 069a: SPSA and Adam with few circuit runs</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-070-vqe-ansatz.html" class="sidebar-item-text sidebar-link">Lab 070: VQE and the choice of ansatz</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-070a-xxz-phase-diagram.html" class="sidebar-item-text sidebar-link">Lab 070a: VQE phase diagram of the XXZ chain in a field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-070b-quantum-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070b: Quantum autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-070c-qcnn.html" class="sidebar-item-text sidebar-link">Lab 070c: Quantum convolutional neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-070d-qgrnn.html" class="sidebar-item-text sidebar-link">Lab 070d: Quantum graph recurrent neural network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-070e-xyz-three-ansatze.html" class="sidebar-item-text sidebar-link">Lab 070e: VQE for the XYZ chain, three ansätze</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-070f-circuit-autoencoder.html" class="sidebar-item-text sidebar-link">Lab 070f: Quantum circuit autoencoder</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-071a-random-states.html" class="sidebar-item-text sidebar-link">Lab 071a: Random states and typicality</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-071-barren-plateaus.html" class="sidebar-item-text sidebar-link">Lab 071: Barren plateaus</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-072-born-machine.html" class="sidebar-item-text sidebar-link">Lab 072: Modelling probabilities with a quantum circuit</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-073a-data-reuploading.html" class="sidebar-item-text sidebar-link">Lab 073a: Data re-uploading classifier</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-073b-quantum-kernels.html" class="sidebar-item-text sidebar-link">Lab 073b: Quantum kernels</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-12/lab-073-qubo-qaoa.html" class="sidebar-item-text sidebar-link">Lab 073: QUBO and QAOA (at home)</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-13.html" class="sidebar-item-text sidebar-link">13 · Learning Quantum States and Hamiltonians</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-13/lab-074-state-tomography.html" class="sidebar-item-text sidebar-link">Lab 074: Quantum state tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-13/lab-075-classical-shadows.html" class="sidebar-item-text sidebar-link">Lab 075: Classical shadows</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-13/lab-076-nn-tomography.html" class="sidebar-item-text sidebar-link">Lab 076: Neural-network tomography</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-13/lab-077-hamiltonian-learning.html" class="sidebar-item-text sidebar-link">Lab 077: Hamiltonian learning</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-14.html" class="sidebar-item-text sidebar-link">14 · Energy-Based Models</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-14/lab-078a-memory-of-images.html" class="sidebar-item-text sidebar-link">Lab 078a: Memory of images</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-14/lab-078-hopfield.html" class="sidebar-item-text sidebar-link">Lab 078: The Hopfield network as an associative memory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-14/lab-079-rbm-ising.html" class="sidebar-item-text sidebar-link">Lab 079: A restricted Boltzmann machine trained on Ising configurations</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-15.html" class="sidebar-item-text sidebar-link">15 · Neural Quantum States and Entanglement Certification</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-15/lab-080-rbm-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 080: A restricted Boltzmann machine as the wave function of a spin chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-15/lab-081-entanglement-depth.html" class="sidebar-item-text sidebar-link">Lab 081: Entanglement depth from cut networks</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-16.html" class="sidebar-item-text sidebar-link">16 · Ground States and Time Evolution with Neural Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-16/lab-080b-rbm-ground-state.html" class="sidebar-item-text sidebar-link">Lab 080b: Training a restricted Boltzmann machine towards the ground state</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-16/lab-088-nqs-ground-state-time-evolution.html" class="sidebar-item-text sidebar-link">Lab 088: Ground state and time evolution of a neural quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../lectures/lecture-17.html" class="sidebar-item-text sidebar-link">17 · Recurrent Neural Network Quantum States</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-18" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/lecture-17/lab-089-rnn-quantum-state.html" class="sidebar-item-text sidebar-link">Lab 089: Recurrent neural network quantum state</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="true">Hands-on sessions</a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" aria-expanded="true">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-19" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../hands-on/hands-on-01.html" class="sidebar-item-text sidebar-link">Hands-on session 1 · Working with data and ground-state phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-20" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-00/session-00a-ising-data-management.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1a: Working with an Ising data set</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-00/session-00b-experiment-practice.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 1b: Experiment practice in deep learning</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-01/session-01-einsum-quantum-many-body.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 2: A toolkit for many-qubit simulation</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-02/session-02-xxz-transverse-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 3: Phase diagram of the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-03/session-03-starter-j1j2-field.html" class="sidebar-item-text sidebar-link">Hands-on session 1, part 4: Starter notebook for the J1–J2 chain in a magnetic field</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../hands-on/hands-on-02.html" class="sidebar-item-text sidebar-link">Hands-on session 2 · Finite-temperature phase diagrams</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-21" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-04/session-04-xxz-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 1: Finite temperature: the XXZ chain in a transverse field</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-05/session-05-starter-j1j2-finite-temperature.html" class="sidebar-item-text sidebar-link">Hands-on session 2, part 2: Starter notebook for the J1–J2 chain at finite temperature</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../hands-on/hands-on-03.html" class="sidebar-item-text sidebar-link">Hands-on session 3 · Principal components as Fourier modes</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-22" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-06/session-06-ising-pca-fourier.html" class="sidebar-item-text sidebar-link">Hands-on session 3, part 1: PCA as Fourier modes of the 2D Ising model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-07/session-07-starter-xy-ring-pca.html" class="sidebar-item-text sidebar-link">Hands-on session 3, part 2: Starter notebook for PCA of the XY ring</a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../hands-on/hands-on-04.html" class="sidebar-item-text sidebar-link">Hands-on session 4 · Confidence and learning by confusion</a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-23" aria-expanded="true">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-23" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-08/session-08-ising-confidence-confusion.html" class="sidebar-item-text sidebar-link">Hands-on session 4, part 1: Confidence and confusion on the Ising transition</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/hands-on-09/session-09-starter-j1j2-confidence-confusion.html" class="sidebar-item-text sidebar-link active">Hands-on session 4, part 2: Starter notebook for confidence and confusion on the J1–J2 chain</a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="px-0"><hr class="sidebar-divider hi "></li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../projects/solved.html" class="sidebar-item-text sidebar-link">Project examples</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-24" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-24" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising phases with a supervised network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-ising-energy.html" class="sidebar-item-text sidebar-link">Project example: Learning the Ising energy with a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-inverse-ising.html" class="sidebar-item-text sidebar-link">Project example: Ising couplings learned by a convolutional network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-equations-of-motion.html" class="sidebar-item-text sidebar-link">Project example: Discovering equations of motion</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-siamese.html" class="sidebar-item-text sidebar-link">Project example: Discovering invariants with siamese networks</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-rbm.html" class="sidebar-item-text sidebar-link">Project example: Thermodynamics with restricted Boltzmann machines</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-potts.html" class="sidebar-item-text sidebar-link">Project example: The order of the phase transition in the Potts model</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-qgrnn.html" class="sidebar-item-text sidebar-link">Project example: Learning quantum dynamics with a quantum graph recurrent network</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/example-scinet-quantum.html" class="sidebar-item-text sidebar-link">Project example: SciNet finds how many parameters a quantum state has</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../projects/index.html" class="sidebar-item-text sidebar-link">Credit projects</a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-25" aria-expanded="false">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-25" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/project-01.html" class="sidebar-item-text sidebar-link">Project 1. Physical parameters of an oscillator from its trajectory</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/project-02.html" class="sidebar-item-text sidebar-link">Project 2. Data re-uploading circuit against a classical network on measured ANNNI features</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/project-03.html" class="sidebar-item-text sidebar-link">Project 3. Quantum circuit Born machine for the Boltzmann distribution of a small Ising lattice</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/project-04.html" class="sidebar-item-text sidebar-link">Project 4. Variational ground state of the transverse-field Ising chain</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/rules.html" class="sidebar-item-text sidebar-link">Rules and grading</a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../projects/template.html" class="sidebar-item-text sidebar-link">Report template</a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../resources.html" class="sidebar-item-text sidebar-link">Resources</a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../about.html" class="sidebar-item-text sidebar-link">About</a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#deep-learning-in-classical-and-quantum-physics" id="toc-deep-learning-in-classical-and-quantum-physics" class="nav-link active" data-scroll-target="#deep-learning-in-classical-and-quantum-physics">Deep Learning in Classical and Quantum Physics</a></li>
+  <li><a href="#hands-on-session-4-part-2.-confidence-and-confusion-on-snapshots-of-the-j_1j_2-chain" id="toc-hands-on-session-4-part-2.-confidence-and-confusion-on-snapshots-of-the-j_1j_2-chain" class="nav-link" data-scroll-target="#hands-on-session-4-part-2.-confidence-and-confusion-on-snapshots-of-the-j_1j_2-chain">Hands-on session 4, part 2. Confidence and confusion on snapshots of the <span class="math inline">\(J_1\)</span>–<span class="math inline">\(J_2\)</span> chain</a>
+  <ul class="collapse">
+  <li><a href="#libraries" id="toc-libraries" class="nav-link" data-scroll-target="#libraries">1. Libraries</a></li>
+  <li><a href="#tools" id="toc-tools" class="nav-link" data-scroll-target="#tools">2. Tools</a></li>
+  <li><a href="#task-1.-ground-states-along-two-cuts" id="toc-task-1.-ground-states-along-two-cuts" class="nav-link" data-scroll-target="#task-1.-ground-states-along-two-cuts">3. Task 1. Ground states along two cuts</a>
+  <ul class="collapse">
+  <li><a href="#task-1a" id="toc-task-1a" class="nav-link" data-scroll-target="#task-1a">Task 1a</a></li>
+  <li><a href="#task-1b" id="toc-task-1b" class="nav-link" data-scroll-target="#task-1b">Task 1b</a></li>
+  </ul></li>
+  <li><a href="#task-2.-snapshots-from-the-born-rule" id="toc-task-2.-snapshots-from-the-born-rule" class="nav-link" data-scroll-target="#task-2.-snapshots-from-the-born-rule">4. Task 2. Snapshots from the Born rule</a>
+  <ul class="collapse">
+  <li><a href="#task-2a" id="toc-task-2a" class="nav-link" data-scroll-target="#task-2a">Task 2a</a></li>
+  <li><a href="#task-2b" id="toc-task-2b" class="nav-link" data-scroll-target="#task-2b">Task 2b</a></li>
+  <li><a href="#task-2c" id="toc-task-2c" class="nav-link" data-scroll-target="#task-2c">Task 2c</a></li>
+  </ul></li>
+  <li><a href="#task-3.-the-confidence-method-on-cut-a" id="toc-task-3.-the-confidence-method-on-cut-a" class="nav-link" data-scroll-target="#task-3.-the-confidence-method-on-cut-a">5. Task 3. The confidence method on cut A</a>
+  <ul class="collapse">
+  <li><a href="#task-3a" id="toc-task-3a" class="nav-link" data-scroll-target="#task-3a">Task 3a</a></li>
+  <li><a href="#task-3b" id="toc-task-3b" class="nav-link" data-scroll-target="#task-3b">Task 3b</a></li>
+  <li><a href="#task-3c" id="toc-task-3c" class="nav-link" data-scroll-target="#task-3c">Task 3c</a></li>
+  </ul></li>
+  <li><a href="#task-4.-learning-by-confusion-on-cut-a" id="toc-task-4.-learning-by-confusion-on-cut-a" class="nav-link" data-scroll-target="#task-4.-learning-by-confusion-on-cut-a">6. Task 4. Learning by confusion on cut A</a>
+  <ul class="collapse">
+  <li><a href="#task-4a" id="toc-task-4a" class="nav-link" data-scroll-target="#task-4a">Task 4a</a></li>
+  <li><a href="#task-4b" id="toc-task-4b" class="nav-link" data-scroll-target="#task-4b">Task 4b</a></li>
+  </ul></li>
+  <li><a href="#task-5.-the-best-possible-classifier-from-the-born-probabilities" id="toc-task-5.-the-best-possible-classifier-from-the-born-probabilities" class="nav-link" data-scroll-target="#task-5.-the-best-possible-classifier-from-the-born-probabilities">7. Task 5. The best possible classifier from the Born probabilities</a>
+  <ul class="collapse">
+  <li><a href="#task-5" id="toc-task-5" class="nav-link" data-scroll-target="#task-5">Task 5</a></li>
+  </ul></li>
+  <li><a href="#task-6.-cut-b-across-the-critical-and-the-dimerised-region" id="toc-task-6.-cut-b-across-the-critical-and-the-dimerised-region" class="nav-link" data-scroll-target="#task-6.-cut-b-across-the-critical-and-the-dimerised-region">8. Task 6. Cut B, across the critical and the dimerised region</a>
+  <ul class="collapse">
+  <li><a href="#task-6" id="toc-task-6" class="nav-link" data-scroll-target="#task-6">Task 6</a></li>
+  </ul></li>
+  <li><a href="#task-7.-what-the-snapshots-can-see" id="toc-task-7.-what-the-snapshots-can-see" class="nav-link" data-scroll-target="#task-7.-what-the-snapshots-can-see">9. Task 7. What the snapshots can see</a>
+  <ul class="collapse">
+  <li><a href="#task-7" id="toc-task-7" class="nav-link" data-scroll-target="#task-7">Task 7</a></li>
+  </ul></li>
+  <li><a href="#task-8.-lattice-size-and-seeds" id="toc-task-8.-lattice-size-and-seeds" class="nav-link" data-scroll-target="#task-8.-lattice-size-and-seeds">10. Task 8. Lattice size and seeds</a>
+  <ul class="collapse">
+  <li><a href="#task-8" id="toc-task-8" class="nav-link" data-scroll-target="#task-8">Task 8</a></li>
+  </ul></li>
+  <li><a href="#the-ground-states-as-a-table-a-file-and-a-dataloader" id="toc-the-ground-states-as-a-table-a-file-and-a-dataloader" class="nav-link" data-scroll-target="#the-ground-states-as-a-table-a-file-and-a-dataloader">11. The ground states as a table, a file and a DataLoader</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><div><i class="bi bi-github"></i></div><div class="action-links"><p><a href="https://github.com/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/notebooks/hands-on-09/session-09-starter-j1j2-confidence-confusion.ipynb" class="toc-action">View source</a></p></div></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title d-none d-lg-block">Hands-on session 4, part 2: Starter notebook for confidence and confusion on the J1–J2 chain</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+</header>
+
+<p><a href="https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/notebooks/hands-on-09/session-09-starter-j1j2-confidence-confusion.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a></p>
+<hr>
+<section id="deep-learning-in-classical-and-quantum-physics" class="level1">
+<h1>Deep Learning in Classical and Quantum Physics</h1>
+2026/2027 <br> <strong>Author:</strong> Marcin Płodzień <br> <strong>Session:</strong> Hands-on session 4, part 2, starter <br>
+<hr>
+</section>
+<section id="hands-on-session-4-part-2.-confidence-and-confusion-on-snapshots-of-the-j_1j_2-chain" class="level1">
+<h1>Hands-on session 4, part 2. Confidence and confusion on snapshots of the <span class="math inline">\(J_1\)</span>–<span class="math inline">\(J_2\)</span> chain</h1>
+<p>We apply the confidence method and learning by confusion of part 1 of this session to a quantum spin chain. The data are measurement snapshots, bit strings drawn from the Born probabilities <span class="math inline">\(|\psi(\boldsymbol b)|^2\)</span> of ground states from full diagonalisation, the data a quantum simulator records. We follow two cuts of the phase diagram and compare what the networks find with the exact ground states and with the best accuracy the Born probabilities allow.</p>
+<p>Sections 1 and 2 run as they are and provide the libraries, the Hamiltonian, the classifier and the reading functions of part 1 of this session. From Section 3 to Section 10, every task is described in a short text, followed by an empty code cell for the solution. Section 11 at the end runs as it is and shows how such data are stored as a table and an array file and served in mini-batches by a <code>DataLoader</code>. The problem sheet holds the same tasks and the points to explain. Work through the tasks in order. Whatever you do not finish continues in the next class.</p>
+<p>We study an open chain of <span class="math inline">\(N=6\)</span> spins (qubits) with the Hamiltonian <span class="math display">\[\hat{\mathcal H}=J_1\sum_{i=0}^{N-2}\hat{\boldsymbol\sigma}_i\cdot\hat{\boldsymbol\sigma}_{i+1}+J_2\sum_{i=0}^{N-3}\hat{\boldsymbol\sigma}_i\cdot\hat{\boldsymbol\sigma}_{i+2}-h_z\sum_{i=0}^{N-1}\hat Z_i ,\qquad \hat{\boldsymbol\sigma}_i\cdot\hat{\boldsymbol\sigma}_j=\hat X_i\hat X_j+\hat Y_i\hat Y_j+\hat Z_i\hat Z_j , \tag{1}\]</span> where <span class="math inline">\(\hat X_i,\hat Y_i,\hat Z_i\)</span> are the Pauli operators of spin <span class="math inline">\(i\)</span>. The nearest-neighbour coupling <span class="math inline">\(J_1=1\)</span> sets the unit of energy, <span class="math inline">\(J_2\)</span> couples next-nearest neighbours, and <span class="math inline">\(h_z\)</span> is the field along <span class="math inline">\(z\)</span>. The basis state <span class="math inline">\(|0\rangle\)</span> is spin up.</p>
+<p>The magnetisation <span class="math inline">\(\hat S^z=\frac12\sum_i\hat Z_i\)</span> commutes with <span class="math inline">\(\hat{\mathcal H}\)</span>, so every ground state has a definite <span class="math inline">\(M\)</span> and <span class="math inline">\(m_z=\frac1N\sum_i\langle\hat Z_i\rangle=2M/N\)</span>. The field selects the sector, and the ground state jumps between sectors at level crossings. At small field the infinite chain is critical for <span class="math inline">\(J_2&lt;0.2411\)</span> and dimerised above, a Kosterlitz–Thouless transition. At <span class="math inline">\(J_2=\frac12\)</span> the product of singlets on the bonds <span class="math inline">\((0,1)\)</span>, <span class="math inline">\((2,3)\)</span>, <span class="math inline">\((4,5)\)</span> is the exact ground state, with <span class="math inline">\(E_0=-3NJ_1/2=-9\)</span> at <span class="math inline">\(h_z=0\)</span>.</p>
+<p>Along two cuts in <span class="math inline">\(J_2\)</span> at fixed <span class="math inline">\(h_z\)</span> we draw snapshots and ask the two methods of part 1 of this session where the ground state changes. - Cut A, <span class="math inline">\(h_z=1.25\)</span>, <span class="math inline">\(J_2\in[0,1]\)</span>, crosses a level crossing between <span class="math inline">\(M=1\)</span> and <span class="math inline">\(M=0\)</span>. - Cut B, <span class="math inline">\(h_z=0.35\)</span>, <span class="math inline">\(J_2\in[0,0.6]\)</span>, stays in <span class="math inline">\(M=0\)</span> and crosses <span class="math inline">\(0.2411\)</span> and <span class="math inline">\(\frac12\)</span>.</p>
+<p>Every answer is checked against the exact ground states and against the best accuracy that any classifier of single snapshots can reach.</p>
+<section id="libraries" class="level2">
+<h2 class="anchored" data-anchor-id="libraries">1. Libraries</h2>
+<p>NumPy for the diagonalisation, PyTorch for the classifiers, two CPU threads, fixed seeds. The code uses a few compact Python constructs, each shown on a tiny example at its first use. The first cell shows those of plain Python. - <code>for a, b in pairs</code> unpacks every pair into two names, and <code>(2,) * 3</code> repeats a tuple, <code>(2, 2, 2)</code>. - An f-string <code>f"{x:.3f}"</code> prints <code>x</code> with three decimals, <code>{x:+.2f}</code> with a sign, <code>{s:&gt;8s}</code> right-aligned in eight characters. - A list comprehension <code>[k**2 for k in range(5)]</code> builds the same list as a loop with <code>append</code>, and it may contain a conditional expression <code>a if condition else b</code>. - <code>lambda x: ...</code> is a one-line function without a name, and <code>max(items, key=f)</code> returns the item with the largest <code>f(item)</code>. - <code>sum(generator, start)</code> adds the terms of a generator expression to <code>start</code>, and <code>"".join(strings)</code> glues strings. - <code>dict(a=1)</code> builds a dictionary, and <code>d.update(b=2)</code> adds entries to it.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pairs <span class="op">=</span> ((<span class="st">"numpy"</span>, <span class="st">"numpy"</span>), (<span class="st">"torch"</span>, <span class="st">"torch"</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> module, package <span class="kw">in</span> pairs:                       <span class="co"># tuple unpacking</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(module, <span class="st">"-&gt;"</span>, package, <span class="st">"  "</span>, (<span class="dv">2</span>,) <span class="op">*</span> <span class="dv">3</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>x, name <span class="op">=</span> <span class="fl">0.665208</span>, <span class="st">"cut A"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>x<span class="sc">:.3f}</span><span class="ss"> | </span><span class="sc">{</span>x<span class="sc">:+.2f}</span><span class="ss"> | </span><span class="sc">{</span>name<span class="sc">:&gt;8s}</span><span class="ss"> |"</span>)          <span class="co"># 3 decimals | with sign | width 8, right-aligned</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>loop <span class="op">=</span> []</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    loop.append(<span class="st">"Z"</span> <span class="cf">if</span> q <span class="op">==</span> <span class="dv">2</span> <span class="cf">else</span> <span class="st">"I"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> loop <span class="op">==</span> [<span class="st">"Z"</span> <span class="cf">if</span> q <span class="op">==</span> <span class="dv">2</span> <span class="cf">else</span> <span class="st">"I"</span> <span class="cf">for</span> q <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)]       <span class="co"># list comprehension with a conditional expression</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> [<span class="fl">0.2</span>, <span class="fl">0.9</span>, <span class="fl">0.4</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"max(range(3), key=lambda i: P[i]) ="</span>, <span class="bu">max</span>(<span class="bu">range</span>(<span class="dv">3</span>), key<span class="op">=</span><span class="kw">lambda</span> i: P[i]), <span class="st">"  sum:"</span>, <span class="bu">sum</span>((p <span class="cf">for</span> p <span class="kw">in</span> P), <span class="fl">10.0</span>))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="bu">dict</span>(name<span class="op">=</span><span class="st">"A"</span>, hz<span class="op">=</span><span class="fl">1.25</span>)<span class="op">;</span> d.update(J2<span class="op">=</span>[<span class="fl">0.0</span>, <span class="fl">0.025</span>])</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(d, <span class="st">"  join:"</span>, <span class="st">""</span>.join([<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"C"</span>.lower()]), <span class="st">"  upper:"</span>, <span class="st">"abc"</span>.upper())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The first code cell installs a package only if it is missing, so the notebook also runs on Google Colab.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> importlib.util, subprocess, sys</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> module, package <span class="kw">in</span> ((<span class="st">"numpy"</span>, <span class="st">"numpy"</span>), (<span class="st">"matplotlib"</span>, <span class="st">"matplotlib"</span>), (<span class="st">"torch"</span>, <span class="st">"torch"</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                        (<span class="st">"pandas"</span>, <span class="st">"pandas"</span>), (<span class="st">"pyarrow"</span>, <span class="st">"pyarrow"</span>)):</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(module) <span class="kw">is</span> <span class="va">None</span>:                      <span class="co"># install only what is missing</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, package], check<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"packages present"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The libraries, the colours of the figures, and <code>tick</code>, which stores and prints the time of a part of the notebook.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"OMP_NUM_THREADS"</span>] <span class="op">=</span> <span class="st">"2"</span><span class="op">;</span> os.environ[<span class="st">"MKL_NUM_THREADS"</span>] <span class="op">=</span> <span class="st">"2"</span><span class="op">;</span> os.environ[<span class="st">"OPENBLAS_NUM_THREADS"</span>] <span class="op">=</span> <span class="st">"2"</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time, json</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> <span class="bu">reduce</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn <span class="im">as</span> nn</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.utils.data <span class="im">import</span> TensorDataset, DataLoader</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>torch.set_num_threads(<span class="dv">2</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>NAVY, BLUE, SKY, ORANGE, GREEN, PURPLE, GREY <span class="op">=</span> <span class="st">"#002B5C"</span>, <span class="st">"#005CA7"</span>, <span class="st">"#3E8FD0"</span>, <span class="st">"#D35A05"</span>, <span class="st">"#1B7F36"</span>, <span class="st">"#6A3D9A"</span>, <span class="st">"#5A6270"</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>plt.rcParams.update({<span class="st">"axes.spines.top"</span>: <span class="va">False</span>, <span class="st">"axes.spines.right"</span>: <span class="va">False</span>, <span class="st">"font.size"</span>: <span class="dv">10</span>})</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>T_START <span class="op">=</span> time.time()<span class="op">;</span> TIMES <span class="op">=</span> {}</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tick(name, t0):</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    TIMES[name] <span class="op">=</span> time.time() <span class="op">-</span> t0</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"[</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>TIMES[name]<span class="sc">:.1f}</span><span class="ss"> s]"</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"NumPy"</span>, np.__version__, <span class="st">"  PyTorch"</span>, torch.__version__)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="tools" class="level2">
+<h2 class="anchored" data-anchor-id="tools">2. Tools</h2>
+<p>The Hamiltonian (1) is a dense <span class="math inline">\(2^N\times2^N\)</span> matrix built from Kronecker products. With qubit 0 as the leftmost factor, the operator <span class="math inline">\(\hat O\)</span> on qubit <span class="math inline">\(i\)</span> is <span class="math inline">\(\hat I\otimes\dots\otimes\hat O\otimes\dots\otimes\hat I\)</span> (<code>site_op</code>, from <code>kron_all</code>). <code>j1j2_parts(N)</code> returns the three fixed real matrices <span class="math inline">\(\hat B_1=\sum_i\hat{\boldsymbol\sigma}_i\cdot\hat{\boldsymbol\sigma}_{i+1}\)</span>, <span class="math inline">\(\hat B_2=\sum_i\hat{\boldsymbol\sigma}_i\cdot\hat{\boldsymbol\sigma}_{i+2}\)</span>, <span class="math inline">\(\hat M_z=\sum_i\hat Z_i\)</span>, and <code>j1j2_hamiltonian(parts, J2, hz)</code> returns <span class="math inline">\(J_1\hat B_1+J_2\hat B_2-h_z\hat M_z\)</span> with <span class="math inline">\(J_1=1\)</span>.</p>
+<p><code>reduced_dm</code> computes the reduced density matrix of a list of kept qubits with <code>np.einsum</code>. The state is reshaped to a tensor with one index per qubit, and every traced qubit carries the same letter in the ket and the bra, so it is summed. <code>entropy_vn</code> returns <span class="math inline">\(S=-\sum_k\lambda_k\log_2\lambda_k\)</span> from the eigenvalues <span class="math inline">\(\lambda_k\)</span>, in bits. The cell checks the Majumdar–Ghosh energy <span class="math inline">\(E_0=-9\)</span>.</p>
+<p>The tools use five NumPy constructs, shown first on small matrices. - <code>np.kron(A, B)</code> is the Kronecker product <span class="math inline">\(A\otimes B\)</span>, and <code>reduce(np.kron, [A, B, C])</code> applies it from left to right, <span class="math inline">\((A\otimes B)\otimes C\)</span>, as the loop does. - <code>A @ B</code> is the matrix product, <code>.conj()</code> the complex conjugate and <code>np.real</code> the real part. - <code>p[p &gt; 1e-14]</code> keeps the entries where the boolean array <code>p &gt; 1e-14</code> is <code>True</code>. - <code>np.einsum("ij,jk-&gt;ik", A, B)</code> names every axis by a letter. A letter that appears in both inputs and not after <code>-&gt;</code> is summed, so this string is the matrix product. In <code>reduced_dm</code> the kept qubits get different letters in the ket and the bra, the traced qubits the same letter.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>A, B <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">3</span>, <span class="dv">4</span>]]), np.array([[<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">0</span>]])</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>mats <span class="op">=</span> [A, B, np.eye(<span class="dv">2</span>, dtype<span class="op">=</span><span class="bu">int</span>)]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>loop <span class="op">=</span> mats[<span class="dv">0</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> M <span class="kw">in</span> mats[<span class="dv">1</span>:]:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    loop <span class="op">=</span> np.kron(loop, M)                          <span class="co"># (A x B) x I, one factor at a time</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.array_equal(<span class="bu">reduce</span>(np.kron, mats), loop) <span class="kw">and</span> loop.shape <span class="op">==</span> (<span class="dv">8</span>, <span class="dv">8</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>prod_loop <span class="op">=</span> np.array([[<span class="bu">sum</span>(A[i, j] <span class="op">*</span> B[j, k] <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.array_equal(A <span class="op">@</span> B, prod_loop) <span class="kw">and</span> np.array_equal(np.einsum(<span class="st">"ij,jk-&gt;ik"</span>, A, B), prod_loop)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"A @ B =</span><span class="ch">\n</span><span class="st">"</span>, A <span class="op">@</span> B, <span class="st">"</span><span class="ch">\n</span><span class="st">trace by einsum('ii-&gt;', A) ="</span>, np.einsum(<span class="st">"ii-&gt;"</span>, A))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> np.array([<span class="dv">1</span> <span class="op">+</span> <span class="ot">2j</span>, <span class="dv">3</span> <span class="op">-</span> <span class="ot">1j</span>])<span class="op">;</span> p <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">1e-17</span>, <span class="fl">0.5</span>])</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"conj:"</span>, z.conj(), <span class="st">" real:"</span>, np.real(z), <span class="st">" p[p &gt; 1e-14]:"</span>, p[p <span class="op">&gt;</span> <span class="fl">1e-14</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>Pauli matrices and the Kronecker helpers. <code>site_op</code> builds the list of factors with a list comprehension, <span class="math inline">\(\hat O\)</span> at position <span class="math inline">\(i\)</span> and <span class="math inline">\(\hat I\)</span> elsewhere.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>I2 <span class="op">=</span> np.eye(<span class="dv">2</span>, dtype<span class="op">=</span><span class="bu">complex</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">0</span>]], dtype<span class="op">=</span><span class="bu">complex</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>Y <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="op">-</span><span class="ot">1j</span>], [<span class="ot">1j</span>, <span class="dv">0</span>]], dtype<span class="op">=</span><span class="bu">complex</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]], dtype<span class="op">=</span><span class="bu">complex</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>LETTERS <span class="op">=</span> <span class="st">"abcdefghijklmnopqrstuvwxyz"</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>J1 <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> kron_all(mats):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Kronecker product of a list of matrices, the first one acts on qubit 0</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">reduce</span>(np.kron, mats)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> site_op(op, i, N):</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># op on qubit i, identity on all other qubits (a 2^N x 2^N matrix)</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> kron_all([op <span class="cf">if</span> q <span class="op">==</span> i <span class="cf">else</span> I2 <span class="cf">for</span> q <span class="kw">in</span> <span class="bu">range</span>(N)])</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"site_op(Z, 1, 2) = I x Z, diagonal:"</span>, np.real(np.diag(site_op(Z, <span class="dv">1</span>, <span class="dv">2</span>))))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The three fixed matrices of equation (1) and the Hamiltonian at one point of the plane.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> j1j2_parts(N):</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the three fixed real matrices B1, B2 and M_z of equation (1) of the sheet</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    dot <span class="op">=</span> <span class="kw">lambda</span> i, j: site_op(X, i, N) <span class="op">@</span> site_op(X, j, N) <span class="op">+</span> site_op(Y, i, N) <span class="op">@</span> site_op(Y, j, N) <span class="op">+</span> site_op(Z, i, N) <span class="op">@</span> site_op(Z, j, N)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    B1 <span class="op">=</span> <span class="bu">sum</span>((dot(i, i <span class="op">+</span> <span class="dv">1</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N <span class="op">-</span> <span class="dv">1</span>)), np.zeros((<span class="dv">2</span><span class="op">**</span>N, <span class="dv">2</span><span class="op">**</span>N)))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    B2 <span class="op">=</span> <span class="bu">sum</span>((dot(i, i <span class="op">+</span> <span class="dv">2</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N <span class="op">-</span> <span class="dv">2</span>)), np.zeros((<span class="dv">2</span><span class="op">**</span>N, <span class="dv">2</span><span class="op">**</span>N)))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    Mz <span class="op">=</span> <span class="bu">sum</span>((site_op(Z, i, N) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N)), np.zeros((<span class="dv">2</span><span class="op">**</span>N, <span class="dv">2</span><span class="op">**</span>N)))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.real(B1), np.real(B2), np.real(Mz)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> j1j2_hamiltonian(parts, J2, hz):</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    B1, B2, Mz <span class="op">=</span> parts</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> J1 <span class="op">*</span> B1 <span class="op">+</span> J2 <span class="op">*</span> B2 <span class="op">-</span> hz <span class="op">*</span> Mz</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The reduced density matrix and the entanglement entropy, and the check at the Majumdar–Ghosh point.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reduced_dm(psi_t, keep):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># reduced density matrix of the kept qubits from a pure state tensor, with einsum</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    N <span class="op">=</span> psi_t.ndim</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    ket <span class="op">=</span> LETTERS[:N]                                                  <span class="co"># one letter per qubit of the ket</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the bra uses capitals for the kept qubits and the ket letters for the traced ones (summed by einsum)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    bra <span class="op">=</span> <span class="st">""</span>.join(ket[q].upper() <span class="cf">if</span> q <span class="kw">in</span> keep <span class="cf">else</span> ket[q] <span class="cf">for</span> q <span class="kw">in</span> <span class="bu">range</span>(N))</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> <span class="st">""</span>.join(ket[q] <span class="cf">for</span> q <span class="kw">in</span> keep) <span class="op">+</span> <span class="st">""</span>.join(ket[q].upper() <span class="cf">for</span> q <span class="kw">in</span> keep)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> <span class="dv">2</span> <span class="op">**</span> <span class="bu">len</span>(keep)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.einsum(<span class="ss">f"</span><span class="sc">{</span>ket<span class="sc">}</span><span class="ss">,</span><span class="sc">{</span>bra<span class="sc">}</span><span class="ss">-&gt;</span><span class="sc">{</span>out<span class="sc">}</span><span class="ss">"</span>, psi_t, psi_t.conj()).reshape(d, d)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entropy_vn(rho_A):</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> np.linalg.eigvalsh(rho_A)<span class="op">;</span> p <span class="op">=</span> p[p <span class="op">&gt;</span> <span class="fl">1e-14</span>]</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(<span class="op">-</span>np.<span class="bu">sum</span>(p <span class="op">*</span> np.log2(p)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The matrices of <span class="math inline">\(N=6\)</span> and the check <span class="math inline">\(E_0=-9\)</span> at the Majumdar–Ghosh point.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="dv">6</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>PARTS <span class="op">=</span> j1j2_parts(N)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>E_mg <span class="op">=</span> np.linalg.eigvalsh(j1j2_hamiltonian(PARTS, <span class="fl">0.5</span>, <span class="fl">0.0</span>))[<span class="dv">0</span>]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Majumdar-Ghosh point, h_z = 0: E_0 = </span><span class="sc">{</span>E_mg<span class="sc">:.10f}</span><span class="ss">"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">abs</span>(E_mg <span class="op">+</span> <span class="dv">9</span>) <span class="op">&lt;</span> <span class="fl">1e-10</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The classifier, written in PyTorch. <code>ChainNet</code> is a fully connected network (<code>nn.Sequential</code> of <code>nn.Linear</code> layers with ReLU) that reads one snapshot, <span class="math inline">\(N\)</span> numbers <span class="math inline">\(z_q=\pm1\)</span>, through two hidden layers of 64 units and returns two logits <span class="math inline">\(z_0,z_1\)</span>. As in part 1 of this session, equations (10) and (11), the softmax gives the label probabilities and training minimises the cross-entropy, <span class="math display">\[p_k=\frac{e^{z_k}}{e^{z_0}+e^{z_1}},\qquad \mathcal L=-\frac1n\sum_{a=1}^n\ln p_{y_a}(\boldsymbol z_a) . \tag{2}\]</span></p>
+<p>The PyTorch pieces, shown first on ten numbers. - <code>torch.tensor(array, dtype=torch.float32)</code> copies a NumPy array into a tensor. Networks compute in <code>float32</code>, and the cross-entropy expects labels of type <code>int64</code> (<code>torch.long</code>). - A class derived from <code>nn.Module</code> creates its layers in <code>__init__</code>, after <code>super().__init__()</code> has prepared the bookkeeping, and says in <code>forward</code> how an input passes through them. Calling <code>model(x)</code> runs <code>forward</code>. - <code>TensorDataset(X, y)</code> pairs inputs and labels, <code>ds[i]</code> is the pair number <span class="math inline">\(i\)</span>, and a <code>for</code> loop over a <code>DataLoader</code> with <code>shuffle=True</code> returns them in batches, in a new random order at every pass. One pass is one epoch. A loader with its own <code>torch.Generator</code> seeded by a number repeats its order whenever it is built again with that seed, and <code>next(iter(loader))</code> starts a pass and takes only its first batch. - Inside <code>with torch.no_grad():</code> no gradients are recorded, which is all a prediction needs. <code>model.train()</code> and <code>model.eval()</code> switch layers such as Dropout between training and evaluation. Our network has none, so both modes compute the same function.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ds <span class="op">=</span> TensorDataset(torch.tensor(np.array([[<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>]], np.int8), dtype<span class="op">=</span>torch.float32),</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                   torch.tensor([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>]))      <span class="co"># five 'snapshots' of two spins and their labels</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ds[0] ="</span>, ds[<span class="dv">0</span>], <span class="st">"  label dtype:"</span>, ds[<span class="dv">0</span>][<span class="dv">1</span>].dtype)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>make <span class="op">=</span> <span class="kw">lambda</span>: DataLoader(ds, batch_size<span class="op">=</span><span class="dv">2</span>, shuffle<span class="op">=</span><span class="va">True</span>, generator<span class="op">=</span>torch.Generator().manual_seed(<span class="dv">3</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> xb, yb <span class="kw">in</span> make():                                  <span class="co"># one epoch: batches of 2, 2 and 1</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"batch"</span>, xb.tolist(), yb.tolist())</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> [yb.tolist() <span class="cf">for</span> _, yb <span class="kw">in</span> make()] <span class="op">==</span> [yb.tolist() <span class="cf">for</span> _, yb <span class="kw">in</span> make()]   <span class="co"># same seed, same order</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>layer <span class="op">=</span> nn.Sequential(nn.Linear(<span class="dv">2</span>, <span class="dv">3</span>), nn.ReLU(), nn.Linear(<span class="dv">3</span>, <span class="dv">2</span>))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"logits of the untrained layers for the first batch:"</span>, layer(<span class="bu">next</span>(<span class="bu">iter</span>(make()))[<span class="dv">0</span>]).shape)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p><code>ChainNet</code> and <code>train_classifier(X, y, seed, epochs=10)</code>. The training fixes the initial weights with <code>torch.manual_seed(seed)</code> and serves the snapshots through a <code>DataLoader</code> with batches of 128 and its own generator seeded by <code>seed</code>, so the seed fixes both the initial weights and the order of the batches. For every batch it calls <code>zero_grad</code>, <code>backward</code> and the Adam <code>step</code> with learning rate <span class="math inline">\(10^{-3}\)</span>, for 10 epochs.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ChainNet(nn.Module):</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n_in, hidden<span class="op">=</span><span class="dv">64</span>):</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.net <span class="op">=</span> nn.Sequential(nn.Linear(n_in, hidden), nn.ReLU(), nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, <span class="dv">2</span>))</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.net(x)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train_classifier(X, y, seed<span class="op">=</span><span class="dv">0</span>, epochs<span class="op">=</span><span class="dv">10</span>, batch_size<span class="op">=</span><span class="dv">128</span>, lr<span class="op">=</span><span class="fl">1e-3</span>):</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># X (n, N) array of +-1, y (n,) labels 0/1; returns the trained network in eval mode</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(seed)                                            <span class="co"># fixes the initial weights</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    model, loss_fn <span class="op">=</span> ChainNet(X.shape[<span class="dv">1</span>]), nn.CrossEntropyLoss()</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    opt <span class="op">=</span> torch.optim.Adam(model.parameters(), lr<span class="op">=</span>lr)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> TensorDataset(torch.tensor(X, dtype<span class="op">=</span>torch.float32), torch.tensor(y, dtype<span class="op">=</span>torch.<span class="bu">long</span>))</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    loader <span class="op">=</span> DataLoader(data, batch_size<span class="op">=</span>batch_size, shuffle<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>                        generator<span class="op">=</span>torch.Generator().manual_seed(seed))  <span class="co"># own generator: the seed fixes the batch order</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    model.train()</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(epochs):</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> xb, yb <span class="kw">in</span> loader:                                          <span class="co"># one pass over all mini-batches = one epoch</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>            opt.zero_grad()<span class="op">;</span> loss_fn(model(xb), yb).backward()<span class="op">;</span> opt.step()</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> model.<span class="bu">eval</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p><code>predict_p1(model, X)</code> returns <span class="math inline">\(p_1\)</span> of every snapshot, for an array of any leading shape. The reading functions of part 1 of this session follow. <code>crossing(x, f)</code> returns where a curve first rises through <span class="math inline">\(\frac12\)</span> (<code>nan</code> if it starts above <span class="math inline">\(\frac12\)</span> or never reaches it). <code>np.argmax(f &gt;= level)</code> gives the first index where the condition holds, because <code>True</code> counts as one and the first maximum wins. <code>middle_peak(trials, P)</code> returns the middle peak of a confusion curve, the highest local maximum away from the two ends, refined by a parabola, and <code>majority_accuracy(f)</code> the V, <span class="math inline">\(\max(f,1-f)\)</span>.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predict_p1(model, X):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># softmax probability of label 1 for snapshots X (..., N); returns the shape X.shape[:-1]</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():                                              <span class="co"># no gradients needed for predictions</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> torch.softmax(model(torch.tensor(X.reshape(<span class="op">-</span><span class="dv">1</span>, X.shape[<span class="op">-</span><span class="dv">1</span>]), dtype<span class="op">=</span>torch.float32)), <span class="dv">1</span>)[:, <span class="dv">1</span>]</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> p.numpy().reshape(X.shape[:<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crossing(x, f, level<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># first upward crossing of f through level, linear interpolation; nan if f starts above level or never reaches it</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> np.asarray(f)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> f[<span class="dv">0</span>] <span class="op">&gt;=</span> level <span class="kw">or</span> <span class="kw">not</span> np.<span class="bu">any</span>(f <span class="op">&gt;=</span> level):</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.nan</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">int</span>(np.argmax(f <span class="op">&gt;=</span> level))</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x[k <span class="op">-</span> <span class="dv">1</span>] <span class="op">+</span> (level <span class="op">-</span> f[k <span class="op">-</span> <span class="dv">1</span>]) <span class="op">*</span> (x[k] <span class="op">-</span> x[k <span class="op">-</span> <span class="dv">1</span>]) <span class="op">/</span> (f[k] <span class="op">-</span> f[k <span class="op">-</span> <span class="dv">1</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p><code>middle_peak</code> collects the local maxima with a list comprehension and takes the highest with <code>max(..., key=lambda i: P[i])</code>. <code>majority_accuracy</code> is the V.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> middle_peak(trials, P):</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># highest local maximum of P away from the two ends, refined by a parabola through it and its neighbours</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    inner <span class="op">=</span> [k <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(P) <span class="op">-</span> <span class="dv">1</span>) <span class="cf">if</span> P[k] <span class="op">&gt;=</span> P[k <span class="op">-</span> <span class="dv">1</span>] <span class="kw">and</span> P[k] <span class="op">&gt;=</span> P[k <span class="op">+</span> <span class="dv">1</span>]]   <span class="co"># local maxima</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> <span class="bu">max</span>(inner, key<span class="op">=</span><span class="kw">lambda</span> i: P[i])                                 <span class="co"># the highest of them</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    a, b, c <span class="op">=</span> P[k <span class="op">-</span> <span class="dv">1</span>], P[k], P[k <span class="op">+</span> <span class="dv">1</span>]</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    shift <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> (a <span class="op">-</span> c) <span class="op">/</span> (a <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> b <span class="op">+</span> c) <span class="cf">if</span> (a <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> b <span class="op">+</span> c) <span class="op">&lt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="fl">0.0</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> trials[k] <span class="op">+</span> shift <span class="op">*</span> (trials[<span class="dv">1</span>] <span class="op">-</span> trials[<span class="dv">0</span>]), P[k]</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> majority_accuracy(f):</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.maximum(f, <span class="dv">1</span> <span class="op">-</span> f)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"tools ready"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="task-1.-ground-states-along-two-cuts" class="level2">
+<h2 class="anchored" data-anchor-id="task-1.-ground-states-along-two-cuts">3. Task 1. Ground states along two cuts</h2>
+<p>Both cuts run along <span class="math inline">\(J_2\)</span> with the step <span class="math inline">\(0.025\)</span>. Cut A at <span class="math inline">\(h_z=1.25\)</span> has 41 points in <span class="math inline">\([0,1]\)</span>, cut B at <span class="math inline">\(h_z=0.35\)</span> has 25 points in <span class="math inline">\([0,0.6]\)</span>. At every point we need the ground state, <span class="math inline">\(E_0\)</span>, the gap <span class="math inline">\(E_1-E_0\)</span>, the magnetisation <span class="math inline">\(m_z=\frac1N\sum_k|\psi_k|^2\big(\sum_iz_i\big)_k\)</span>, where <span class="math inline">\((\sum_iz_i)_k\)</span> is the diagonal of <span class="math inline">\(\hat M_z\)</span>, and the half-chain entropy <span class="math inline">\(S\)</span> of qubits <span class="math inline">\(0,1,2\)</span> in bits.</p>
+<section id="task-1a" class="level3">
+<h3 class="anchored" data-anchor-id="task-1a">Task 1a</h3>
+<p>We define the two cuts as arrays of <span class="math inline">\(J_2\)</span> with <code>np.round(np.arange(0, 1.0 + 1e-9, 0.025), 3)</code>. The rounding removes values such as <code>0.15000000000000002</code>, so that comparisons like <code>J2 &lt;= 0.15</code> select the intended points. <code>reduced_dm</code> expects the state as a tensor, <code>psi.reshape((2,) * N)</code>, and at the Majumdar–Ghosh point <code>entropy_vn(reduced_dm(psi.reshape((2,) * N), [0, 1, 2]))</code> gives one bit. For every point we store the ground state as an array of shape (points, 64), <span class="math inline">\(E_0\)</span>, the gap, <span class="math inline">\(m_z\)</span> and the half-chain entropy, with <code>j1j2_hamiltonian</code>, <code>np.linalg.eigh</code>, <code>reduced_dm</code> and <code>entropy_vn</code>. The function <code>eigh</code> returns the eigenvalues in ascending order and the eigenvectors as columns. On cut A <span class="math inline">\(m_z\)</span> takes only the values <span class="math inline">\(\frac13\)</span> and <span class="math inline">\(0\)</span>, and on cut B only <span class="math inline">\(0\)</span>. The energy at <span class="math inline">\(J_2=0.5\)</span> on cut B equals <span class="math inline">\(-9\)</span> to numerical precision, since the field does not shift a state with <span class="math inline">\(M=0\)</span>. Compared with part 1 of this session, the data come from a Hamiltonian diagonalised as a matrix, in place of a Monte Carlo sampler.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 1a: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>On cut A the ground state jumps from <span class="math inline">\(M=1\)</span> to <span class="math inline">\(M=0\)</span> at a level crossing <span class="math inline">\(J_2^*\)</span>. Bisection on the sign of <span class="math inline">\(m_z-\frac16\)</span> between the last grid point with <span class="math inline">\(m_z=\frac13\)</span> and the first with <span class="math inline">\(m_z=0\)</span> finds it to <span class="math inline">\(10^{-6}\)</span>, one diagonalisation per step. The plots show <span class="math inline">\(m_z\)</span>, the gap and <span class="math inline">\(S\)</span> along both cuts.</p>
+</section>
+<section id="task-1b" class="level3">
+<h3 class="anchored" data-anchor-id="task-1b">Task 1b</h3>
+<p>We find <span class="math inline">\(J_2^*\)</span> by bisection to <span class="math inline">\(10^{-6}\)</span> and plot <span class="math inline">\(m_z\)</span>, the gap and <span class="math inline">\(S\)</span> along both cuts, with vertical lines at <span class="math inline">\(J_2^*\)</span>, <span class="math inline">\(0.2411\)</span> and <span class="math inline">\(0.5\)</span>. The crossing lies between <span class="math inline">\(0.65\)</span> and <span class="math inline">\(0.70\)</span>, and the gap on cut A closes only at <span class="math inline">\(J_2^*\)</span>.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 1b: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="task-2.-snapshots-from-the-born-rule" class="level2">
+<h2 class="anchored" data-anchor-id="task-2.-snapshots-from-the-born-rule">4. Task 2. Snapshots from the Born rule</h2>
+<p>A measurement of all qubits along <span class="math inline">\(z\)</span> returns a bit string <span class="math inline">\(\boldsymbol b=(b_0,\dots,b_{N-1})\)</span> with the probability <span class="math display">\[P(\boldsymbol b)=|\psi(\boldsymbol b)|^2 , \tag{3}\]</span> where <span class="math inline">\(\psi(\boldsymbol b)\)</span> is the amplitude of the basis state with flat index <span class="math inline">\(k=\sum_q b_q2^{N-1-q}\)</span> (qubit 0 is the leftmost bit). A snapshot is stored as <span class="math inline">\(z_q=1-2b_q=\pm1\)</span>, the eigenvalues of <span class="math inline">\(\hat Z_q\)</span>. Snapshots are independent draws, so no Markov chain is needed.</p>
+<p>Four constructs do the sampling and the checks, shown first on a state of two qubits. - <code>rng.choice(4, size=n, p=prob)</code> draws <code>n</code> indices from <span class="math inline">\(0,\dots,3\)</span> with the probabilities <code>prob</code>. - <code>k[:, None]</code> turns the indices into a column of shape (<span class="math inline">\(n\)</span>, 1). An operation with an array of shape (<span class="math inline">\(N\)</span>,) then acts on every pair and gives shape (<span class="math inline">\(n\)</span>, <span class="math inline">\(N\)</span>), so <code>(k[:, None] &gt;&gt; np.arange(N - 1, -1, -1)) &amp; 1</code> holds the bits of every index, the operator <code>&gt;&gt; s</code> shifting an integer by <span class="math inline">\(s\)</span> binary digits and <code>&amp; 1</code> keeping the last one. - <code>np.stack(list)</code> puts arrays of equal shape along a new first axis. - For snapshots <code>S</code> of shape (<span class="math inline">\(n\)</span>, <span class="math inline">\(N\)</span>), <code>S[:, :-1] * S[:, 1:]</code> multiplies every spin with its right neighbour, <span class="math inline">\(z_qz_{q+1}\)</span>.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>prob <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">0.5</span>])                 <span class="co"># Born probabilities of (|00&gt; + |11&gt;)/sqrt 2</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>).choice(<span class="dv">4</span>, size<span class="op">=</span><span class="dv">5</span>, p<span class="op">=</span>prob)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>bits_loop <span class="op">=</span> np.array([[(kk <span class="op">&gt;&gt;</span> (<span class="dv">1</span> <span class="op">-</span> q)) <span class="op">&amp;</span> <span class="dv">1</span> <span class="cf">for</span> q <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)] <span class="cf">for</span> kk <span class="kw">in</span> k])   <span class="co"># qubit 0 = most significant bit</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>bits <span class="op">=</span> (k[:, <span class="va">None</span>] <span class="op">&gt;&gt;</span> np.arange(<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)) <span class="op">&amp;</span> <span class="dv">1</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.array_equal(bits, bits_loop)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> bits</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"indices"</span>, k, <span class="st">"</span><span class="ch">\n</span><span class="st">snapshots z = 1 - 2b:</span><span class="ch">\n</span><span class="st">"</span>, S, <span class="st">"</span><span class="ch">\n</span><span class="st">z_0 z_1 of every snapshot:"</span>, (S[:, :<span class="op">-</span><span class="dv">1</span>] <span class="op">*</span> S[:, <span class="dv">1</span>:]).ravel())</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"np.stack of three snapshots of length 2 has shape"</span>, np.stack([S[<span class="dv">0</span>], S[<span class="dv">1</span>], S[<span class="dv">2</span>]]).shape)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<section id="task-2a" class="level3">
+<h3 class="anchored" data-anchor-id="task-2a">Task 2a</h3>
+<p>We write <code>sample_snapshots(psi, n, rng)</code>, which draws <code>n</code> indices from <span class="math inline">\(|\psi_k|^2\)</span> with <code>rng.choice</code>. It converts each index to its <span class="math inline">\(N\)</span> bits, with qubit 0 as the most significant bit, and returns <span class="math inline">\(z=1-2b\)</span> as an <code>int8</code> array of shape <code>(n, N)</code>. The expression <code>(k[:, None] &gt;&gt; np.arange(N - 1, -1, -1)) &amp; 1</code> gives the bits of every index. With <code>rng = np.random.default_rng(9)</code> and <code>N_TRAIN, N_TEST = 400, 100</code> we draw 400 training and 100 test snapshots at every point of both cuts. The arrays have the shapes (41, 400, 6) and (41, 100, 6) for cut A and (25, 400, 6) and (25, 100, 6) for cut B. Compared with part 1 of this session, snapshots are exact independent draws, with no burn-in, no autocorrelation and no need to split by chain.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 2a: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>Two checks of the sampler. Every snapshot must have <span class="math inline">\(\sum_qz_q=Nm_z\)</span>, because the ground state lies in one magnetisation sector. The sampled <span class="math inline">\(\langle z_qz_{q+1}\rangle\)</span> must agree with the exact <span class="math inline">\(\langle\psi|\hat Z_q\hat Z_{q+1}|\psi\rangle\)</span> within a few standard errors <span class="math inline">\(\sqrt{(1-\langle zz\rangle^2)/n}\)</span>, the error of a mean of <span class="math inline">\(n\)</span> values <span class="math inline">\(\pm1\)</span>, computed with the exact <span class="math inline">\(\langle zz\rangle\)</span> and the <span class="math inline">\(n=400\)</span> training snapshots. Near the Majumdar–Ghosh point the exact value on the bonds <span class="math inline">\((0,1)\)</span>, <span class="math inline">\((2,3)\)</span>, <span class="math inline">\((4,5)\)</span> is close to <span class="math inline">\(-1\)</span>, and fewer than one snapshot per point is expected to show <span class="math inline">\(z_qz_{q+1}=+1\)</span>. The Gaussian error is then too strict, so the limit adds the change of the mean caused by two snapshots, <span class="math inline">\(4/n\)</span>, to five standard errors.</p>
+</section>
+<section id="task-2b" class="level3">
+<h3 class="anchored" data-anchor-id="task-2b">Task 2b</h3>
+<p>We check the sampler on both cuts with two assertions. Every snapshot has <span class="math inline">\(\sum_qz_q=Nm_z\)</span>, and the sampled <span class="math inline">\(\langle z_qz_{q+1}\rangle\)</span> of the 400 training snapshots deviates from the exact value by less than <span class="math inline">\(5\sqrt{(1-\langle zz\rangle^2)/n}+4/n\)</span>, with the exact <span class="math inline">\(\langle zz\rangle\)</span>, at all 330 comparisons. The exact value is <span class="math inline">\(\sum_k|\psi_k|^2\,[\hat Z_q\hat Z_{q+1}]_{kk}\)</span>, with the diagonal of <code>site_op(Z, q, N) @ site_op(Z, q + 1, N)</code>. A wrong bit order mirrors the snapshots. The open chain is symmetric under reflection, so the ground states give mirrored snapshots with the same probabilities and no check on them can reveal the bit order. We therefore test it on the basis state with index <span class="math inline">\(k=1\)</span>, whose only snapshot must be <span class="math inline">\(z=(+1,+1,+1,+1,+1,-1)\)</span>, drawn with its own generator <code>np.random.default_rng(0)</code> so that the stream <code>rng</code> of the snapshots does not move.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 2b: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The snapshots as images, 40 per point at three points of each cut, one row per snapshot and one column per qubit (red <span class="math inline">\(+1\)</span>, blue <span class="math inline">\(-1\)</span>).</p>
+</section>
+<section id="task-2c" class="level3">
+<h3 class="anchored" data-anchor-id="task-2c">Task 2c</h3>
+<p>We show 40 training snapshots as an image, with snapshots as rows and qubits as columns, at <span class="math inline">\(J_2=0.1\)</span>, <span class="math inline">\(0.5\)</span>, <span class="math inline">\(0.8\)</span> on cut A and <span class="math inline">\(0\)</span>, <span class="math inline">\(0.25\)</span>, <span class="math inline">\(0.5\)</span> on cut B. At <span class="math inline">\(J_2=0.5\)</span> on cut B every pair <span class="math inline">\((0,1)\)</span>, <span class="math inline">\((2,3)\)</span>, <span class="math inline">\((4,5)\)</span> should be antiparallel, as the singlet product requires.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 2c: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="task-3.-the-confidence-method-on-cut-a" class="level2">
+<h2 class="anchored" data-anchor-id="task-3.-the-confidence-method-on-cut-a">5. Task 3. The confidence method on cut A</h2>
+<p>We label the training snapshots deep in the two regions of cut A, <span class="math inline">\(y=0\)</span> for <span class="math inline">\(J_2\le0.15\)</span> and <span class="math inline">\(y=1\)</span> for <span class="math inline">\(J_2\ge0.85\)</span>, and train three networks (seeds 0, 1, 2). At every point the test snapshots give <span class="math display">\[\langle p_1\rangle_{J_2},\qquad \langle\mathrm{conf}\rangle_{J_2}=\big\langle\max(p_0,p_1)\big\rangle_{J_2} , \tag{4}\]</span> and the estimates are the crossing <span class="math inline">\(\langle p_1\rangle=\frac12\)</span> and the point of lowest confidence.</p>
+<p>Before training we can predict the outcome. Every snapshot of a ground state in the sector <span class="math inline">\(M\)</span> has <span class="math inline">\(\sum_qz_q=2M\)</span>, so the two training windows (<span class="math inline">\(M=1\)</span> and <span class="math inline">\(M=0\)</span>) never share a snapshot. A network that separates them without error can give <span class="math inline">\(p_1\approx1\)</span> to every <span class="math inline">\(M=0\)</span> snapshot and <span class="math inline">\(p_1\approx0\)</span> to every <span class="math inline">\(M=1\)</span> snapshot, whatever <span class="math inline">\(J_2\)</span> is. We therefore predict a step, <span class="math display">\[\langle p_1\rangle_{J_2}^{\rm pred}=\begin{cases}0 &amp; m_z=\tfrac13\ (J_2&lt;J_2^*),\\ 1 &amp; m_z=0\ (J_2&gt;J_2^*),\end{cases}\]</span> with confidence close to one at every point, and the crossing in the grid interval that contains <span class="math inline">\(J_2^*\)</span>.</p>
+<section id="task-3a" class="level3">
+<h3 class="anchored" data-anchor-id="task-3a">Task 3a</h3>
+<p>Before training we predict <span class="math inline">\(\langle p_1\rangle(J_2)\)</span> on cut A from the sectors of Task 1 alone, as an array over the 41 points, together with the grid interval of its step. The prediction follows from the sectors of the two training windows and from whether a snapshot of one sector can coincide with a snapshot of the other. Compared with part 1 of this session, the conserved <span class="math inline">\(M\)</span> fixes the answer before training, while the Ising magnetisation varies continuously with <span class="math inline">\(T\)</span>.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 3a: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="task-3b" class="level3">
+<h3 class="anchored" data-anchor-id="task-3b">Task 3b</h3>
+<p>We write <code>confidence_method(cut, lo, hi, seeds=(0, 1, 2))</code>. It builds the training set from the snapshots with <span class="math inline">\(J_2\le\)</span> <code>lo</code> (label 0) and <span class="math inline">\(J_2\ge\)</span> <code>hi</code> (label 1) and trains one network per seed with <code>train_classifier</code>. After <code>predict_p1</code> on all test snapshots it returns <span class="math inline">\(\langle p_1\rangle\)</span> and <span class="math inline">\(\langle\mathrm{conf}\rangle\)</span> per seed and point, the crossings read with <code>crossing</code>, and the points of lowest confidence. We run it on cut A with <code>lo = 0.15</code> and <code>hi = 0.85</code> and print the largest deviation of <span class="math inline">\(\langle p_1\rangle\)</span>, averaged over the seeds, from the prediction of Task 3a. In the window of label 0 the average stays below 0.05 and in the window of label 1 above 0.95 for every seed.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 3b: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The trivial baseline. The two training windows differ in their magnetisation, <span class="math inline">\(\sum_qz_q=2\)</span> against <span class="math inline">\(0\)</span>. The rule “label 1 if <span class="math inline">\(\sum_qz_q=0\)</span>” uses nothing else. We plot the fraction of test snapshots it calls 1 with <span class="math inline">\(\langle p_1\rangle\)</span> and the confidence.</p>
+</section>
+<section id="task-3c" class="level3">
+<h3 class="anchored" data-anchor-id="task-3c">Task 3c</h3>
+<p>We compute the fraction of test snapshots with <span class="math inline">\(\sum_qz_q=0\)</span> at every point of cut A. One panel shows it with <span class="math inline">\(\langle p_1\rangle\)</span> of the three seeds, another the mean confidence, with the training windows shaded and <span class="math inline">\(J_2^*\)</span> marked. The comparison of the network with this rule shows what the network has learned.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 3c: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="task-4.-learning-by-confusion-on-cut-a" class="level2">
+<h2 class="anchored" data-anchor-id="task-4.-learning-by-confusion-on-cut-a">6. Task 4. Learning by confusion on cut A</h2>
+<p>The 40 trial points <span class="math inline">\(J_2'=0.0125,0.0375,\dots,0.9875\)</span> lie halfway between grid points. For each, all training snapshots get the label <span class="math inline">\(y=0\)</span> for <span class="math inline">\(J_2&lt;J_2'\)</span> and <span class="math inline">\(y=1\)</span> for <span class="math inline">\(J_2&gt;J_2'\)</span>. A fresh network is trained with seed 0, and its test accuracy is <span class="math display">\[P(J_2')=\frac1{n_{\rm test}}\sum_{a\in\rm test}\mathbf 1\big[(p_1(\boldsymbol z_a)&gt;\tfrac12)=y_a(J_2')\big] . \tag{5}\]</span> We plot <span class="math inline">\(P\)</span> with the V of the majority label and locate the middle peak.</p>
+<p>Before scanning we can predict the curve. The rule <span class="math inline">\(\sum_qz_q=0\)</span> of Task 3 separates the two sectors without error. At the trial point between the two grid points around <span class="math inline">\(J_2^*\)</span> the labels coincide with the sectors, so we predict the middle peak there with height <span class="math inline">\(1\)</span>. Suppose the snapshots inside one sector were indistinguishable. Away from the peak the accuracy would then follow the ideal W of part 1 of this session, equation (16), with <span class="math inline">\(T_c\to J_2^*\)</span> and minima halfway between <span class="math inline">\(J_2^*\)</span> and the ends.</p>
+<section id="task-4a" class="level3">
+<h3 class="anchored" data-anchor-id="task-4a">Task 4a</h3>
+<p>Before scanning we predict the position and the height of the middle peak from the rule of Task 3. We also predict the whole curve over the 40 trial points, assuming that snapshots within one sector cannot be told apart, so that every sector receives the majority label of its points. Compared with part 1 of this session, the two groups of the W argument are given by the sectors, so the ideal curve becomes a prediction to test.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 4a: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="task-4b" class="level3">
+<h3 class="anchored" data-anchor-id="task-4b">Task 4b</h3>
+<p>We write <code>confusion_scan(cut, seed=0, epochs=10)</code>, which returns the trial points and <span class="math inline">\(P(J_2')\)</span> of equation (5), with one fresh network per trial point and the same seed. Building the labels from <code>np.repeat(J2, N_TRAIN)</code> matches them to the flattened training set. We run it on cut A, which took 90 s in the stored solution, compute the V with <code>majority_accuracy</code> and the middle peak with <code>middle_peak</code>, and report the largest difference from the predicted curve. At the first and last trial point <span class="math inline">\(P\)</span> reaches at least the majority accuracy <span class="math inline">\(40/41\)</span>, up to 0.01.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 4b: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="task-5.-the-best-possible-classifier-from-the-born-probabilities" class="level2">
+<h2 class="anchored" data-anchor-id="task-5.-the-best-possible-classifier-from-the-born-probabilities">7. Task 5. The best possible classifier from the Born probabilities</h2>
+<p>For snapshots the best classifier for any labelling follows from the Born probabilities. With <span class="math inline">\(K\)</span> points along the cut and equal numbers of snapshots at each, a snapshot <span class="math inline">\(\boldsymbol b\)</span> comes from the label-0 side with the total probability <span class="math inline">\(P_0(\boldsymbol b)=\sum_{J_2&lt;J_2'}|\psi_{J_2}(\boldsymbol b)|^2\)</span> and from the label-1 side with <span class="math inline">\(P_1(\boldsymbol b)=\sum_{J_2&gt;J_2'}|\psi_{J_2}(\boldsymbol b)|^2\)</span>.</p>
+<p>Answering the label with the larger total probability gives the accuracy <span class="math display">\[P_{\rm opt}(J_2')=\frac1K\sum_{\boldsymbol b}\max\big(P_0(\boldsymbol b),P_1(\boldsymbol b)\big) , \tag{6}\]</span> and no classifier of single snapshots does better on average. It plays the role of the energy-only classifier of part 1 of this session, now exact, since there are only <span class="math inline">\(2^N=64\)</span> possible snapshots.</p>
+<section id="task-5" class="level3">
+<h3 class="anchored" data-anchor-id="task-5">Task 5</h3>
+<p>We write <code>optimal_accuracy(psi, J2, trials)</code> for equation (6) from the Born probabilities <code>psi**2</code> of shape (points, 64) and plot the V, <span class="math inline">\(P_{\rm opt}\)</span>, the prediction of Task 4a and the network together. The bound equals 1 at the trial point next to <span class="math inline">\(J_2^*\)</span> and the majority accuracy at the two ends, and the network exceeds it by no more than <span class="math inline">\(0.03\)</span>, the noise allowed by 100 test snapshots per point. Compared with part 1 of this session, the bound is exact, while the Ising bound used the energy and was estimated from samples.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 5: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="task-6.-cut-b-across-the-critical-and-the-dimerised-region" class="level2">
+<h2 class="anchored" data-anchor-id="task-6.-cut-b-across-the-critical-and-the-dimerised-region">8. Task 6. Cut B, across the critical and the dimerised region</h2>
+<p>We repeat Tasks 3 to 5 on cut B, with the confidence windows <span class="math inline">\(J_2\le0.1\)</span> (label 0) and <span class="math inline">\(J_2\ge0.45\)</span> (label 1). All snapshots of cut B lie in <span class="math inline">\(M=0\)</span>, so the magnetisation carries no information. The results are compared with the Kosterlitz–Thouless point <span class="math inline">\(0.2411\)</span> and the Majumdar–Ghosh point <span class="math inline">\(0.5\)</span>.</p>
+<section id="task-6" class="level3">
+<h3 class="anchored" data-anchor-id="task-6">Task 6</h3>
+<p>We run the functions of Tasks 3 to 5 on cut B with the confidence windows <code>lo = 0.10</code> and <code>hi = 0.45</code>. One panel shows the confidence curves, another the confusion accuracy, <span class="math inline">\(P_{\rm opt}\)</span> and the V, with lines at <span class="math inline">\(0.2411\)</span> and <span class="math inline">\(0.5\)</span>. We report the crossings, the points of lowest confidence, the largest excess of the network over <span class="math inline">\(P_{\rm opt}\)</span>, and whether <span class="math inline">\(P_{\rm opt}\)</span> has a local maximum between the ends. <span class="math inline">\(P_{\rm opt}\)</span> is never below the V, and the network exceeds <span class="math inline">\(P_{\rm opt}\)</span> by less than <span class="math inline">\(0.03\)</span>. Compared with part 1 of this session, the magnetisation is the same at every point, and <span class="math inline">\(P_{\rm opt}\)</span> decides whether the data contain a transition at all.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 6: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="task-7.-what-the-snapshots-can-see" class="level2">
+<h2 class="anchored" data-anchor-id="task-7.-what-the-snapshots-can-see">9. Task 7. What the snapshots can see</h2>
+<p>The snapshots carry <span class="math inline">\(|\psi(\boldsymbol b)|^2\)</span> and lose the signs of the amplitudes. Two overlaps between neighbouring ground states along a cut make this precise, the quantum fidelity and the fidelity of the Born distributions, <span class="math display">\[F_{\rm q}=|\langle\psi_j|\psi_{j+1}\rangle|,\qquad F_{\rm cl}=\sum_{\boldsymbol b}\sqrt{P_j(\boldsymbol b)P_{j+1}(\boldsymbol b)}\;\ge\;F_{\rm q} . \tag{7}\]</span> The inequality follows from <span class="math inline">\(|\sum_b\psi_j\psi_{j+1}|\le\sum_b|\psi_j||\psi_{j+1}|\)</span>. It is an equality when the signs of the two states agree on every basis state.</p>
+<p>Divided by the squared step <span class="math inline">\(\delta=0.025\)</span>, the two give the fidelity susceptibilities <span class="math display">\[\chi_{\rm q}=\frac{2(1-F_{\rm q})}{\delta^2},\qquad \chi_{\rm cl}=\frac{2(1-F_{\rm cl})}{\delta^2} , \tag{8}\]</span> which measure how fast the state and the snapshot distribution change with <span class="math inline">\(J_2\)</span>. A peak of <span class="math inline">\(\chi_{\rm q}\)</span> marks a fast change of the ground state, the usual finite-size signal of a transition. Where <span class="math inline">\(\chi_{\rm q}\)</span> exceeds <span class="math inline">\(\chi_{\rm cl}\)</span>, part of the change lies in the signs, invisible to snapshots.</p>
+<section id="task-7" class="level3">
+<h3 class="anchored" data-anchor-id="task-7">Task 7</h3>
+<p>For every pair of neighbouring points of both cuts we compute <span class="math inline">\(F_{\rm q}\)</span> and <span class="math inline">\(F_{\rm cl}\)</span> of equation (7) and the susceptibilities of equation (8). We plot <span class="math inline">\(\chi_{\rm q}\)</span> and <span class="math inline">\(\chi_{\rm cl}\)</span> against the midpoints on a logarithmic axis, with lines at <span class="math inline">\(J_2^*\)</span>, <span class="math inline">\(0.2411\)</span> and <span class="math inline">\(0.5\)</span>, and print where each and their ratio are largest. The ground states of <code>eigh</code> are real, so <span class="math inline">\(\langle\psi_j|\psi_{j+1}\rangle\)</span> is a dot product whose overall sign is arbitrary, and its absolute value enters. An assertion confirms <span class="math inline">\(\chi_{\rm q}\ge\chi_{\rm cl}\)</span> everywhere, and across the level crossing both fidelities vanish. Compared with part 1 of this session, a quantum state carries signs that a measurement along <span class="math inline">\(z\)</span> does not record.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 7: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="task-8.-lattice-size-and-seeds" class="level2">
+<h2 class="anchored" data-anchor-id="task-8.-lattice-size-and-seeds">10. Task 8. Lattice size and seeds</h2>
+<ol type="a">
+<li>Finite size. We compute <span class="math inline">\(P_{\rm opt}\)</span> on cut B for <span class="math inline">\(N=8\)</span>, a <span class="math inline">\(256\times256\)</span> Hamiltonian per point, and compare with <span class="math inline">\(N=6\)</span>. (b) Seeds. We repeat the confusion scan on cut A with seeds 1 and 2 and newly drawn snapshots, and compare the middle peaks.</li>
+</ol>
+<section id="task-8" class="level3">
+<h3 class="anchored" data-anchor-id="task-8">Task 8</h3>
+<p>We build <code>j1j2_parts(8)</code>, compute the ground states of <span class="math inline">\(N=8\)</span> along cut B, check that all have <span class="math inline">\(M=0\)</span>, and compute <span class="math inline">\(P_{\rm opt}\)</span>. We then repeat the confusion scan of cut A with the seeds 1 and 2 and new snapshots from <code>np.random.default_rng(101)</code> and <code>(102)</code>, keeping <code>N = 6</code> and <code>PARTS</code> unchanged, since Section 11 uses them. One panel shows <span class="math inline">\(P_{\rm opt}\)</span> for <span class="math inline">\(N=6\)</span> and <span class="math inline">\(N=8\)</span>, and the three middle peaks of cut A are printed. Compared with part 1 of this session, the size check uses the exact bound, free of training noise.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task 8: your code</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="the-ground-states-as-a-table-a-file-and-a-dataloader" class="level2">
+<h2 class="anchored" data-anchor-id="the-ground-states-as-a-table-a-file-and-a-dataloader">11. The ground states as a table, a file and a DataLoader</h2>
+<p>The tasks produced data, ground states along the cuts and snapshots, that the networks read. This section, which runs as it is, goes through the workflow that keeps such data in order, on a small example, the ground states on a coarse grid of the plane, <span class="math inline">\(J_2=0,0.1,\dots,1\)</span> and <span class="math inline">\(h_z=0.5,1,\dots,6\)</span>. A tidy table has one row per grid point and one column per scalar, here a running <code>sample_id</code>, <span class="math inline">\(J_2\)</span>, <span class="math inline">\(h_z\)</span>, <span class="math inline">\(E_0\)</span>, the gap <span class="math inline">\(E_1-E_0\)</span>, <span class="math inline">\(m_z\)</span> and the sector <span class="math inline">\(M=Nm_z/2\)</span>. The 64 amplitudes of each ground state stay in an array whose row <span class="math inline">\(k\)</span> belongs to <code>sample_id</code> <span class="math inline">\(k\)</span>.</p>
+<p>The tables are pandas <code>DataFrame</code>s, shown first on six made-up rows. - <code>pd.DataFrame(list_of_dicts)</code> makes one row per dictionary. - <code>df.groupby("M").agg(new=("column", "min"))</code> collects the rows with equal <span class="math inline">\(M\)</span> and computes one named result per group, the same numbers as a loop over the distinct values, here written as a dictionary comprehension <code>{key: value for ...}</code>. - <code>df[condition]</code> keeps the rows where a boolean column is <code>True</code>, and <code>pivot(index=..., columns=..., values=...)</code> turns the long table into a grid. - <code>groupby(...).sample(frac=0.5, random_state=rng)</code> draws a fraction of the rows of every group, <code>isin</code> tests membership, and <code>size().unstack()</code> counts the rows per pair of keys and moves the second key into columns. - <code>np.where(condition, a, b)</code> takes <code>a</code> where the condition holds and <code>b</code> elsewhere, and <code>df.assign(new=values)</code> returns the table with one more column. - A <code>with</code> block runs a setup when it starts and a cleanup when it ends, here the closing of a file, and <code>Path("data") / "name"</code> joins the pieces of a path. <code>Path.glob("pattern*")</code> lists the files whose names match, <code>.stat().st_size</code> gives the size of a file in bytes, and <code>pd.testing.assert_frame_equal</code> stops with an error if two tables differ in any entry or column type.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>toy <span class="op">=</span> pd.DataFrame([<span class="bu">dict</span>(M<span class="op">=</span><span class="dv">0</span>, hz<span class="op">=</span><span class="fl">0.5</span>), <span class="bu">dict</span>(M<span class="op">=</span><span class="dv">0</span>, hz<span class="op">=</span><span class="fl">1.0</span>), <span class="bu">dict</span>(M<span class="op">=</span><span class="dv">1</span>, hz<span class="op">=</span><span class="fl">1.5</span>), <span class="bu">dict</span>(M<span class="op">=</span><span class="dv">1</span>, hz<span class="op">=</span><span class="fl">2.0</span>), <span class="bu">dict</span>(M<span class="op">=</span><span class="dv">2</span>, hz<span class="op">=</span><span class="fl">3.5</span>), <span class="bu">dict</span>(M<span class="op">=</span><span class="dv">2</span>, hz<span class="op">=</span><span class="fl">4.0</span>)])</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>loop <span class="op">=</span> {M: toy[<span class="st">"hz"</span>][toy[<span class="st">"M"</span>] <span class="op">==</span> M].<span class="bu">min</span>() <span class="cf">for</span> M <span class="kw">in</span> <span class="bu">sorted</span>(<span class="bu">set</span>(toy[<span class="st">"M"</span>]))}          <span class="co"># dict comprehension</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>agg <span class="op">=</span> toy.groupby(<span class="st">"M"</span>).agg(hz_min<span class="op">=</span>(<span class="st">"hz"</span>, <span class="st">"min"</span>), points<span class="op">=</span>(<span class="st">"hz"</span>, <span class="st">"size"</span>))            <span class="co"># named aggregations</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">list</span>(agg[<span class="st">"hz_min"</span>]) <span class="op">==</span> <span class="bu">list</span>(loop.values())</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(agg, <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>, toy[toy[<span class="st">"hz"</span>] <span class="op">&gt;</span> <span class="fl">1.2</span>], <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>, toy.assign(J2<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>] <span class="op">*</span> <span class="dv">3</span>).pivot(index<span class="op">=</span><span class="st">"hz"</span>, columns<span class="op">=</span><span class="st">"J2"</span>, values<span class="op">=</span><span class="st">"M"</span>))</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>half <span class="op">=</span> toy.groupby(<span class="st">"M"</span>).sample(frac<span class="op">=</span><span class="fl">0.5</span>, random_state<span class="op">=</span>np.random.default_rng(<span class="dv">0</span>))     <span class="co"># one of the two rows of every M</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>toy[<span class="st">"split"</span>] <span class="op">=</span> np.where(toy.index.isin(half.index), <span class="st">"test"</span>, <span class="st">"train"</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy.groupby([<span class="st">"M"</span>, <span class="st">"split"</span>]).size().unstack(), <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>, Path(<span class="st">"data"</span>) <span class="op">/</span> <span class="st">"table.parquet"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The table of the coarse grid, one row per point, and the array of the ground states.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>dw_J2 <span class="op">=</span> np.<span class="bu">round</span>(np.arange(<span class="dv">0</span>, <span class="fl">1.0</span> <span class="op">+</span> <span class="fl">1e-9</span>, <span class="fl">0.1</span>), <span class="dv">3</span>)                  <span class="co"># 11 values</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>dw_hz <span class="op">=</span> np.<span class="bu">round</span>(np.arange(<span class="fl">0.5</span>, <span class="fl">6.0</span> <span class="op">+</span> <span class="fl">1e-9</span>, <span class="fl">0.5</span>), <span class="dv">3</span>)                <span class="co"># 12 values</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>dw_rows, dw_psi <span class="op">=</span> [], []</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> dw_j <span class="kw">in</span> dw_J2:</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> dw_h <span class="kw">in</span> dw_hz:</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>        dw_E, dw_V <span class="op">=</span> np.linalg.eigh(j1j2_hamiltonian(PARTS, dw_j, dw_h))</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>        dw_m <span class="op">=</span> np.<span class="bu">sum</span>(dw_V[:, <span class="dv">0</span>]<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> np.diag(PARTS[<span class="dv">2</span>])) <span class="op">/</span> N</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>        dw_rows.append(<span class="bu">dict</span>(sample_id<span class="op">=</span><span class="bu">len</span>(dw_rows), J2<span class="op">=</span>dw_j, hz<span class="op">=</span>dw_h, E0<span class="op">=</span>dw_E[<span class="dv">0</span>], gap<span class="op">=</span>dw_E[<span class="dv">1</span>] <span class="op">-</span> dw_E[<span class="dv">0</span>],</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>                            mz<span class="op">=</span><span class="bu">round</span>(<span class="bu">float</span>(dw_m), <span class="dv">12</span>), M<span class="op">=</span><span class="bu">int</span>(<span class="bu">round</span>(N <span class="op">*</span> dw_m <span class="op">/</span> <span class="dv">2</span>))))</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>        dw_psi.append(dw_V[:, <span class="dv">0</span>])</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>dw_df, dw_psi <span class="op">=</span> pd.DataFrame(dw_rows), np.array(dw_psi)</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"table:"</span>, dw_df.shape, <span class="st">"  states:"</span>, dw_psi.shape, dw_psi.dtype)</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dw_df.dtypes.to_string())</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>dw_df.head()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The rule is a table for scalars and an array file for tensors. The table goes to a Parquet file, which keeps every column type. The states go to a compressed <code>.npz</code> archive that also stores the <code>sample_id</code> column linking it to the table. Both are written to a <code>data/</code> folder in the working directory, read back, and compared with the originals.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>dw_dir <span class="op">=</span> Path(<span class="st">"data"</span>)<span class="op">;</span> dw_dir.mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>dw_df.to_parquet(dw_dir <span class="op">/</span> <span class="st">"j1j2_grid_table.parquet"</span>, index<span class="op">=</span><span class="va">False</span>)             <span class="co"># scalars: one row per grid point</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>np.savez_compressed(dw_dir <span class="op">/</span> <span class="st">"j1j2_grid_states.npz"</span>, sample_id<span class="op">=</span>dw_df[<span class="st">"sample_id"</span>].to_numpy(), psi<span class="op">=</span>dw_psi)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>dw_df2 <span class="op">=</span> pd.read_parquet(dw_dir <span class="op">/</span> <span class="st">"j1j2_grid_table.parquet"</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> np.load(dw_dir <span class="op">/</span> <span class="st">"j1j2_grid_states.npz"</span>) <span class="im">as</span> dw_z:</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    dw_ids2, dw_psi2 <span class="op">=</span> dw_z[<span class="st">"sample_id"</span>], dw_z[<span class="st">"psi"</span>]</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>pd.testing.assert_frame_equal(dw_df, dw_df2)                                 <span class="co"># the table survives the round trip exactly</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.array_equal(dw_ids2, dw_df2[<span class="st">"sample_id"</span>]) <span class="kw">and</span> np.array_equal(dw_psi2, dw_psi)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> dw_p <span class="kw">in</span> <span class="bu">sorted</span>(dw_dir.glob(<span class="st">"j1j2_grid_*"</span>)):</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>dw_p<span class="sc">}</span><span class="ss">   </span><span class="sc">{</span>dw_p<span class="sc">.</span>stat()<span class="sc">.</span>st_size <span class="op">/</span> <span class="fl">1e3</span><span class="sc">:.1f}</span><span class="ss"> kB"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>Grouping by sector checks the physics. Every <span class="math inline">\(M\)</span> must be an integer, and larger fields select larger <span class="math inline">\(M\)</span>. The fully polarised sector <span class="math inline">\(M=3\)</span> holds the single state <span class="math inline">\(|000000\rangle\)</span>, with an energy we know from equation (1). Five nearest-neighbour and four next-nearest-neighbour pairs, each with <span class="math inline">\(\hat{\boldsymbol\sigma}_i\cdot\hat{\boldsymbol\sigma}_j=+1\)</span> on parallel spins, give <span class="math inline">\(E_0=5J_1+4J_2-6h_z\)</span>. A filter selects these rows and tests the formula.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(N <span class="op">*</span> dw_df[<span class="st">"mz"</span>] <span class="op">/</span> <span class="dv">2</span>, dw_df[<span class="st">"M"</span>])                     <span class="co"># one sector per ground state</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dw_df.groupby(<span class="st">"M"</span>).agg(points<span class="op">=</span>(<span class="st">"sample_id"</span>, <span class="st">"size"</span>), hz_min<span class="op">=</span>(<span class="st">"hz"</span>, <span class="st">"min"</span>), hz_max<span class="op">=</span>(<span class="st">"hz"</span>, <span class="st">"max"</span>),</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>                             smallest_gap<span class="op">=</span>(<span class="st">"gap"</span>, <span class="st">"min"</span>)).<span class="bu">round</span>(<span class="dv">3</span>).to_string())</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>dw_pol <span class="op">=</span> dw_df[dw_df[<span class="st">"M"</span>] <span class="op">==</span> <span class="dv">3</span>]                                          <span class="co"># filter: the fully polarised rows</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> np.allclose(dw_pol[<span class="st">"E0"</span>], <span class="dv">5</span> <span class="op">*</span> J1 <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> dw_pol[<span class="st">"J2"</span>] <span class="op">-</span> <span class="dv">6</span> <span class="op">*</span> dw_pol[<span class="st">"hz"</span>])</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"E0 = 5 + 4 J2 - 6 h_z holds at all </span><span class="sc">{</span><span class="bu">len</span>(dw_pol)<span class="sc">}</span><span class="ss"> polarised points"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>A pivot table turns the long table into the grid, with <span class="math inline">\(h_z\)</span> as rows and <span class="math inline">\(J_2\)</span> as columns, ready for <code>imshow</code>. The map of <span class="math inline">\(M\)</span> shows the magnetisation plateaus, separated by level crossings whose fields depend on <span class="math inline">\(J_2\)</span>. The two cuts of the tasks are horizontal lines through this map.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>dw_map <span class="op">=</span> dw_df.pivot(index<span class="op">=</span><span class="st">"hz"</span>, columns<span class="op">=</span><span class="st">"J2"</span>, values<span class="op">=</span><span class="st">"M"</span>)             <span class="co"># (12 fields, 11 couplings)</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>dw_fig, dw_ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">5.5</span>, <span class="fl">3.6</span>))</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>dw_im <span class="op">=</span> dw_ax.imshow(dw_map.to_numpy(), origin<span class="op">=</span><span class="st">"lower"</span>, aspect<span class="op">=</span><span class="st">"auto"</span>, cmap<span class="op">=</span><span class="st">"viridis"</span>,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>                     extent<span class="op">=</span>(<span class="op">-</span><span class="fl">0.05</span>, <span class="fl">1.05</span>, <span class="fl">0.25</span>, <span class="fl">6.25</span>))</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> dw_h, dw_name <span class="kw">in</span> ((<span class="fl">1.25</span>, <span class="st">"cut A"</span>), (<span class="fl">0.35</span>, <span class="st">"cut B"</span>)):</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    dw_ax.axhline(dw_h, color<span class="op">=</span><span class="st">"white"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)<span class="op">;</span> dw_ax.text(<span class="fl">0.02</span>, dw_h <span class="op">+</span> <span class="fl">0.08</span>, dw_name, color<span class="op">=</span><span class="st">"white"</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>dw_ax.set_xlabel(<span class="st">"$J_2/J_1$"</span>)<span class="op">;</span> dw_ax.set_ylabel(<span class="st">"$h_z/J_1$"</span>)</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>dw_fig.colorbar(dw_im, label<span class="op">=</span><span class="st">"sector $M$"</span>, ticks<span class="op">=</span><span class="bu">range</span>(<span class="dv">4</span>))<span class="op">;</span> dw_fig.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>A network that learned from these states would need a test set covering the same physics as its training set. A stratified split holds out 20 % of the rows of every sector. It draws with its own generator, <code>np.random.default_rng(2026)</code>, so the random streams of the tasks stay untouched.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>dw_rng <span class="op">=</span> np.random.default_rng(<span class="dv">2026</span>)                                    <span class="co"># own generator, no other random stream is touched</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>dw_test_ids <span class="op">=</span> dw_df.groupby(<span class="st">"M"</span>).sample(frac<span class="op">=</span><span class="fl">0.2</span>, random_state<span class="op">=</span>dw_rng)[<span class="st">"sample_id"</span>]</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>dw_df[<span class="st">"split"</span>] <span class="op">=</span> np.where(dw_df[<span class="st">"sample_id"</span>].isin(dw_test_ids), <span class="st">"test"</span>, <span class="st">"train"</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(dw_df.groupby([<span class="st">"M"</span>, <span class="st">"split"</span>]).size().unstack(fill_value<span class="op">=</span><span class="dv">0</span>).to_string())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The last step joins the table and the array file. As an input we take the Born distribution <span class="math inline">\(P(\boldsymbol b)=|\psi(\boldsymbol b)|^2\)</span> over the 64 basis states, fetched by <code>sample_id</code>. It is the distribution that the snapshots of Task 2 sample, and the target is the sector <span class="math inline">\(M\)</span>. The inputs become a <code>float32</code> tensor of shape (points, 64), the targets an <code>int64</code> tensor, <code>TensorDataset</code> pairs them and <code>DataLoader</code> serves shuffled mini-batches, with its own generator, the construction that <code>train_classifier</code> uses for the snapshots of every task. No network is trained on this small example, which shows how the table, the array file and the loader fit together.</p>
+<div class="cell">
+<details open="">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>dw_train <span class="op">=</span> dw_df[dw_df[<span class="st">"split"</span>] <span class="op">==</span> <span class="st">"train"</span>]</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>dw_X <span class="op">=</span> torch.tensor(dw_psi2[dw_train[<span class="st">"sample_id"</span>].to_numpy()] <span class="op">**</span> <span class="dv">2</span>, dtype<span class="op">=</span>torch.float32)   <span class="co"># (points, 64)</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>dw_y <span class="op">=</span> torch.tensor(dw_train[<span class="st">"M"</span>].to_numpy(), dtype<span class="op">=</span>torch.int64)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>dw_loader <span class="op">=</span> DataLoader(TensorDataset(dw_X, dw_y), batch_size<span class="op">=</span><span class="dv">16</span>, shuffle<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>                       generator<span class="op">=</span>torch.Generator().manual_seed(<span class="dv">0</span>))      <span class="co"># own generator: the global torch stream is untouched</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>dw_xb, dw_yb <span class="op">=</span> <span class="bu">next</span>(<span class="bu">iter</span>(dw_loader))</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> torch.allclose(dw_xb.<span class="bu">sum</span>(<span class="dv">1</span>), torch.ones(<span class="bu">len</span>(dw_xb)), atol<span class="op">=</span><span class="fl">1e-5</span>)   <span class="co"># every input is a probability distribution</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"dataset:"</span>, <span class="bu">tuple</span>(dw_X.shape), dw_X.dtype, <span class="st">"  targets:"</span>, <span class="bu">tuple</span>(dw_y.shape), dw_y.dtype)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"one batch:"</span>, <span class="bu">tuple</span>(dw_xb.shape), <span class="st">"  sectors in it:"</span>, dw_yb.tolist())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  let localAlternateSentinel = 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    target: function(trigger) {
+      return trigger.previousElementSibling;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  const viewSource = window.document.getElementById('quarto-view-source') ||
+                     window.document.getElementById('quarto-code-tools-source');
+  if (viewSource) {
+    const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+    viewSource.addEventListener("click", function(e) {
+      if (sourceUrl) {
+        // rstudio viewer pane
+        if (/\bcapabilities=\b/.test(window.location)) {
+          window.open(sourceUrl);
+        } else {
+          window.location.href = sourceUrl;
+        }
+      } else {
+        const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+        modal.show();
+      }
+      return false;
+    });
+  }
+  function toggleCodeHandler(show) {
+    return function(e) {
+      const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+      for (let i=0; i<detailsSrc.length; i++) {
+        const details = detailsSrc[i].parentElement;
+        if (show) {
+          details.open = true;
+        } else {
+          details.removeAttribute("open");
+        }
+      }
+      const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+      const fromCls = show ? "hidden" : "unhidden";
+      const toCls = show ? "unhidden" : "hidden";
+      for (let i=0; i<cellCodeDivs.length; i++) {
+        const codeDiv = cellCodeDivs[i];
+        if (codeDiv.classList.contains(fromCls)) {
+          codeDiv.classList.remove(fromCls);
+          codeDiv.classList.add(toCls);
+        } 
+      }
+      return false;
+    }
+  }
+  const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+  if (hideAllCode) {
+    hideAllCode.addEventListener("click", toggleCodeHandler(false));
+  }
+  const showAllCode = window.document.getElementById("quarto-show-all-code");
+  if (showAllCode) {
+    showAllCode.addEventListener("click", toggleCodeHandler(true));
+  }
+  function tippyHover(el, contentFn) {
+    const config = {
+      allowHTML: true,
+      content: contentFn,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start'
+    };
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/hands-on-08/session-08-ising-confidence-confusion.html" class="pagination-link">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Hands-on session 4, part 1: Confidence and confusion on the Ising transition</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">© 2026 <a href="https://marcinplodzien.github.io/">Marcin Płodzień</a></div>   
+    <div class="nav-footer-right"><a href="https://marcinplodzien.github.io/">Homepage</a> · <a href="mailto:marcin.plodzien@uj.edu.pl">Email</a> · <a href="https://orcid.org/0000-0002-0835-1644">ORCID</a> · <a href="https://scholar.google.com/citations?user=eC9nCmgAAAAJ&amp;hl=en">Scholar</a> · <a href="https://github.com/MarcinPlodzien">GitHub</a></div>
+  </div>
+</footer>
+
+
+
+</body></html>

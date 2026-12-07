@@ -1,0 +1,91 @@
+---
+title: "Rules and grading"
+toc: true
+code-tools: false
+---
+
+[Rules and grading (PDF)](files/rules_and_grading.pdf){.btn .btn-outline-primary}
+
+## Choice of project
+
+The course ends with a project in which each of you answers one physical question with a neural network. The projects are listed on the Projects page of the course website. Each project is described in its own document with its physical motivation, the course notebooks it builds on, the formal objective, numbered tasks, the minimum result for a pass and at most two ideas for further work. You choose one project and announce your choice to the lecturer by e-mail before you start. Several students may choose the same project, since each of you works alone. The notebook and the report are written in English.
+
+## Individual work and the use of AI tools
+
+Each project is done individually. You may discuss physics and programming questions with other students, but the code, the figures and the text you submit must be your own work. Any discussion, library, publication or tool that shaped your solution is acknowledged, the libraries and the reused course code in the appendix on numerical methods of the report and the rest in its acknowledgments.
+
+You may use AI assistants, such as large language models, for code, text or analysis, provided that you declare clearly which parts were done with them. The report then contains a short section "Use of AI tools" before the bibliography, which names the tools and states for which parts they were used: which code cells, which paragraphs and which analyses. If you submit only the notebook, the same declaration goes into a markdown cell at the top of the notebook. Undeclared use counts as work that is not your own. Declared use is not penalised in itself. You remain responsible for the correctness of everything you submit.
+
+## Timeline
+
+A project is planned for about one week of work. The only deadline is **17 January 2027**, when the file request for submissions closes. The choice of project is announced to the lecturer by e-mail before the work starts, at the latest on 3 January 2027, which leaves two weeks for the project. The tasks of each project description follow the order of the work. The core tasks begin by reproducing a known result, from the course or from an exact solution, which shows that your code and your data are correct, and continue with the new part of the project. A box in the description states which tasks and criteria form the minimum result for a pass. The ideas for further work at the end of a description are not required for any grade.
+
+## What to submit
+
+You submit one ZIP archive through the Dropbox file request of the course,
+
+::: {.center}
+<https://www.dropbox.com/request/90qo9fisli2saj4i160l>,
+:::
+
+which needs no Dropbox account. The file request closes on **17 January 2027**, the final deadline for every project, so that a project chosen late must still be uploaded by that day. The archive and every file in it carry the same name, built from the two-digit project number, the surname and the first name, in capital letters and without Polish diacritics,
+
+::: {.center}
+`PROJECT_NN_SURNAME_NAME`,
+:::
+
+so that Jan Kowalski, working on Project 3, submits `PROJECT_03_KOWALSKI_JAN.zip` with the following contents.
+
+::: {.center}
+  ----------------------------------- ----------------------------------------------
+  `PROJECT_03_KOWALSKI_JAN.ipynb`     the executed notebook, always required
+  `PROJECT_03_KOWALSKI_JAN.pdf`       the report, for the grades 4.5 and 5.0
+  `PROJECT_03_KOWALSKI_JAN_report/`   the report sources (`.tex`, `.bib`, figures)
+  ----------------------------------- ----------------------------------------------
+:::
+
+A student who submits only the notebook uploads the archive with the notebook alone. Each project is submitted once and graded as submitted. There is no second submission and no revision after grading, so the notebook is checked against the minimum result of the description before the upload. The upload form asks for the name and the e-mail address of the student.
+
+1.  The notebook, which is always required. It is executed, with its outputs stored, and it runs from top to bottom on a CPU, on Colab or on a laptop, without manual steps. Long computations may load stored results, provided that the code that produced them is included and marked.
+
+2.  The report, which is required for the grades 4.5 and 5.0. It is a PDF of a short paper in the style of Physical Review A, written in the REVTeX template that you download from the Projects page, and four to six pages long including figures. It contains an abstract, an introduction, preliminaries, the methodology, the results, the conclusions, an appendix on numerical methods, the section on the use of AI tools when you used them, and a bibliography. The guidance text in each section of the template says what the section contains. Every number and figure of the report comes from the submitted notebook.
+
+## Use of course code
+
+You may reuse any code from the course notebooks, which is the intended starting point of every project. Mark each reused piece in the notebook with a comment that names the lecture and the lab, for example "the Metropolis sampler of Lab 010 in Lecture 5", and cite it in the same way in the appendix on numerical methods of the report. Public libraries such as NumPy, SciPy, scikit-learn, PyTorch, JAX and Flax may be used freely and are named, with their version, in the same appendix. The physical models, methods and data sets you use are cited to their original papers with a DOI.
+
+## Grading
+
+The minimum result stated in the box "Minimum for a pass" of the project description is required to pass, and the notebook must reproduce it. Table 1 gives the grade for what you submit.
+
+::: {#tab:grades}
+  What you submit                                                                                                          Grade
+  ----------------------------------------------------------------------------------------------------------------------- -------
+  Only the executed notebook, which reaches the minimum result of the project description and runs from top to bottom       4.0
+  The notebook and a report in the template that is incomplete or weak in its analysis or writing                           4.5
+  All core tasks done end to end in a very good notebook, and a very good report with a clear analysis and good writing     5.0
+
+  : **Table 1.** Grades.
+:::
+
+### What makes the notebook and the report worth 5.0
+
+-   The notebook explains each step in markdown before the code, and every figure is followed by a short analysis.
+
+-   The self-checks of the description run in the notebook and pass.
+
+-   The physics is correct.
+
+-   Every figure has labelled axes and a caption, and it is discussed in the text.
+
+-   The conclusions follow from the results.
+
+-   The report follows the sections of the template.
+
+-   The appendix on numerical methods allows another student to reproduce the results.
+
+-   The use of AI tools is declared.
+
+### What we check in the notebook
+
+We run the submitted notebook from top to bottom on a CPU. We check that it runs without errors and without manual steps, that every number and every figure of the report comes from one of its cells, and that the code reused from the course notebooks is marked.

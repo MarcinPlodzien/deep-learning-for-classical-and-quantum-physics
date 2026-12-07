@@ -1,0 +1,274 @@
+---
+title: "Project example: Discovering invariants with siamese networks"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lectures [6](../lectures/lecture-06.qmd) and [8](../lectures/lecture-08.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+
+[Problem statement (PDF)](files/example-siamese/example-siamese-description.pdf){.btn .btn-outline-primary} [Worked solution in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-siamese/example-siamese-notebook.ipynb){.btn .btn-outline-primary} [Download the worked notebook](files/example-siamese/example-siamese-notebook.ipynb){.btn .btn-outline-primary download="example-siamese-notebook.ipynb"}
+
+::: {.callout-important icon=false}
+## A solved example
+
+
+This problem is solved in full in the accompanying notebook, which contains the complete solution with its results. Read the problem and plan your own approach first, then follow the notebook.
+
+:::
+
+## 1 Introduction
+
+### 1.1 Conserved quantities from examples
+
+The energy of an isolated system, the angular momentum of a planet and the interval between two events in special relativity stay the same while everything else changes. Each of them follows from a symmetry of the laws of motion. A physicist who meets a new system looks for such conserved quantities first, because they confine the dynamics to a smaller set of states, called an orbit, and because their values label the orbits. Two states of a planet lie on the same orbit if and only if all its conserved quantities agree.
+
+A neural network can be asked to find a conserved quantity from examples alone. The network receives two observations, for example the position and velocity of a planet measured at two times, and decides whether they belong to the same trajectory. The energy and the angular momentum are never shown to it. Wetzel, Melko, Scott, Panju and Ganesh \[[1](#ref-wetzel2020)\] showed that a siamese network, a pair of identical networks that compare two inputs, solves this task by computing a conserved quantity at a single bottleneck neuron. The formula of this quantity can then be extracted from the trained network. For special relativity they obtained the spacetime interval, for the Kepler problem the angular momentum, and with the angular momentum held fixed the energy.
+
+### 1.2 Siamese neural networks
+
+Siamese networks were introduced to verify signatures \[[2](#ref-bromley1993)\] and later used to verify faces \[[3](#ref-chopra2005)\]. In both cases the task is to decide whether two inputs show the same object, a signature or a person, among infinitely many possible objects. A classifier with one output per person fails here, because the people to be compared are unknown when the network is trained. A siamese network learns a measure of similarity between two inputs, which applies equally to objects absent from the training set. In this project the objects are the orbits of a physical system, of which there are infinitely many, and two inputs are similar when they lie on the same orbit.
+
+#### 1.2.1 Orbits, invariants and pairs
+
+Let $\mathbf x\in\mathbb R^n$ be the observed state of a system, for instance $(x,p)$ for an oscillator. The dynamics, or a symmetry transformation, moves $\mathbf x$ along an orbit $\mathcal O(\mathbf x)$, the set of all states reachable from $\mathbf x$. Two states are equivalent, $\mathbf x\sim\mathbf x'$, when they lie on the same orbit. A function $I(\mathbf x)$ is an invariant, or conserved quantity, when it takes one value on each orbit, $$I(\mathbf x')=I(\mathbf x)\qquad\text{for all }\mathbf x'\in\mathcal O(\mathbf x).
+\tag{1}$$ The data come from $N_o$ orbits, each observed twice, at two random times or after two random transformations, which gives the observations $\mathbf x_i$ and $\mathbf x'_i$ of orbit $i$. These two observations form a positive pair, with label $y=0$ for the same orbit. A negative pair, with label $y=1$ for different orbits, combines the first observation of orbit $i$ with the second observation of orbit $\pi(i)$, where $\pi$ is a random permutation of the orbits, $$\text{positive pair }(\mathbf x_i,\mathbf x'_i),\ y=0,\qquad\text{negative pair }(\mathbf x_i,\mathbf x'_{\pi(i)}),\ y=1,\qquad i=1,\dots,N_o .
+\tag{2}$$ The data set thus contains $N=2N_o$ pairs, half of them positive, labelled as in Ref. \[[1](#ref-wetzel2020)\]. The permutation keeps the distribution of the second members the same in both classes, so the two classes cannot be told apart from one member alone. A random permutation has on average one fixed point, $\pi(i)=i$, whatever $N_o$, and each fixed point produces one pair that is labelled negative although its members share an orbit. Figure 2 shows positive and negative pairs for the oscillator of Section 1.3.1.
+
+![**Figure 1.** Siamese network with a one-neuron bottleneck, after Figs. 1 and 8 of Ref. \[[1](#ref-wetzel2020)\]. The two inputs $\mathbf x$ and $\mathbf x'$ pass through two copies of the same embedding network $f_{\boldsymbol\theta}$, with two hidden ReLU layers and one linear neuron, the bottleneck. The copies share all weights $\boldsymbol\theta$. The algebra layer forms the squared difference of the two bottleneck values, and the output neuron turns it into the probability $F$ that the inputs lie on different orbits. Only the output enters the loss.](figures/example-siamese/fig-1.png)
+
+#### 1.2.2 Architecture
+
+The network of Ref. \[[1](#ref-wetzel2020)\], sketched in Fig. 1, consists of an embedding network, an algebra layer and an output neuron.
+
+1.  The embedding network $f_{\boldsymbol\theta}$ maps one state in $\mathbb R^n$ to one real number. It has two hidden layers of $160$ ReLU units followed by a single linear neuron, $$f_{\boldsymbol\theta}(\mathbf x)=\boldsymbol w^{(3)}\cdot\mathrm{ReLU}\big(W^{(2)}\,\mathrm{ReLU}(W^{(1)}\boldsymbol z+\boldsymbol b^{(1)})+\boldsymbol b^{(2)}\big)+b^{(3)},\qquad \boldsymbol z=\frac{\mathbf x-\boldsymbol\mu}{\boldsymbol\sigma},
+    \tag{3}$$ where $\boldsymbol z$ is the input standardised component by component with the mean $\boldsymbol\mu$ and the standard deviation $\boldsymbol\sigma$ of all training states (a vector, written in bold to distinguish it from the sigmoid $\sigma$ below), and the weights $W^{(1)},W^{(2)},\boldsymbol w^{(3)}$ and biases $\boldsymbol b^{(1)},\boldsymbol b^{(2)},b^{(3)}$ form $\boldsymbol\theta$. The last neuron is the bottleneck, and its value $f_{\boldsymbol\theta}(\mathbf x)$ is called the intermediate output in Ref. \[[1](#ref-wetzel2020)\]. All information used to compare two states passes through this one number.
+
+2.  The algebra layer has no parameters. It receives the two bottleneck values of a pair and computes their squared difference $$d^2=\big(f_{\boldsymbol\theta}(\mathbf x)-f_{\boldsymbol\theta}(\mathbf x')\big)^2 .
+    \tag{4}$$
+
+3.  The output neuron turns $d^2$ into a probability with one weight $w$ and one bias $b$, $$F(\mathbf x,\mathbf x')=\sigma(u),\qquad u=w\,d^2+b,\qquad \sigma(u)=\frac1{1+e^{-u}},
+    \tag{5}$$ where $\sigma$ is the logistic sigmoid and its argument $u$ is called the logit.
+
+The input of the siamese network is a pair of states, and its output $F\in(0,1)$ is the probability that the two states lie on different orbits. The trainable parameters are $\boldsymbol\theta$, $w$ and $b$. The pair is classified as different when $F>1/2$, that is $u>0$, which for $w>0$ and $b<0$ means $$\big|f_{\boldsymbol\theta}(\mathbf x)-f_{\boldsymbol\theta}(\mathbf x')\big|>\tau,\qquad \tau=\sqrt{-b/w}.
+\tag{6}$$ The trained network therefore declares two states equivalent when their bottleneck values agree within the tolerance $\tau$.
+
+#### 1.2.3 Shared weights
+
+The two copies of $f_{\boldsymbol\theta}$ in Fig. 1 are one network evaluated twice, so every weight appears in both branches with the same value. Shared weights give $F(\mathbf x,\mathbf x')=F(\mathbf x',\mathbf x)$ for every value of the parameters, as required by the symmetry of the equivalence $\mathbf x\sim\mathbf x'$. The difference (4) is meaningful only when both numbers measure the same property of a state. Two separate networks could assign the value $1$ to an orbit in the first branch and $5$ in the second. Sharing also makes the bottleneck value a property of a single state, which can be evaluated, plotted and interpreted on its own after training.
+
+#### 1.2.4 Loss
+
+The network is trained with the binary cross-entropy between the output $F_i=F(\mathbf x_i,\mathbf x'_i)$ and the label $y_i$, averaged over the $N$ training pairs, $$\mathcal L(\boldsymbol\theta,w,b)=-\frac1N\sum_{i=1}^N\Big[y_i\ln F_i+(1-y_i)\ln(1-F_i)\Big].
+\tag{7}$$ The loss of a single pair, $\ell$, is the term in the square bracket with a minus sign, $$\ell=\ln\big(1+e^{u}\big)\quad\text{for }y=0,\qquad \ell=\ln\big(1+e^{-u}\big)\quad\text{for }y=1 .
+\tag{8}$$ A positive pair has a small loss when $d^2$ is small compared with $\tau^2$, and a negative pair when $d^2$ is large compared with $\tau^2$. Minimising $\mathcal L$ therefore pulls the bottleneck values of the two members of a positive pair together and pushes those of a negative pair apart. In the code the logit $u$ is passed to `torch.nn.BCEWithLogitsLoss`, which evaluates equation (8) and stays finite when $F$ saturates.
+
+The derivative of $\ell$ with respect to the logit is $F-y$ for both kinds of pairs, and the chain rule through equations (4) and (5) gives $$\frac{\partial\ell}{\partial\boldsymbol\theta}=(F-y)\,w\,2d\left[\frac{\partial f_{\boldsymbol\theta}(\mathbf x)}{\partial\boldsymbol\theta}-\frac{\partial f_{\boldsymbol\theta}(\mathbf x')}{\partial\boldsymbol\theta}\right],\qquad d=f_{\boldsymbol\theta}(\mathbf x)-f_{\boldsymbol\theta}(\mathbf x'),
+\tag{9}$$ so each shared weight collects one contribution from each branch, with opposite signs. In PyTorch the same module is called twice, and automatic differentiation adds the two contributions.
+
+![**Figure 2.** Phase plane of the oscillator $H=p^2/2+2x^2$. The ellipses are the energy shells $E=\tfrac12,1,2$. The states $\mathbf x_a$ and $\mathbf x_b$ form a positive pair on the shell $E=2$, and $\mathbf x_a$ and $\mathbf x_c$ form a negative pair. The dashed diamond is the level line $f=2$ of the toy network of Section 1.2.5. It passes through $\mathbf x_d$, which lies on the shell $E=1$.](figures/example-siamese/fig-2.png)
+
+#### 1.2.5 Example of a forward pass
+
+We take the oscillator $H=p^2/2+2x^2$ of Fig. 2 and a toy embedding network with one hidden layer of four ReLU units, $$W^{(1)}=\begin{pmatrix}1&0\\-1&0\\0&1\\0&-1\end{pmatrix},\quad \boldsymbol b^{(1)}=\boldsymbol 0,\quad \boldsymbol w^{(2)}=(2,2,1,1),\quad b^{(2)}=0,\quad w=4,\quad b=-2,
+\tag{10}$$ acting directly on $\mathbf x=(x,p)$ without standardisation. Here $\boldsymbol w^{(2)}$ and $b^{(2)}$ belong to the bottleneck neuron, and $w$ and $b$ to the output neuron of equation (5). The hidden layer computes $\mathrm{ReLU}(\pm x)$ and $\mathrm{ReLU}(\pm p)$, and because $\mathrm{ReLU}(v)+\mathrm{ReLU}(-v)=|v|$ the bottleneck value is $$f(x,p)=2|x|+|p| .
+\tag{11}$$ The four states of Fig. 2 give $$\begin{array}{lcccc}
+\hline
+\text{state} & \mathbf x& E & \text{hidden layer} & f\\
+\hline
+\mathbf x_a & (1,0) & 2 & (1,0,0,0) & 2\\
+\mathbf x_b & (0,2) & 2 & (0,0,2,0) & 2\\
+\mathbf x_c & (\tfrac12,0) & \tfrac12 & (\tfrac12,0,0,0) & 1\\
+\mathbf x_d & (\tfrac12,1) & 1 & (\tfrac12,0,1,0) & 2\\
+\hline
+\end{array}$$ The positive pair $(\mathbf x_a,\mathbf x_b)$ has $d^2=0$ and $u=-2$, so $F=\sigma(-2)=0.119$ and $\ell=0.127$, and the network correctly assigns the two states to one orbit. The negative pair $(\mathbf x_a,\mathbf x_c)$ has $d^2=1$ and $u=2$, so $F=0.881$ and $\ell=0.127$, which is also correct. The negative pair $(\mathbf x_a,\mathbf x_d)$ has $d^2=0$ and $F=0.119$, so the network wrongly assigns the two states to one orbit, with the large loss $\ell=2.13$. The error comes from the shape of the level line $f=2$ in Fig. 2, a diamond that touches the shell $E=2$ only at four points and crosses other shells elsewhere. Training lowers the loss by deforming the level lines of $f$ until each of them follows one energy shell.
+
+#### 1.2.6 Interpretation of the bottleneck
+
+The loss is low when $d^2$ is small for every positive pair and large for every negative pair. The two members of a positive pair are observations of one orbit at random times. The squared difference $d^2$ can therefore vanish for all positive pairs only when the bottleneck takes the same value at all states of an orbit. By equation (1) such a function is an invariant. For the oscillator the orbits are the energy shells, so the bottleneck is then a function of the energy alone, $$f_{\boldsymbol\theta}(\mathbf x)=h\big(E(\mathbf x)\big),
+\tag{12}$$ with a function $h$ that the training chooses. The negative pairs constrain $h$. If $h$ took the same value on two different shells, every negative pair between them would have $d^2=0$ and be misclassified. The function $h$ therefore takes each value once, and a continuous function with this property is strictly monotonic. When the orbits are labelled by several conserved quantities, as in the Kepler problem, one neuron can carry one function of them, and the loss does not single out any of them. Because $h$ is unknown, the trained bottleneck is examined with the following three tools.
+
+**Rank correlation.** For a candidate invariant $I$ evaluated at $J$ test states $\mathbf x_j$, the Spearman coefficient \[[5](#ref-spearman1904)\] is the correlation coefficient of the ranks, $$\rho_S=\frac{\sum_{j}(R_j-\bar R)(Q_j-\bar Q)}{\sqrt{\sum_j(R_j-\bar R)^2\sum_j(Q_j-\bar Q)^2}},
+\tag{13}$$ where $R_j$ is the position of $f_{\boldsymbol\theta}(\mathbf x_j)$ in the sorted list of all $J$ bottleneck values, $Q_j$ the position of $I(\mathbf x_j)$ in its sorted list, and bars denote means. It equals $\pm1$ if and only if $f$ is a strictly monotonic function of $I$ on the sample, whatever the shape of $h$ (`scipy.stats.spearmanr`). The scatter plot of $f$ against $I$ always accompanies the coefficient.
+
+**Polynomial regression.** To find a formula without a candidate, Ref. \[[1](#ref-wetzel2020)\] fits the bottleneck values with a polynomial in the input coordinates. For degree $k$ the features $\phi_m(\mathbf x)$ are all monomials $x_1^{a_1}\cdots x_n^{a_n}$ with $1\le a_1+\dots+a_n\le k$, and ridge regression \[[6](#ref-hoerl1970)\] finds $$\hat f(\mathbf x)=c_0+\sum_mc_m\phi_m(\mathbf x),\qquad \boldsymbol c=\arg\min_{\boldsymbol c}\sum_j\big(f_{\boldsymbol\theta}(\mathbf x_j)-\hat f(\mathbf x_j)\big)^2+\alpha\sum_mc_m^2 ,
+\tag{14}$$ with a small penalty $\alpha$ that only stabilises the fit (`PolynomialFeatures` and `Ridge` of scikit-learn). The quality of the fit is the coefficient of determination $$R^2=1-\frac{\sum_j\big(f_{\boldsymbol\theta}(\mathbf x_j)-\hat f(\mathbf x_j)\big)^2}{\sum_j\big(f_{\boldsymbol\theta}(\mathbf x_j)-\bar f\big)^2},
+\tag{15}$$ which is $1$ for a perfect fit and $0$ for a fit no better than the mean $\bar f$. The degree $k$ is increased from $1$ to $4$, as in Tables I to V of Ref. \[[1](#ref-wetzel2020)\], and the lowest degree at which $R^2$ stops growing is taken. The coefficients of that fit, divided by the largest one, are compared with the formula of a known invariant. The fit returns the formula of $I$ itself only for a linear $h$, or when the distribution of the data shares the symmetry of $I$. The scatter plot of $f$ against $I$ shows how curved $h$ is. When the invariant contains a function that is not a polynomial, such as $1/r$, that function is added as an extra input feature.
+
+**Constancy along orbits.** A function correlated with an invariant need not be invariant itself. A direct test generates $K$ orbits, evaluates the bottleneck at $M$ states $\mathbf x_{kj}$ of each orbit $k$, and compares the variance along an orbit with the variance over all states, $$\eta=\frac{\frac1K\sum_k\frac1M\sum_j\big(f_{kj}-\bar f_k\big)^2}{\frac1{KM}\sum_{k,j}\big(f_{kj}-\bar f\big)^2},\qquad f_{kj}=f_{\boldsymbol\theta}(\mathbf x_{kj}),
+\tag{16}$$ where $\bar f_k$ is the mean over orbit $k$ and $\bar f$ the mean over all states. A conserved quantity has $\eta=0$, and a quantity that varies along an orbit as much as between orbits has $\eta\approx1$. We call $\eta$ the invariance ratio. The $K$ orbits are always drawn from the same distribution as the training orbits of the network under test, unless a task states otherwise.
+
+### 1.3 Three physical systems
+
+#### 1.3.1 The harmonic oscillator
+
+A particle of mass $m$ in the potential $m\omega^2x^2/2$, with the angular frequency $\omega$, has the Hamiltonian and the solution $$H=\frac{p^2}{2m}+\frac{m\omega^2x^2}2,\qquad x(t)=x_0\cos\phi,\quad p(t)=-m\omega x_0\sin\phi,\qquad \phi=\omega t+\phi_0,\quad x_0=\sqrt{\frac{2E}{m\omega^2}},
+\tag{17}$$ where $x_0$ is the amplitude, $\phi$ the phase and $\phi_0$ its initial value. Every orbit is an energy shell, the ellipse $H(x,p)=E$ with semi-axes $x_0$ along $x$ and $\sqrt{2mE}$ along $p$. We use $m=1$ and $\omega=2$, so $H=p^2/2+2x^2$. The shells are then ellipses with axis ratio two, on which the squared distance $x^2+p^2$ from the origin is not constant. An observation of an orbit at a random time is the state (17) at a phase $\phi$ drawn uniformly from $[0,2\pi)$. The oscillator does not appear in Ref. \[[1](#ref-wetzel2020)\]. It serves here as the test case with an invariant known in advance.
+
+#### 1.3.2 The Kepler problem
+
+A planet of mass $m$ moves in the plane around a fixed sun in the potential $-k/r$, with $k=GMm$ and $r=\sqrt{x^2+y^2}$. We set $m=k=1$, as in Ref. \[[1](#ref-wetzel2020)\], and observe the state $\mathbf x=(x,y,v_x,v_y)$. Hamilton's equations are $$H=\frac{v_x^2+v_y^2}2-\frac1r,\qquad \dot x=v_x,\quad\dot y=v_y,\quad \dot v_x=-\frac x{r^3},\quad \dot v_y=-\frac y{r^3}.
+\tag{18}$$ The motion conserves the energy $E=H$ and the angular momentum $L$, and because the force falls off as $1/r^2$ it also conserves the Laplace--Runge--Lenz vector $\mathbf A$ \[[4](#ref-goldstein1975)\], $$E=\frac{v_x^2+v_y^2}2-\frac1r,\qquad L=xv_y-yv_x,\qquad \mathbf A=\Big(v_yL-\frac xr,\ -v_xL-\frac yr\Big),\qquad |\mathbf A|^2=1+2EL^2 .
+\tag{19}$$ The vector $\mathbf A$ points from the sun to the pericentre, the closest point of the orbit, and its length is the eccentricity $e$. A bound orbit ($E<0$) is the ellipse $$r(\varphi)=\frac{L^2}{1+e\cos(\varphi-\varphi_p)},\qquad a=\frac{L^2}{1-e^2},\qquad T=2\pi a^{3/2},
+\tag{20}$$ where $\varphi$ is the polar angle of the planet, $\varphi_p$ the polar angle of the pericentre, $a$ the semi-major axis and $T$ the period. The orbit is fixed by three numbers, for example $(L,e,\varphi_p)$, and the last relation of equation (19) leaves three independent conserved quantities among $E$, $L$, $A_x$ and $A_y$.
+
+The notebook places each planet at its pericentre, at the distance $r_p=L^2/(1+e)$, and integrates equation (18) for all orbits at once with velocity Verlet \[[7](#ref-swope1982)\], $$\mathbf v_{n+1/2}=\mathbf v_n+\tfrac{\Delta t}2\,\mathbf a(\mathbf r_n),\qquad \mathbf r_{n+1}=\mathbf r_n+\Delta t\,\mathbf v_{n+1/2},\qquad \mathbf v_{n+1}=\mathbf v_{n+1/2}+\tfrac{\Delta t}2\,\mathbf a(\mathbf r_{n+1}),
+\tag{21}$$ with the acceleration $\mathbf a(\mathbf r)=-\mathbf r/r^3$ and the time step $\Delta t=4\times10^{-3}$, and records each orbit at two times drawn uniformly over one period. Three data sets are used. In the free set $|L|$ is uniform in $[0.6,1.2]$ with a random sign and $\varphi_p$ is uniform in $[0,2\pi)$. In the two sets with fixed angular momentum $L=1$, and the pericentre either lies on the positive $x$ axis for every orbit, $\varphi_p=0$, or has a uniform random direction. The eccentricity is uniform in $[0,0.6]$ in all three.
+
+#### 1.3.3 Special relativity
+
+An event is a point $\mathbf x=(t,x,y,z)$ of spacetime, in units with $c=1$. Two observers in uniform relative motion describe the same event by coordinates related by a Lorentz transformation, $\mathbf x'=\Lambda\mathbf x$, which preserves the spacetime interval $$s^2=-t^2+x^2+y^2+z^2=\mathbf x^{\mathsf T}g\,\mathbf x,\qquad g=\mathrm{diag}(-1,1,1,1),\qquad \Lambda^{\mathsf T}g\Lambda=g ,
+\tag{22}$$ where $g$ is the Minkowski metric. Following Appendix A of Ref. \[[1](#ref-wetzel2020)\], a random Lorentz transformation is a rotation, a boost along $x$ and a second rotation, $$\Lambda=D_1\Lambda_x(\zeta)D_2,\qquad \Lambda_x(\zeta)=\begin{pmatrix}\cosh\zeta&-\sinh\zeta&0&0\\-\sinh\zeta&\cosh\zeta&0&0\\0&0&1&0\\0&0&0&1\end{pmatrix},\qquad D=\begin{pmatrix}1&0\\0&\mathcal R\end{pmatrix},
+\tag{23}$$ where $D_1$ and $D_2$ have the form $D$ with independent random $3\times3$ rotation matrices $\mathcal R$ of determinant one. The parameter $\zeta$ is the rapidity, related to the velocity $\beta$ of the second observer and to the Lorentz factor $\gamma$ by $\beta=\tanh\zeta$ and $\gamma=\cosh\zeta$. The notebook draws events with independent standard Gaussian coordinates, rotations uniformly from the rotation group and $\zeta$ uniformly in $[0,\zeta_{\max}]$ with $\zeta_{\max}=1$.
+
+Rotations and boosts generate the proper orthochronous Lorentz group, which contains neither reflections of space nor the reversal of time. An orbit is the set of all descriptions of one event by all observers connected by this group, and the positive pair is $(\mathbf x,\Lambda\mathbf x)$. For a spacelike event, $s^2>0$, the orbit is the whole one-sheeted hyperboloid of that interval, so $s^2$ labels it completely. For a timelike event, $s^2<0$, the hyperboloid has two sheets, $t>0$ and $t<0$, which the group does not connect, so the sign of $t$ is a second invariant there.
+
+### 1.4 Criteria
+
+The accuracy is the fraction of test pairs, from orbits not used in training, with the correct decision, $F>1/2$ for $y=1$ and $F<1/2$ for $y=0$. The physics result is the identification of the bottleneck with a conserved quantity $I$, which is established for a system when the following four conditions hold.
+
+(i) The test accuracy lies well above the chance level $1/2$, and the training and validation curves agree.
+
+(ii) The bottleneck is a monotonic function of $I$ on fresh states, $|\rho_S(f,I)|\ge0.99$, as the scatter plot of $f$ against $I$ confirms.
+
+(iii) The regression (14) reaches $R^2\ge0.95$ on test states at the identified degree, and its leading coefficients give the formula of $I$. For the oscillator the ratio of the coefficients of $x^2$ and $p^2$ lies between $3.8$ and $4.2$, around the value $m^2\omega^2=4$.
+
+(iv) The invariance ratio (16) satisfies $\eta\le0.01$.
+
+### 1.5 Literature
+
+The results of Ref. \[[1](#ref-wetzel2020)\] for special relativity, the Kepler problem and electromagnetic fields were obtained with the architecture of Section 1.2.2 and the regression of Section 1.2.6. The Kepler problem has a third conserved quantity, the Laplace--Runge--Lenz vector \[[4](#ref-goldstein1975)\], and Ref. \[[1](#ref-wetzel2020)\] leaves open whether a siamese network can find it. The test of constancy along whole orbits, equation (16), is added here to the analysis of that work. The embedding network is a fully connected ReLU network trained with Adam \[[8](#ref-adam)\]. Adam is a variant of gradient descent that rescales the step of every parameter by running averages of its past gradients and of their squares.
+
+## 2 Tasks
+
+We train a siamese network on pairs of states labelled by their orbits. The rank correlation (13), the regression (14) and the invariance ratio (16) then determine which conserved quantity its bottleneck has learned. Tasks 1 to 6 use the harmonic oscillator. The results of Ref. \[[1](#ref-wetzel2020)\] are then reproduced for the Kepler problem (Tasks 7 to 9) or for special relativity (Task 10), with the items listed in Table 1.
+
+The accompanying solution notebook contains the data generators of all systems, the pair construction, the training loop and the regression tools, followed by the forward pass, the invariance ratio, every training and every analysis of the tasks below. One training takes between ten seconds and one minute on a CPU with two threads.
+
+  Item of Ref. \[[1](#ref-wetzel2020)\]       Content                                               Task
+  ------------------------------------------- ----------------------------------------------------- ----------------
+  Figs. 1 and 8                               architecture of the siamese network                   1
+  Fig. 9                                      loss and accuracy during training                     every training
+  Fig. 4(a), (b), Table II, Eq. (8)           Kepler problem, bottleneck against $L$ and $E$        8
+  Fig. 5, Table III, Eq. (9)                  Kepler problem at fixed $L$, bottleneck against $E$   9
+  Fig. 3, Table I, Eq. (5)                    special relativity, bottleneck against $s^2$          10
+  end of Sec. III A                           training at a fixed interval                          10
+  Figs. 6, 7, Tables IV, V, Eqs. (12), (13)   electromagnetic fields                                further work
+
+  : **Table 1.** Items of Ref. \[[1](#ref-wetzel2020)\] reproduced in the project.
+
+### Task 1. Forward pass of a toy network
+
+Every later result is extracted from this network, so it is first checked on numbers known in advance. `Siamese.forward` implements equations (3) to (5), with the one module `self.f` called on both members and the logit $u$ returned as a tensor of shape `(batch,)`. Load the toy weights (10) into a network with one hidden layer of four units.
+
+Compute $f$ of both members, $d^2$, $F$ and $\ell$ for the pairs $(\mathbf x_a,\mathbf x_b)$, $(\mathbf x_a,\mathbf x_c)$ and $(\mathbf x_a,\mathbf x_d)$, and compare them with the table and the three losses of Section 1.2.5. For a random pair and `Siamese(2, width=8)`, compare the gradient of the loss with respect to the first-layer weights from `torch.autograd.grad` with equation (9) evaluated from two separate passes through `self.f`. The two gradients agree to the rounding of single-precision numbers. Count the trainable parameters of `Siamese(2)`.
+
+Explain how the parameter count and the symmetry $F(\mathbf x,\mathbf x')=F(\mathbf x',\mathbf x)$ would change with separate weights in the two branches. Explain why a negative pair with $d=0$ sends no gradient to $\boldsymbol\theta$ in equation (9), and why training proceeds all the same.
+
+### Task 2. Pairs of oscillator states
+
+All later tasks build their pairs with the same functions, which are checked here on a known invariant. Generate $20\,000$ orbits for training and $5000$ test orbits with `oscillator_data`, with $E$ uniform in $[0.1,2]$ and two uniform phases per orbit. Set aside $20\%$ of these orbits as validation orbits, fit one `Standardiser` on the states of the remaining training orbits, and build the pairs (2) with `make_pairs` separately for the training, validation and test orbits, so that no state is shared between the three sets.
+
+Plot a few positive and negative pairs in the phase plane over the energy shells, as in Fig. 2. Both members of every positive pair have the same energy to numerical precision, and half of the labels equal one. Both members of a pair are standardised with the same $\boldsymbol\mu$ and $\boldsymbol\sigma$, so that the two copies of the network receive states in the same units.
+
+Explain why the negative pairs are built from the same observations as the positive ones, and what the network could exploit if the second members of the negative pairs came from a different distribution.
+
+### Task 3. Training
+
+The networks trained here are interpreted in Task 4, and their training curves show whether the accuracies quoted later can be trusted. Train `Siamese(2)` with `train_siamese` for $30$ epochs with three different random seeds, using Adam at learning rate $10^{-3}$ and batches of $256$ pairs. Record $w$, $b$ and the tolerance $\tau$ of equation (6) for each seed.
+
+Plot the training and validation loss and accuracy against the epoch, the analogue of Fig. 9 of Ref. \[[1](#ref-wetzel2020)\]. The test pairs take no part in the training and are evaluated once, after it has ended. Compare the test accuracies with two threshold classifiers from `threshold_accuracy`, which fits a threshold on the training pairs. The naive classifier uses the distance $|\boldsymbol z-\boldsymbol z'|$ of the standardised states, and the oracle uses $|E(\mathbf x)-E(\mathbf x')|$. Binomial errors come from `binom_err`.
+
+The final training and validation accuracies agree to about $0.01$, the trained $w$ is positive and $b$ negative. An accuracy that stays at $1/2$ from the first epoch indicates a `forward` that ignores one member, or members standardised differently.
+
+A function constant on every shell and strictly monotonic in $E$ would give $d^2=0$ for every positive pair and $d^2>0$ for every negative pair. Find what limits the accuracy of the trained network, among overfitting, the capacity of the network and the data.
+
+### Task 4. Bottleneck and energy
+
+The bottleneck is examined here on a system with a known invariant, with the three tools that are later applied unchanged to the Kepler problem and to special relativity. `invariance_ratio` implements equation (16) for an array of shape $(K,M)$. Applied to $f=E$ on whole oscillator orbits it returns zero to numerical precision, and applied to $f=x$ a value close to one.
+
+For each seed of Task 3, evaluate the bottleneck on the $4000$ fresh states `X_eval` and on the $25$ orbits `X_orbits` with $200$ phases each. Compute $\rho_S(f,E)$ and $\eta$, plot $f$ against $E$ and the level lines of $f$ over the energy shells, and run `poly_hierarchy` on the physical coordinates $(x,p)$ for $k=1,\dots,4$. Form the ratio of the coefficients of $x^2$ and $p^2$, and compare $\tau$ with the standard deviation of $f$ along an orbit.
+
+Criteria (ii) to (iv) of Section 1.4 hold with $I=E$. The regression runs on the physical coordinates, since coefficients obtained in standardised coordinates cannot be compared with a formula. The bottleneck is defined up to a monotonic function, including its sign, so $|\rho_S|$ is compared and the coefficients are divided by the largest one.
+
+Find the degree that the energy requires and explain the result of the degree-one fit. State which properties of $f$ are common to the three seeds. Explain why the ratio of the two coefficients can equal $m^2\omega^2$ even for a curved $h$, using the distribution of the phases.
+
+### Task 5. Partial coverage of phase space
+
+This task determines which property of the data makes the bottleneck an invariant. The helper `osc_experiment` generates data with given options of `oscillator_data` and trains a fresh `Siamese(2)` for $25$ epochs. Every network is evaluated with the tools of Task 4 on the states and orbits of Task 4, which cover $E\in[0.1,2]$ and all phases.
+
+(a) The second observation lies within a phase lag $|\Delta\phi|\le\Delta_{\max}$ of the first (`max_lag`), with $\Delta_{\max}=0.1$, $0.5$ and $1.5$, each for three seeds.
+
+(b) The training energies are restricted to the window $E\in[0.6,1.2]$ (`E_range`).
+
+(c) Both observations have phases in $(-\pi/2,\pi/2)$, that is $x>0$ (`phase_range`), and $\eta$ is computed separately on the halves $x>0$ and $x<0$ of the test orbits.
+
+Report for each network the test accuracy on its own kind of pairs, $\rho_S(f,E)$, $\eta$ and the level lines. For (b) plot $f$ against $E$ with the training window marked. For $\Delta_{\max}=1.5$ criteria (ii) to (iv) hold, as in Task 4. The phase lags $\phi_2-\phi_1$ of the generated data confirm that the option `max_lag` was applied.
+
+Describe what the network learns when the two observations of an orbit are always close in time, and how much this depends on the seed. State whether a high test accuracy is evidence of an invariant. Explain the behaviour of the bottleneck outside the energy window and on the unseen half of the orbits. A ReLU network is piecewise linear and becomes linear along every ray far from the data.
+
+### Task 6. Noise
+
+This task separates the effect of noise on the decisions for single pairs from its effect on the learned function, which carries the physics. Independent Gaussian noise is added to every coordinate of every observation of the training and test pairs. Its standard deviation is $\nu$ times the standard deviation of that coordinate over the data set, and `osc_experiment(noise=\nu)` trains one network per noise level.
+
+The noise levels are $\nu\in\{0,0.02,0.05,0.1,0.2,0.4\}$. Plot the test accuracy on noisy pairs against $\nu$, and $1-|\rho_S(f,E)|$ and $\eta$ of the learned function on noiseless states against $\nu$ on a logarithmic axis. At $\nu=0$ criteria (ii) to (iv) hold, as in Task 4.
+
+Find which degrades first with noise, the decisions on single pairs or the learned function. Compare the noise on the energy of a state with the spread of energies between orbits at the level where the accuracy has fallen halfway to $1/2$. Explain why noise that is statistically independent of the orbit label leaves the energy shells as the level lines favoured by the loss, although it shifts the mean energy of the noisy states.
+
+### Task 7. Kepler orbits, conserved quantities and pairs
+
+The Kepler problem has several conserved quantities, and Tasks 8 and 9 determine which of them the bottleneck carries. The data are validated first, because two states of an orbit that is integrated inaccurately do not share its conserved quantities. Generate the three data sets of Section 1.3.2, each with $25\,000$ training and $5000$ test orbits, with `kepler_data` and its options `L_fixed` and `orientation_fixed`.
+
+Compute $E$, $L$ and $\mathbf A$ of both observations from equation (19), build the pairs of each data set with its own `Standardiser`, and plot a few orbits with their two observations. The angular momentum agrees between the two observations to numerical precision and the energy to better than $10^{-2}$, and $|\mathbf A|^2=1+2EL^2$ holds on every state. An orbit that passes too close to the sun for the time step gains energy, so the energy is checked before any training.
+
+State how many numbers label an orbit in each of the three data sets, and which conserved quantities can distinguish two orbits in each.
+
+### Task 8. Free orbits
+
+With the data of Task 7 validated, the bottleneck of a network trained on free orbits is identified, which reproduces Fig. 4, Table II and Eq. (8) of Ref. \[[1](#ref-wetzel2020)\]. Train `Siamese(4)` on the free pairs for $30$ epochs and evaluate $f$ on fresh test states.
+
+Compute $\rho_S$ of $f$ with $E$, $L$, $A_x$ and $A_y$, plot $f$ against $L$ and against $E$, and run `poly_hierarchy` on $(x,y,v_x,v_y)$. Compute $\eta$ on $40$ fresh free orbits of $100$ states each from `kepler_orbit_points`, and the two threshold classifiers of Task 3 with the oracle on $|L-L'|$. The identified quantity meets criteria (ii) to (iv), and the plot of $f$ against $L$ is compared with Fig. 4(a) of Ref. \[[1](#ref-wetzel2020)\] for both senses of rotation.
+
+Identify the conserved quantity carried by the bottleneck, and explain why a single neuron cannot carry all of them. Explain why the degree-two fit finds this quantity while the energy would need a further feature. Describe how the sense of rotation appears in the plots.
+
+### Task 9. Fixed angular momentum
+
+Fixing $L$ removes the quantity found in Task 8 from the data, so the network must use another conserved quantity, as in Fig. 5, Table III and Eq. (9) of Ref. \[[1](#ref-wetzel2020)\]. The two orientations test whether the result depends on the distribution of the orbits. Train one `Siamese(4)` on the data set with a common orientation, and three networks with different seeds on the data set with random orientation.
+
+For every network compute $\rho_S$ of $f$ with $E$, $A_x$ and $A_y$, and $\eta$ on fresh orbits drawn with the same options as its training set. Plot $f$ against $E$, and run `poly_hierarchy` on $(x,y,v_x,v_y)$ and on the extended inputs $(x,y,v_x,v_y,1/r)$ from `u_features`. The feature $1/r$ raises $R^2$ of the degree-two fit when the bottleneck depends on $E$ or $\mathbf A$. A combination of features that is constant on the whole data set leaves its coefficient undetermined in the regression, so such combinations are identified before the fit is interpreted.
+
+Identify the quantity used by each network and explain how it depends on the orientation of the orbits and on the seed. State whether any test on the data with a common orientation can distinguish the energy from the length of $\mathbf A$. Discuss what the results say about the question left open in Ref. \[[1](#ref-wetzel2020)\], whether a siamese network can find the Laplace--Runge--Lenz vector.
+
+### Task 10. Events and Lorentz transformations
+
+The bottleneck of a network trained on events with a free interval is identified first, which reproduces Fig. 3, Table I and Eq. (5) of Ref. \[[1](#ref-wetzel2020)\]. Generate $25\,000$ training and $5000$ test pairs $(\mathbf x,\Lambda\mathbf x)$ with `relativity_data` and train `Siamese(4)`. Plot $f$ against $s^2$, run `poly_hierarchy` on $(t,x,y,z)$, and compute $\eta$ with `sr_eta` on $100$ random Lorentz transformations of each of $40$ events.
+
+Every generated $\Lambda$ satisfies $\Lambda^{\mathsf T}g\Lambda=g$ to numerical precision, and $s^2$ agrees within every positive pair. The accuracy is compared with the threshold classifiers of Task 3, with the oracle on $|s^2-s'^2|$. Rotations are drawn with `random_rotations`, because three uniformly drawn Euler angles do not give uniformly distributed rotations.
+
+The second part is the control at a fixed interval, from which Ref. \[[1](#ref-wetzel2020)\] concludes at the end of its Sec. III A that the interval is the only invariant. Generate data with `s2_fixed=1.0`, which rescales the spatial part of each event to $s^2=1$, for $\zeta_{\max}=1$ and $\zeta_{\max}=2$, and train one network on each. For both compute the accuracy, $\eta$ on events with $s^2=1$, $\rho_S$ of $f$ with each coordinate, and a linear fit of $f$ to $(t,x,y,z)$.
+
+Explain why no invariant can separate the pairs at $s^2=1$. Identify what the network uses if its accuracy stays above $1/2$, decide with $\eta$ whether that quantity is invariant, and describe the dependence on $\zeta_{\max}$ and the limit of unbounded rapidity. State whether the experiment alone justifies the conclusion of Ref. \[[1](#ref-wetzel2020)\], and how the conclusion changes for timelike events. Explain why the spatial coefficients of the degree-two fit are equal to each other while their magnitude may differ from that of $t^2$.
+
+### Ideas for further work
+
+*Electromagnetic fields.* A field configuration $(\mathbf E,\mathbf B)$ has two Lorentz invariants, $\mathbf E\cdot\mathbf B$ and $|\mathbf E|^2-|\mathbf B|^2$, and `em_data` of the notebook generates pairs of fields seen by two observers. Training on free fields and then on fields with $\mathbf E\cdot\mathbf B=0$ shows which of the two invariants one neuron carries when both are available, as in Figs. 6 and 7 of Ref. \[[1](#ref-wetzel2020)\]. The generator uses rotations of determinant one. A reflection $\mathcal R$ acts on the axial vector $\mathbf B$ as $\det(\mathcal R)\,\mathcal R\mathbf B$ and therefore reverses the sign of $\mathbf E\cdot\mathbf B$.
+
+*Two bottleneck neurons.* With two bottleneck neurons and $d^2=|\mathbf f(\mathbf x)-\mathbf f(\mathbf x')|^2$ on free Kepler orbits, the second neuron may carry a second conserved quantity or a second encoding of the first. The loss may need a further term to separate the two.
+
+## References
+
+1.  []{#ref-wetzel2020}S. J. Wetzel, R. G. Melko, J. Scott, M. Panju, and V. Ganesh, Discovering symmetry invariants and conserved quantities by interpreting siamese neural networks, Phys. Rev. Res. **2**, 033499 (2020), <https://doi.org/10.1103/PhysRevResearch.2.033499>.
+
+2.  []{#ref-bromley1993}J. Bromley, J. W. Bentz, L. Bottou, I. Guyon, Y. LeCun, C. Moore, E. Säckinger, and R. Shah, Signature verification using a "siamese" time delay neural network, Int. J. Pattern Recognit. Artif. Intell. **7**, 669 (1993), <https://doi.org/10.1142/S0218001493000339>.
+
+3.  []{#ref-chopra2005}S. Chopra, R. Hadsell, and Y. LeCun, Learning a similarity metric discriminatively, with application to face verification, in *2005 IEEE Computer Society Conference on Computer Vision and Pattern Recognition* (IEEE, 2005), Vol. 1, p. 539, <https://doi.org/10.1109/CVPR.2005.202>.
+
+4.  []{#ref-goldstein1975}H. Goldstein, Prehistory of the "Runge--Lenz" vector, Am. J. Phys. **43**, 737 (1975), <https://doi.org/10.1119/1.9745>.
+
+5.  []{#ref-spearman1904}C. Spearman, The proof and measurement of association between two things, Am. J. Psychol. **15**, 72 (1904), <https://doi.org/10.2307/1412159>.
+
+6.  []{#ref-hoerl1970}A. E. Hoerl and R. W. Kennard, Ridge regression: biased estimation for nonorthogonal problems, Technometrics **12**, 55 (1970), <https://doi.org/10.1080/00401706.1970.10488634>.
+
+7.  []{#ref-swope1982}W. C. Swope, H. C. Andersen, P. H. Berens, and K. R. Wilson, A computer simulation method for the calculation of equilibrium constants for the formation of physical clusters of molecules: application to small water clusters, J. Chem. Phys. **76**, 637 (1982), <https://doi.org/10.1063/1.442716>.
+
+8.  []{#ref-adam}D. P. Kingma and J. Ba, Adam: a method for stochastic optimization, arXiv:1412.6980 (2014), <https://doi.org/10.48550/arXiv.1412.6980>.

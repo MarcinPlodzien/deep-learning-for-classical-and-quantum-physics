@@ -1,0 +1,32 @@
+---
+title: "Hands-on session 4 · Confidence and learning by confusion"
+code-tools: false
+toc: true
+aliases:
+  - session-08.html
+  - session-09.html
+---
+
+This class meeting has 2 parts. Work through them in order; whatever you do not finish continues in the next class.
+
+## Part 1 · Confidence and learning by confusion: the 2D Ising model
+
+We sample the two-dimensional Ising model with our own Metropolis and Wolff code, checked against exact enumeration of a 4 × 4 lattice and against Onsager's results, and use it to test two ways in which a neural network locates a phase transition from raw spin configurations. In the confidence method a small convolutional network is trained only far below and far above the transition and asked where it becomes unsure. In learning by confusion the transition is guessed at many trial temperatures, a fresh network is trained for each guess, and the accuracy forms a W whose middle peak marks the transition. Both methods are compared with a threshold on |m|, the majority label and the best classifier that uses only the energy, for two lattice sizes. The last section stores the configurations as a pandas table, a Parquet file and a PyTorch DataLoader.
+
+::: {.nb-item}
+[Hands-on session 4, part 1: Confidence and confusion on the Ising transition](../notebooks/hands-on-08/session-08-ising-confidence-confusion.ipynb)
+
+Monte Carlo with checks, a CNN classifier, the confidence method, learning by confusion, two lattice sizes.
+:::
+
+## Part 2 · Problem: confidence and confusion on snapshots of the J1–J2 chain
+
+You apply both methods of part 1 to measurement snapshots of a quantum spin chain, bit strings drawn from the Born probabilities of ground states of the J1–J2 chain in a field, computed by exact diagonalisation. Along one cut the ground state jumps between magnetisation sectors, along the other it stays in one sector across the critical and the dimerised region. You predict the outcome from the sector structure before training, compare every network with the exact best accuracy computed from the Born probabilities, and compare the fidelity of the states with the fidelity of their snapshot distributions to see what measurements along z cannot record.
+
+**Problem sheet** [Download the problem sheet (PDF)](files/session-09-problem-sheet.pdf){.btn .btn-outline-primary}
+
+::: {.nb-item}
+[Hands-on session 4, part 2: Starter notebook for confidence and confusion on the J1–J2 chain](../notebooks/hands-on-09/session-09-starter-j1j2-confidence-confusion.ipynb)
+
+The tools and the tasks to complete.
+:::

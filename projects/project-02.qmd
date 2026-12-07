@@ -1,0 +1,287 @@
+---
+title: "Project 2. Data re-uploading circuit against a classical network on measured ANNNI features"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This project builds on Lecture [12](../lectures/lecture-12.qmd). The rules and the grading are on the page [Rules and grading](rules.qmd), and the report is written in the [report template](template.qmd). The text below is the project description; the PDF has the same content.
+
+[Description (PDF)](files/project-02/project-02-description.pdf){.btn .btn-outline-primary} [Starter notebook in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-02/project-02-starter.ipynb){.btn .btn-outline-primary} [Download the starter notebook](files/project-02/project-02-starter.ipynb){.btn .btn-outline-primary download="project-02-starter.ipynb"}
+
+## 1 Introduction
+
+### 1.1 Phases from data on two lines
+
+A quantum simulator can prepare the ground state of a spin chain at chosen couplings, and the experimenter wants to know in which phase of matter this state lies. For most couplings no exact solution exists, whereas a few special lines of the parameter space are solved exactly, so that the phase of every state on these lines is known. A classifier trained on the solved lines and applied to the rest of the parameter space turns this partial knowledge into a phase diagram.
+
+The input of the classifier in this project is three numbers measured on the prepared state, two spin correlators and a magnetisation. A quantum circuit can serve as the classifier. The data re-uploading circuit \[[4](#ref-perez)\] of Lab 073a loads the measured numbers into a single qubit as rotation angles, anew in every layer, and the class follows from a measurement of that qubit. A classical network with one hidden layer does the same task with the same number of parameters. We compare the two on the axial next-nearest-neighbour Ising (ANNNI) chain, a standard model of magnetic frustration \[[1](#ref-selke)\]. Its phase diagram has three phases and a narrow fourth one, and each of its two solvable lines carries only two of them.
+
+### 1.2 The ANNNI chain
+
+We study an open chain of $N=8$ spins one-half (qubits) with the Hamiltonian $$\hat{\mathcal H}=-J\sum_{i=0}^{N-2}\hat Z_i\hat Z_{i+1}+\kappa J\sum_{i=0}^{N-3}\hat Z_i\hat Z_{i+2}-h\sum_{i=0}^{N-1}\hat X_i ,
+\tag{1}$$ where $\hat X_i$ and $\hat Z_i$ are the Pauli operators of qubit $i$, $J=1>0$ sets the unit of energy, $\kappa\ge0$ is the frustration and $h\ge0$ the transverse field. The computational basis states $|b_0b_1\dots b_{N-1}\rangle$ with $b_i\in\{0,1\}$ are eigenstates of every $\hat Z_i$ with eigenvalue $z_i=1-2b_i=\pm1$. Thus $|0\rangle=|\uparrow\rangle$ and $|1\rangle=|\downarrow\rangle$, and qubit 0 is the leftmost and most significant bit.
+
+The first term lowers the energy when neighbouring spins point the same way along $z$. The second term, with a positive sign, raises the energy of aligned spins two sites apart and therefore favours their antialignment. The field term flips spins and favours the eigenstate $|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$ of $\hat X_i$ with eigenvalue $+1$ on every site (Figure 1).
+
+Equation (1) follows the convention of Ref. \[[3](#ref-beccaria)\], with its field $B$ written as $h$. Reference \[[6](#ref-monaco)\] writes the same model with $\hat X_i\hat X_{i+1}$ couplings and a field along $z$. A Hadamard gate on every qubit exchanges $\hat X_i$ and $\hat Z_i$ and maps one form onto the other, so the two have the same spectrum and the same phase diagram. The correlators $\langle \hat X_i\hat X_j\rangle$ and the magnetisation $\langle \hat Z_i\rangle$ of that convention are the $\langle \hat Z_i\hat Z_j\rangle$ and $\langle \hat X_i\rangle$ of this project. Every statement below about amplitudes and measurement bases refers to the form (1).
+
+![**Figure 1.** (a) The ANNNI chain (1) with $N=8$. Neighbouring spins are coupled ferromagnetically (navy), spins two sites apart antiferromagnetically with strength $\kappa J$ (orange arcs). (b)--(d) The three simple limits, the ferromagnet at small $\kappa$ and $h$, the antiphase at large $\kappa$ and small $h$, and the paramagnet at large $h$, where every spin points along $x$.](figures/project-02/fig-1.png)
+
+#### Symmetry and the ground state
+
+The parity $\hat\Pi=\prod_i\hat X_i$ flips every spin and commutes with $\hat{\mathcal H}$. In the computational basis all off-diagonal elements of $\hat{\mathcal H}$ equal $-h\le0$. For $h>0$ the ground state is therefore unique and its amplitudes $\psi_s$ in this basis can be chosen real and positive, which also makes it even under $\hat\Pi$. The starter diagonalises $\hat{\mathcal H}$ in the even sector, spanned by the states $(|s\rangle+|\bar s\rangle)/\sqrt2$ with $\bar s$ the bit string $s$ with all bits flipped, and fixes the overall sign so that all $\psi_s$ are positive.
+
+A unique, parity-even state has no magnetisation along $z$, so $\langle \hat Z_i\rangle=0$ in every ground state of the finite chain. Order shows up in the correlations $\langle \hat Z_i\hat Z_j\rangle$, and the ordered ground state of a finite chain is a superposition of an ordered pattern and its flipped partner.
+
+#### The two solvable lines
+
+At $\kappa=0$ the chain is the transverse-field Ising chain of Lecture 12 (Lab 070b), which is solved by a mapping to free fermions. Its infinite chain has a ferromagnet for $h<J$ and a paramagnet for $h>J$, separated by a continuous transition at $h=J$.
+
+At $h=0$ all terms commute and the ground state is a classical configuration. The ferromagnet, all $z_i$ equal, satisfies every nearest-neighbour bond and frustrates every next-nearest one. The antiphase $\uparrow\uparrow\downarrow\downarrow\uparrow\uparrow\downarrow\downarrow$, with $z_{i+2}=-z_i$, satisfies every next-nearest bond and four of the seven nearest-neighbour bonds. For $N=8$ their energies are $$E_{\rm F}=-7J+6\kappa J,\qquad E_{\rm A}=-J-6\kappa J ,
+\tag{2}$$ which cross at $\kappa=\tfrac12$. At this point a wall between two domains of at least two spins each costs no energy. The broken nearest-neighbour bond costs $2J$, and the two next-nearest bonds across the wall return $4\kappa J=2J$. Every sequence of such domains is then a ground state, and their number grows exponentially with $N$. All phase boundaries of the quantum chain meet at this multicritical point.
+
+In the parity-even sector the ground state at $h=0$ is $(|00000000\rangle+|11111111\rangle)/\sqrt2$ for every $\kappa<\tfrac12$ and $(|00110011\rangle+|11001100\rangle)/\sqrt2$ for every $\kappa>\tfrac12$. These are the limits $h\to0^+$ of the unique ground states at finite field.
+
+### 1.3 Phases, correlations and approximate boundaries
+
+The infinite chain has four phases \[[1](#ref-selke), [3](#ref-beccaria)\] (Figure 2).
+
+-   In the *ferromagnet* F, at $\kappa<\tfrac12$ and small field, $\langle \hat Z_i\hat Z_j\rangle$ approaches a positive constant at large $|i-j|$. It ends at a continuous transition of the transverse-field Ising type. Second-order perturbation theory in the field \[[2](#ref-chakrabarti)\] places this line where the energy of a domain wall vanishes, $1-2\kappa=h-\kappa h^2/(2(1-\kappa))$, which gives $$h_{\rm I}(\kappa)\approx\frac{1-\kappa}{\kappa}\left(1-\sqrt{\frac{1-3\kappa+4\kappa^2}{1-\kappa}}\right),\qquad 0<\kappa<\tfrac12 .
+    \tag{3}$$ The line starts at the exact value $h_{\rm I}=1$ for $\kappa\to0$ and reaches zero at $\kappa=\tfrac12$.
+
+-   The *antiphase* A, at $\kappa>\tfrac12$ and small field, has the period-four order $\uparrow\uparrow\downarrow\downarrow$, so that $\langle \hat Z_i\hat Z_{i+2}\rangle$ is close to $-1$.
+
+-   The *floating phase* lies at $\kappa>\tfrac12$ between two lines fitted to large-scale numerical results \[[3](#ref-beccaria)\], $$h_{\rm PT}(\kappa)\approx1.05\left(\kappa-\tfrac12\right),\qquad h_{\rm KT}(\kappa)\approx1.05\sqrt{\left(\kappa-\tfrac12\right)\left(\kappa-0.1\right)} .
+    \tag{4}$$ In this phase the energy gap above the ground state vanishes and the correlations decay as a power of the distance. They are modulated with a wavelength that changes continuously with $\kappa$ and $h$ and is incommensurate with the lattice. The window between the two lines is narrow, about $0.13$ to $0.18$ in field for $0.6\le\kappa\le1$.
+
+-   The *paramagnet* P, at large field, has a gap and exponentially decaying correlations, and $\langle \hat X_i\rangle$ is close to one deep inside.
+
+The two lines (4) are transitions of different kinds. In the antiphase, a wall that shifts the period-four pattern by one site costs a positive energy. At the lower line $h_{\rm PT}$ this energy reaches zero and walls enter the ground state at a finite density, which moves the wave vector of the modulation continuously away from $\pi/2$. This commensurate--incommensurate transition is of the Pokrovsky--Talapov type. At the upper line $h_{\rm KT}$ the dislocations of the modulated pattern unbind. The power-law correlations become exponential, and the gap of the paramagnet opens more slowly than any power of $h-h_{\rm KT}$, as in a Kosterlitz--Thouless transition.
+
+All three lines are approximations for the infinite chain. On a chain of eight spins every transition is smeared into a crossover of finite width, and a modulation with an incommensurate wavelength cannot be resolved. We use the lines as the reference phase diagram, $$y_{\rm ref}(\kappa,h)=\begin{cases}
+\text{F}, & \kappa<\tfrac12,\ h<h_{\rm I}(\kappa),\\
+\text{A}, & \kappa>\tfrac12,\ h<h_{\rm PT}(\kappa),\\
+\text{floating}, & \kappa>\tfrac12,\ h_{\rm PT}(\kappa)<h<h_{\rm KT}(\kappa),\\
+\text{P}, & \text{otherwise},
+\end{cases}
+\tag{5}$$ and every comparison with it must keep its approximate nature and the finite chain in mind.
+
+![**Figure 2.** Schematic phase diagram of the infinite ANNNI chain with the approximate boundaries (3) (navy) and (4) (orange, dashed $h_{\rm PT}$, dash-dotted $h_{\rm KT}$), the floating phase shaded grey and the multicritical point at $\kappa=\tfrac12$, $h=0$. Green lines with dots mark the two training sets (8) on the solvable lines.](figures/project-02/fig-2.png)
+
+### 1.4 Three measured features
+
+Each term of the Hamiltonian (1) defines one expectation value per state, $$C_1=\frac1{N-1}\sum_{i=0}^{N-2}\langle \hat Z_i\hat Z_{i+1}\rangle,\qquad
+C_2=\frac1{N-2}\sum_{i=0}^{N-3}\langle \hat Z_i\hat Z_{i+2}\rangle,\qquad
+m_x=\frac1N\sum_{i=0}^{N-1}\langle \hat X_i\rangle,
+\tag{6}$$ the mean nearest- and next-nearest-neighbour correlators and the transverse magnetisation. We collect them in the feature vector $\mathbf x=(C_1,C_2,m_x)$. In the ferromagnet of Figure 1(b) $\mathbf x=(1,1,0)$ and in the paramagnet (d) $\mathbf x=(0,0,1)$. In the antiphase (c) $\mathbf x=(\tfrac17,-1,0)$, where $C_1=\tfrac17$ comes from the four satisfied and three broken bonds of the open chain of eight spins. The ground-state energy is a linear function of the features, $$E_0=-J(N-1)\,C_1+\kappa J(N-2)\,C_2-hN\,m_x ,
+\tag{7}$$ which serves as a test of the features. These three numbers are the input of both classifiers. No classifier ever receives the couplings $(\kappa,h)$, so the classifiers can only learn what the features reveal about the phase.
+
+### 1.5 Data and success criterion
+
+All classifiers are trained only on the solvable lines, on the $40$ ground states $$\mathcal T_{\rm I}=\{(0,h)\,|\,h=0.05,0.15,\dots,1.95\},\qquad \mathcal T_{\rm C}=\{(\kappa,0)\,|\,\kappa=0.025,0.075,\dots,0.975\},
+\tag{8}$$ twenty on each line. The labels are F for $h<1$ and P for $h>1$ on $\mathcal T_{\rm I}$, and F for $\kappa<\tfrac12$ and A for $\kappa>\tfrac12$ on $\mathcal T_{\rm C}$, so the training set holds twenty F, ten P and ten A states. The paramagnet appears only on $\mathcal T_{\rm I}$ and the antiphase only on $\mathcal T_{\rm C}$, and the floating phase is absent from both. The point $\kappa=\tfrac12$, $h=0$ is left out, because there the ground state is degenerate.
+
+The classifiers are judged on the ground states of a grid of $41$ values $\kappa=0,0.025,\dots,1$ and $40$ values $h=0.05,0.10,\dots,2$, labelled by (5). The $62$ grid points in the floating window are excluded from the scores and analysed separately in Task 6.
+
+A classifier returns a probability $p_c$ for each of the three phases $c\in\{\text{F},\text{P},\text{A}\}$, and its prediction is $\hat y=\arg\max_cp_c$. On the scored grid points the accuracy is the fraction of correct predictions, and the balanced accuracy is the mean over the three phases of the fraction of points of that phase that are predicted correctly, $$\mathrm{acc}=\frac{\#\{\hat y=y_{\rm ref}\}}{\#\{\text{scored points}\}},\qquad
+\mathrm{bacc}=\frac13\sum_{c\in\{\rm F,P,A\}}\frac{\#\{\hat y=c,\ y_{\rm ref}=c\}}{\#\{y_{\rm ref}=c\}} .
+\tag{9}$$ The paramagnet covers most of the grid, so the trivial classifier that always answers P has the high accuracy $0.80$ and the balanced accuracy $\tfrac13$. The accuracy therefore rewards a classifier that favours P, and the success criteria use the balanced accuracy.
+
+Training from different random starts gives different classifiers, and the grid scores of single runs of the circuit differ by more than $0.1$. Each criterion is therefore judged on the five runs of a classifier together, as a mean over the runs. The project has three success criteria.
+
+(i) For each classifier in Tasks 4 and 5, the five runs classify on average at least $38$ of the $40$ training states correctly.
+
+(ii) For each classifier, the mean balanced accuracy of the five runs on the grid is at least $0.80$, far above the value $\tfrac13$ of the trivial classifier.
+
+(iii) The report states, with maps, cuts and feature-space slices, where the two classifiers differ, how they depend on depth or size and on the number of measurements, which feature decides which phase, and which of the two classifies the measured data better.
+
+### 1.6 Features from finite numbers of measurements
+
+A device returns bit strings, and the features are sample means. One run prepares the ground state and measures all qubits in the computational basis. It returns the bit string $s$ with probability $P_z(s)=\psi_s^2$ and with it the values $z_i(s)=\pm1$ of all $\hat Z_i$, from which the products $z_iz_{i+1}$ and $z_iz_{i+2}$ follow.
+
+A second kind of run applies a Hadamard gate to every qubit before the measurement. Since the Hadamard gate maps the eigenstates $|\pm\rangle$ of $\hat X_i$ onto $|0\rangle$ and $|1\rangle$, the bit $b_i$ of such a run gives the value $1-2b_i$ of $\hat X_i$. The rotated amplitudes are real, and their squares are the probabilities $P_x(s)$ of these bit strings. With $S$ runs of each kind, labelled by $k$, the estimates are $$\begin{gathered}
+\tilde C_1=\frac1S\sum_{k=1}^S\Big[\frac1{N-1}\sum_{i}z_i^{(k)}z_{i+1}^{(k)}\Big],\qquad
+\tilde C_2=\frac1S\sum_{k=1}^S\Big[\frac1{N-2}\sum_{i}z_i^{(k)}z_{i+2}^{(k)}\Big],\\
+\tilde m_x=\frac1S\sum_{k=1}^S\Big[\frac1N\sum_iz_i^{(k)}\Big]_{\text{after Hadamard gates}} .
+\end{gathered}
+\tag{10}$$ Each estimate is unbiased. Its standard deviation is $\sigma_{\rm run}/\sqrt S$, where $\sigma_{\rm run}$ is the standard deviation of the bracketed single-run value $v(s)$ under the probabilities $P(s)$ of its setting, $$\sigma_{\rm run}^2=\sum_sP(s)\,v(s)^2-\Big(\sum_sP(s)\,v(s)\Big)^2 .
+\tag{11}$$ A feature vector therefore costs $2S$ preparations of the ground state. The starter provides `sample_features(PSI, S, rng)`, which draws the bit strings from the exact probabilities.
+
+### 1.7 One qubit, its gates and three label states
+
+The classifier circuit acts on one further qubit, which is separate from the chain. Its state $|\psi\rangle=a|0\rangle+b|1\rangle$ is written in the eigenbasis of its Pauli operator $\hat Z$. The circuit uses the rotations about the $y$ and the $z$ axis by an angle $\alpha$, $$\hat R_y(\alpha)=e^{-i\alpha\hat Y/2}=\begin{pmatrix}\cos\frac\alpha2&-\sin\frac\alpha2\\ \sin\frac\alpha2&\cos\frac\alpha2\end{pmatrix},\qquad
+\hat R_z(\alpha)=e^{-i\alpha\hat Z/2}=\begin{pmatrix}e^{-i\alpha/2}&0\\0&e^{i\alpha/2}\end{pmatrix}.
+\tag{12}$$ On the Bloch sphere $\hat R_y$ tilts the state along a meridian and $\hat R_z$ turns it about the vertical axis. Three rotations give every one-qubit gate up to a phase, $$\hat U(\boldsymbol\phi)=\hat R_z(\phi_3)\,\hat R_y(\phi_2)\,\hat R_z(\phi_1),\qquad \boldsymbol\phi=(\phi_1,\phi_2,\phi_3),
+\tag{13}$$ with $\hat R_z(\phi_1)$ acting first. The state is described by its Bloch vector $$\mathbf r=\big(2\,\mathrm{Re}(a^*b),\ 2\,\mathrm{Im}(a^*b),\ |a|^2-|b|^2\big),\qquad |\langle\psi|\psi'\rangle|^2=\tfrac12(1+\mathbf r\cdot\mathbf r') ,
+\tag{14}$$ and the second relation gives the overlap of two states from their Bloch vectors (Lab 073a). For three classes we use the label states $$|\lambda_c\rangle=\cos\tfrac{\vartheta_c}2|0\rangle+\sin\tfrac{\vartheta_c}2|1\rangle,\qquad \vartheta_c=\tfrac{2\pi c}3,\quad c=0,1,2\ (\text{F},\text{P},\text{A}),
+\tag{15}$$ whose Bloch vectors lie $120^\circ$ apart on the $x$--$z$ great circle (Figure 3(a)). Their pairwise overlap is $\tfrac14$, the smallest possible for three states of a qubit, and their Bloch vectors sum to zero. With equation (14) this gives $$\sum_{c=0}^{2}\tfrac23\,|\lambda_c\rangle\langle\lambda_c|=\mathds{1},
+\tag{16}$$ so the three operators $\tfrac23|\lambda_c\rangle\langle\lambda_c|$ are the elements of one generalised measurement with three outcomes.
+
+### 1.8 The re-uploading circuit and the classical network
+
+The circuit \[[4](#ref-perez)\] starts in $|0\rangle$ and applies in every layer $\ell=1,\dots,L$ the gate (13) with angles that are affine functions of the features, $$|\psi(\mathbf x)\rangle=\hat U(\boldsymbol\theta_L+\mathbf w_L\circ\mathbf x)\cdots\hat U(\boldsymbol\theta_1+\mathbf w_1\circ\mathbf x)|0\rangle,\qquad
+p_c(\mathbf x)=\tfrac23\,\big|\langle\lambda_c|\psi(\mathbf x)\rangle\big|^2 ,
+\tag{17}$$ where $\boldsymbol\theta_\ell$ and $\mathbf w_\ell$ are three offsets and three weights per layer and $(\mathbf w\circ\mathbf x)_j=w_jx_j$. In every layer $C_1$ thus enters the angle $\phi_1$, $C_2$ the angle $\phi_2$ and $m_x$ the angle $\phi_3$. By equation (16) the $p_c$ are the outcome probabilities of the measurement with the three label states, and the prediction is the class whose label state lies closest to the final state. Since $p_c\le\tfrac23$, the circuit never assigns a class a probability above $\tfrac23$.
+
+The features enter every layer, so the output is a sum of sines and cosines of the features whose frequencies are sums of the trained weights. The number of these frequencies grows with $L$ \[[5](#ref-schuld)\]. The circuit has $6L$ parameters, $24$ for $L=4$ (Figure 3(a)). Fewer of them are independent. In the first layer $\hat R_z(\phi_1)$ acts on $|0\rangle$ and only adds a phase. The last rotation of each layer and the first rotation of the next are two successive rotations about $z$, which share one offset. This leaves $5L-1$ independent parameters, $19$ for $L=4$.
+
+As an example of one forward pass, take one layer with all offsets zero and all weights zero except $w_{1,2}=\pi$, the weight of $C_2$ in the angle $\phi_2$. The state is $\hat R_y(\pi C_2)|0\rangle=\cos\frac{\pi C_2}2|0\rangle+\sin\frac{\pi C_2}2|1\rangle$. For the ferromagnet at $h=0$, $C_2=1$ and the state is $|1\rangle$, whose overlaps with the label states are $0$, $\tfrac34$ and $\tfrac34$. The output is $(p_{\rm F},p_{\rm P},p_{\rm A})=(0,\tfrac12,\tfrac12)$, a wrong answer that training must correct.
+
+The classical network has one hidden layer of $H$ units, $$\mathbf p(\mathbf x)=\mathrm{softmax}\big(W_2\tanh(W_1\mathbf x+\mathbf b_1)+\mathbf b_2\big),\qquad \mathrm{softmax}(\mathbf u)_c=\frac{e^{u_c}}{\sum_{c'}e^{u_{c'}}},
+\tag{18}$$ with $W_1\in\mathbb R^{H\times3}$, $\mathbf b_1\in\mathbb R^H$, $W_2\in\mathbb R^{3\times H}$ and $\mathbf b_2\in\mathbb R^3$. It has $7H+3$ parameters, $24$ for $H=3$, the same number as the circuit with $L=4$ (Figure 3(b)). The softmax does not change when the same number is added to its three inputs, which removes $H+1$ parameters and leaves $6H+2$ independent ones, $20$ for $H=3$.
+
+![**Figure 3.** (a) The re-uploading circuit (17). The features $\mathbf x$ enter every layer as rotation angles, and the class probabilities are the overlaps with the three label states (15), drawn as Bloch vectors in the $x$--$z$ plane. (b) The classical network (18) with $H=3$ hidden units.](figures/project-02/fig-3.png)
+
+### 1.9 Loss, training and equal resources
+
+Both classifiers minimise the cross-entropy on the $M=40$ training states with features $\mathbf x_n$ and labels $y_n$, $$\mathcal L=-\frac1M\sum_{n=1}^M\ln p_{y_n}(\mathbf x_n) .
+\tag{19}$$ The gradient comes from automatic differentiation in JAX, and the optimiser is Adam with the full training set in every step. Adam is a gradient descent whose step for each parameter is scaled by running averages of the gradient and of its square.
+
+Two values of the loss serve as landmarks. The bound $p_c\le\tfrac23$ gives the circuit the floor $$\mathcal L\ \ge\ \ln\tfrac32\approx0.405 ,
+\tag{20}$$ whereas the network can approach zero, so the two classifiers are compared through their scores on the grid. A classifier whose output ignores the features can at best return the label fractions $(\tfrac12,\tfrac14,\tfrac14)$ of the training set, with the loss $$\mathcal L_{\rm const}=\tfrac12\ln2+\tfrac12\ln4=\tfrac32\ln2\approx1.04 .
+\tag{21}$$ The circuit can produce this output, with the Bloch vector $(0,\tfrac{\sqrt3}2,\tfrac12)$.
+
+The classifiers are compared at equal resources, the same nominal number of parameters, the same $40$ training states and the same features, measured with the same number $S$ of runs per setting. All results are exact simulations of the circuit. On a device the $p_c$ would be estimated from repeated measurements of the classifier qubit, which adds further runs per feature vector.
+
+### 1.10 Literature
+
+The ANNNI model is reviewed in Ref. \[[1](#ref-selke)\]. The approximate Ising line (3) comes from perturbation theory \[[2](#ref-chakrabarti)\], and the lines (4) are fits to the density-matrix renormalisation-group results of Ref. \[[3](#ref-beccaria)\], which established the floating phase of the quantum chain. Pérez-Salinas and co-workers \[[4](#ref-perez)\] introduced the data re-uploading classifier and argued that a single qubit with enough layers can approximate any continuous function of its input. Schuld, Sweke and Meyer \[[5](#ref-schuld)\] explained this by writing the output as a Fourier-type sum in the data.
+
+Monaco and co-workers \[[6](#ref-monaco)\] trained a quantum convolutional circuit on the ground states of the two solvable lines of the ANNNI chain and recovered the ferromagnet, the paramagnet and the antiphase on the whole diagram. Huang and co-workers \[[7](#ref-huang)\] proved that classical learning algorithms fed with measurement data of ground states of gapped Hamiltonians predict their properties and classify their phases efficiently. This project trains on the same two lines with measured features and compares a quantum and a classical model on the same data.
+
+## 2 Tasks
+
+The nine tasks lead from the data, through the two classifiers, to their comparison at equal size, at other sizes, with shot noise and with fewer features. The starter notebook provides the tools outside the subject of the project. These are the ground states with caching, the features, `sample_features`, the reference diagram, and the gates and label states. They also include the training loop with Adam, the bookkeeping of runs, the scores (9) and the plotting of phase maps. The two classifiers and the analysis are the work of the project. All nine tasks together run in about five minutes on a CPU with two cores.
+
+### Task 1. Ground states, features and the reference diagram
+
+Every later task trains on the features or is judged on them, so they are tested first against exact limits. The provided `ground_state(T, kappa, h)` returns the energy and the amplitudes, `features(T, psi)` returns $(C_1,C_2,m_x)$, and `load_dataset(8)` holds the training and grid states.
+
+The energies of a few ground states agree with the lowest eigenvalue of the full Hamiltonian to numerical precision. At $h=0$ they agree with equation (2), and the identity (7) holds at every grid point to numerical precision.
+
+The figures show the three features over the grid, with the lines of the reference diagram, and along the two training lines.
+
+State which feature follows which boundary. Count the distinct feature vectors on the line $h=0$ and explain what this number means for what a classifier can learn about the antiphase. Find the regions of feature space that the training states leave empty.
+
+### Task 2. Features from finite numbers of measurements
+
+The classifiers will later receive estimated features, so the statistics of the estimator (10) are established first. At three points of the plane, one in each phase, `sample_features` is drawn $400$ times for $S=100$ and for $S=1000$.
+
+The means agree with the exact features within a few standard errors. The observed spreads agree with $\sigma_{\rm run}/\sqrt S$ of equation (11), where the arrays `ZZ1`, `ZZ2` and `ZM` hold the single-run values $v(s)$ and `(P @ H_ALL.T)**2` the probabilities $P_x(s)$.
+
+A scatter plot shows the estimated features of the training states for $S=100$ next to the exact ones.
+
+Find the noisiest feature deep in the paramagnet and in the ferromagnet. Explain the spread of $C_1$ in the antiphase at small field. Compute the number of runs that separates $C_1$ of the states at $h=0.85$ and $h=1.15$ on the line $\kappa=0$ by two standard errors of their difference.
+
+### Task 3. The re-uploading circuit
+
+The circuit is tested with chosen parameters before any training, so that a later failure can only come from the optimisation. The function `reup_probs(theta, x, L)` implements equation (17) with `u3_gate` and `LABEL_STATES`, where the array `theta` of shape $(L,2,3)$ holds the offsets and the weights of every layer.
+
+The outputs sum to one and never exceed $\tfrac23$. The circuit with the parameters of the forward pass of Section 1.8 returns $(0,\tfrac12,\tfrac12)$ on the ferromagnet at $h=0$ to numerical precision.
+
+Find the angles of the first layer that can carry information about $\mathbf x$, and the features on which a circuit with one layer depends. Confirm the count $5L-1$ of independent parameters with the rank of the Jacobian of the outputs with respect to the parameters, evaluated on random inputs.
+
+### Task 4. Training the re-uploading circuit
+
+The circuit with $L=4$ is trained on the features of (8) from five starts with the provided `run`, with learning rate $0.05$, $600$ steps and initial parameters of unit width. The run with the lowest training loss is kept for the figures. This choice uses no grid scores, which would select on the test data.
+
+The five runs satisfy criteria (i) and (ii), and the loss of a trained run lies between the floor (20) and the loss (21) of a constant output. A loss that stays near (21) means that the output does not depend on $\mathbf x$.
+
+The figures show the training curves and the predicted map of the kept run with the training points and the reference lines. The scores of all five runs are reported.
+
+Compare the five training losses with the floor and the five maps with each other. Locate the predicted boundary between F and P at $\kappa=0$ and between A and P at $\kappa>\tfrac12$, and state which training data fix each of them.
+
+### Task 5. The classical network
+
+The network is the classical model on the same data, with the same number of parameters. The function `mlp_probs(theta, x, H)` implements equation (18), and $H=3$ is trained from five starts with the settings of Task 4.
+
+The five runs satisfy criteria (i) and (ii). The figures show its map and the training curves, and the scores of all five runs are reported.
+
+Explain why the training loss of the network falls far below that of the circuit, and judge from the grid scores whether this matters. Confirm the count $6H+2$ of independent parameters as in Task 3.
+
+### Task 6. Comparison at equal size
+
+At equal nominal size, data and features the two classifiers differ only in the model. A table collects the accuracy and the balanced accuracy of both, as mean and spread over the five runs and for the kept runs.
+
+The two maps are drawn next to the reference. For the $62$ points of the floating window the fractions predicted as F, P and A are reported for all five runs of each classifier. The class probabilities of the kept runs are plotted along the cut $h=0.3$, $0\le\kappa\le1$, where the reference passes from F to P at $h_{\rm I}(\kappa)=0.3$, into the floating window at $h_{\rm KT}(\kappa)=0.3$ and into A at $h_{\rm PT}(\kappa)=0.3$. The extra ground states of the cut come from `ground_states_on_points`.
+
+The decision regions in feature space are drawn over the plane $(C_1,C_2)$ at $m_x=0$, which contains the training states of the line $h=0$, and at $m_x=0.4$. The grid states near each slice are marked by their reference phase. On the slice $m_x=0$ both classifiers place the two training feature vectors of $h=0$ in their correct regions.
+
+Compare the spread over runs with the difference between the classifiers. State the boundary on which each classifier does better, and describe how the shapes of the decision regions differ. Compare the confidence of the two far from the training data. The floating phase lies on neither training line, so state which answers the classifiers can give there and which they give.
+
+### Task 7. Depth and size
+
+The comparison of Task 6 holds at one size, and a different size might reverse it. The size of each classifier is chosen on states held out from the training lines, never on the grid. The starter holds out a stratified fifth of each phase, eight states. The circuit with $L=1,2,3,4,6$ and the network with $H=1,2,3,4$ are trained on the other $32$ states from five seeds with mini-batches of eight, and the cross-entropy (19) is measured on the held-out states. The chosen size is the smallest one whose mean validation loss lies within one standard deviation over seeds of the lowest mean of the same model.
+
+The chosen sizes are then trained on all $40$ states, five runs each, and scored once on the grid. A study of all sizes follows, which changes no choice. The provided `run` reuses the runs of Tasks 4 and 5, and the final training loss, the validation loss and the balanced accuracy of every run are plotted against the number of parameters.
+
+Compare the grid score of the chosen sizes with those of the other sizes, and explain from the positions of the held-out states what the validation can and cannot detect. Describe how the mean and the spread of the circuit's score change with $L$, and compare the best size on the grid with the size of the lowest training loss. Relate the result at $L=1$ to the features that this circuit can use.
+
+### Task 8. Shot noise
+
+A classifier of measured data must work with estimated features, and the number of runs per feature vector is the resource of an experiment. First the kept runs, trained on exact features, are applied to grid features estimated with $S=10$, $30$, $100$, $300$, $1000$ and $10^4$, with ten samplings each.
+
+Then both classifiers are retrained on training features estimated with the same $S$ and tested on independently estimated grid features. One sampled training set is a single noisy realisation, so the retraining is repeated for at least three sampled training sets per $S$, and the spread over them is reported.
+
+The balanced accuracy is plotted against $S$ for both classifiers and both ways of training. At $S=10^4$ the scores of the first part agree with those of Task 6 to two digits.
+
+State which classifier loses less at small $S$ and which part of the map is lost first. Decide from the spread over training sets whether training on noisy features changes the scores. Relate the value of $S$ at which the scores saturate to the statistics of Task 2.
+
+### Task 9. Feature ablation
+
+The feature vector was chosen from the terms of the Hamiltonian, and the ablation finds which part of it each phase needs. Both classifiers are trained at $24$ parameters on every non-empty subset of $\{C_1,C_2,m_x\}$, with the removed features set to zero in training and in testing.
+
+Each subset is trained from five seeds, and a table reports the mean and the spread of the balanced accuracy and the recall of each phase. The full feature set agrees with the scores of Task 6 within the spread over runs.
+
+Find the subsets that lose a phase completely and explain the loss from the training data on the line $h=0$. Rank the subsets only where the difference exceeds the spread over seeds.
+
+::: {.callout-important icon=false}
+## Minimum for a pass
+
+
+1.  Tasks 1 to 7 executed, with every test printed and passed.
+
+2.  Criteria (i) and (ii) met by the circuit with $L=4$ and the network with $H=3$.
+
+3.  The maps of Tasks 4 and 5, the table, cut and slices of Task 6 and the size plot of Task 7, each followed by a short written analysis, and written explanations for Tasks 6 and 7.
+
+:::
+
+The minimum earns the grade 4.0, the minimum with a report earns 4.5, and a grade of 5.0 requires all core tasks, Tasks 1 to 9, done end to end in the notebook, together with a very good report.
+
+### Ideas for further work
+
+Neither idea is required for any grade.
+
+*Two qubits.* The features can be loaded on two qubits in every layer, $\hat U(\boldsymbol\theta_{\ell q}+\mathbf w_{\ell q}\circ\mathbf x)$ on qubit $q=0,1$ followed by a controlled-$Z$ gate, with the classes taken from the outcomes $00$, $01$ and $10$ of a measurement of both qubits in the computational basis. A comparison with the one-qubit circuit at equal parameter count tests whether a second qubit and entanglement help when the input has only three numbers.
+
+*Disagreement between runs.* A map of the fraction of trained runs that disagree with their majority prediction, at every grid point, shows where the two training lines leave the answer undetermined. The open point is whether this region is the same for the circuit and the network.
+
+## 3 Report
+
+The report is a short paper in the style of Physical Review A, written in the REVTeX template from the Projects page of the course website. The *Introduction* states the problem of learning a phase diagram from its solvable lines with measured data and the comparison of a quantum with a classical classifier, with citations. The *Preliminaries* define the Hamiltonian (1), the four phases with the approximate boundaries (3) and (4), the features (6) and their estimators (10), and the scores (9). The *Methodology* describes the data, the circuit (17) with its label states, the network (18), the loss and the optimiser. Numerical details (learning rate, steps, seeds, run times) go into an appendix.
+
+The *Results* contain at least the feature maps (Task 1), the shot statistics (Task 2), the two maps (Tasks 4 and 5) and the table, the cut and the slices (Task 6). They also contain the size dependence (Task 7), the shot-noise curves (Task 8) and the ablation table (Task 9). The *Conclusions* state, without formulas, which classifier classified the measured data better and which feature decides which phase. The section *Use of AI tools* declares which parts were done with an AI language model.
+
+## 4 Submission
+
+The submission is one ZIP archive named `PROJECT_02_SURNAME_NAME.zip`, with the surname and the name in capitals and without Polish diacritics. For Jan Kowalski it is `PROJECT_02_KOWALSKI_JAN.zip`. The archive contains the executed notebook `PROJECT_02_KOWALSKI_JAN.ipynb`, the report `PROJECT_02_KOWALSKI_JAN.pdf` and the folder `PROJECT_02_KOWALSKI_JAN_report/` with the sources of the report. The archive is uploaded through the Dropbox file request given in the course rules. The file request closes on 17 January 2027, the final deadline for every project. Any e-mail about the submission carries the name of the archive as its subject.
+
+The notebook stores its outputs, runs from top to bottom on a CPU and produces every number and figure of the report. The report is required for the grades 4.5 and 5.0. The rules and the grading are on the page Rules and grading of the Projects section of the course website.
+
+## References
+
+1.  []{#ref-selke}W. Selke, The ANNNI model. Theoretical analysis and experimental application, Phys. Rep. **170**, 213 (1988), <https://doi.org/10.1016/0370-1573(88)90140-8>.
+
+2.  []{#ref-chakrabarti}B. K. Chakrabarti, A. Dutta, and P. Sen, *Quantum Ising Phases and Transitions in Transverse Ising Models*, Lecture Notes in Physics Monographs Vol. 41 (Springer, Berlin, 1996), <https://doi.org/10.1007/978-3-540-49865-0>.
+
+3.  []{#ref-beccaria}M. Beccaria, M. Campostrini, and A. Feo, Evidence for a floating phase of the transverse ANNNI model at high frustration, Phys. Rev. B **76**, 094410 (2007), <https://doi.org/10.1103/PhysRevB.76.094410>.
+
+4.  []{#ref-perez}A. Pérez-Salinas, A. Cervera-Lierta, E. Gil-Fuster, and J. I. Latorre, Data re-uploading for a universal quantum classifier, Quantum **4**, 226 (2020), <https://doi.org/10.22331/q-2020-02-06-226>.
+
+5.  []{#ref-schuld}M. Schuld, R. Sweke, and J. J. Meyer, Effect of data encoding on the expressive power of variational quantum-machine-learning models, Phys. Rev. A **103**, 032430 (2021), <https://doi.org/10.1103/PhysRevA.103.032430>.
+
+6.  []{#ref-monaco}S. Monaco, O. Kiss, A. Mandarino, S. Vallecorsa, and M. Grossi, Quantum phase detection generalization from marginal quantum neural network models, Phys. Rev. B **107**, L081105 (2023), <https://doi.org/10.1103/PhysRevB.107.L081105>.
+
+7.  []{#ref-huang}H.-Y. Huang, R. Kueng, G. Torlai, V. V. Albert, and J. Preskill, Provably efficient machine learning for quantum many-body problems, Science **377**, eabk3333 (2022), <https://doi.org/10.1126/science.abk3333>.

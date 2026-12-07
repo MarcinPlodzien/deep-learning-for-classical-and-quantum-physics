@@ -1,0 +1,249 @@
+---
+title: "Project 1. Physical parameters of an oscillator from its trajectory"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This project builds on Lecture [6](../lectures/lecture-06.qmd). The rules and the grading are on the page [Rules and grading](rules.qmd), and the report is written in the [report template](template.qmd). The text below is the project description; the PDF has the same content.
+
+[Description (PDF)](files/project-01/project-01-description.pdf){.btn .btn-outline-primary} [Starter notebook in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/project-01/project-01-starter.ipynb){.btn .btn-outline-primary} [Download the starter notebook](files/project-01/project-01-starter.ipynb){.btn .btn-outline-primary download="project-01-starter.ipynb"}
+
+## 1 Parameters from a measured trajectory
+
+The recorded motion of a damped oscillator, such as a pendulum in air or a resonant circuit, carries two numbers of interest, the frequency of the oscillation and the rate at which it dies out. The classical way to obtain them starts from the solution of the equation of motion. Its parameters are adjusted until the curve passes as close as possible to the measured points. Such a least-squares fit runs anew for every record and needs a starting point, and the iteration used for nonlinear models goes back to Levenberg \[[2](#ref-levenberg)\] and Marquardt \[[3](#ref-marquardt)\].
+
+A neural network trained once on many simulated records with known parameters returns the parameters of a new record in one evaluation. Networks of this kind have read physical parameters from oscillator trajectories, among them the spring constant and the damping \[[1](#ref-iten)\]. A trained network gives an estimate without an uncertainty, and an ensemble of networks trained from different initial weights is one way to attach one \[[6](#ref-ensembles)\].
+
+The project builds both estimators for the damped harmonic oscillator and compares them on the same simulated data. It determines the physical regime, the noise level and the observation window in which each estimator is the better one, and relates the answer to the physics of the oscillator. It also finds where the trained network fails, in particular outside the range of its training data.
+
+## 2 The damped harmonic oscillator
+
+A particle of mass $m$ on a spring of stiffness $k$ feels the restoring force $-kx$, where $x$ is the displacement from equilibrium. In a viscous medium it also feels a friction force proportional to its velocity, which we write as $-m\gamma\dot x$. Dividing Newton's equation by $m$ gives $$\ddot x=-\omega^2x-\gamma\dot x,\qquad \omega=\sqrt{k/m}.
+\tag{1}$$ The angular frequency $\omega$ is the frequency of the oscillator without friction. The damping rate $\gamma$ is the inverse of the time in which friction alone reduces the velocity of a free particle by the factor $e$. Both have the unit of an inverse time, and we measure time in units in which $\omega$ is of order one. A trajectory is fixed by the two parameters $\omega$ and $\gamma$ and by the initial position $x_0=x(0)$ and velocity $v_0=\dot x(0)$.
+
+Equation (1) is linear, so we look for solutions $x=e^{\lambda t}$. The ansatz gives $\lambda^2+\gamma\lambda+\omega^2=0$, with the two roots $$\lambda_\pm=-\frac\gamma2\pm\sqrt{\frac{\gamma^2}{4}-\omega^2}.
+\tag{2}$$ For $\gamma<2\omega$ the roots are complex and the particle oscillates. For $\gamma>2\omega$ they are real and negative and the particle relaxes without oscillating. Combining the two exponentials so that the initial conditions hold, with the abbreviation $c=v_0+\gamma x_0/2$, gives $$x(t)=e^{-\gamma t/2}\times\begin{cases}
+x_0\cos\omega_dt+\dfrac{c}{\omega_d}\sin\omega_dt, & \omega_d=\sqrt{\omega^2-\gamma^2/4},\quad \gamma<2\omega\ \text{(underdamped)},\\[8pt]
+x_0+c\,t, & \gamma=2\omega\ \text{(critically damped)},\\[4pt]
+x_0\cosh\kappa t+\dfrac{c}{\kappa}\sinh\kappa t, & \kappa=\sqrt{\gamma^2/4-\omega^2},\quad \gamma>2\omega\ \text{(overdamped)}.
+\end{cases}
+\tag{3}$$ Each line satisfies equation (1), and the function and its derivative at $t=0$ reproduce $x_0$ and $v_0$.
+
+In the underdamped regime the particle oscillates with the damped frequency $\omega_d$, slightly below $\omega$, inside the envelope $\pm e^{-\gamma t/2}$ (Figure 1(a)). The frequency sets the spacing $\pi/\omega_d$ of the zero crossings, and $\gamma$ sets how fast the amplitude decays. In the overdamped regime the particle creeps back to $x=0$ without oscillating. At fixed $\omega$ the slowest decay rate is $\gamma/2$ below critical damping and $|\lambda_+|$ above it, and it is largest at $\gamma=2\omega$. The critically damped particle therefore returns fastest among the motions without oscillation.
+
+The trajectory changes smoothly across the critical line, although the formula switches there. For $\omega_d\to0$ the underdamped line tends to the critical one because $\cos\omega_dt\to1$ and $\sin(\omega_dt)/\omega_d\to t$, and the overdamped line does the same for $\kappa\to0$. We describe the regime by the damping ratio $$\zeta=\frac{\gamma}{2\omega},
+\tag{4}$$ which is smaller than one for underdamped, equal to one for critically damped and larger than one for overdamped motion.
+
+**Strong damping.** For $\gamma\gg\omega$ the two roots (2) are very different. Expanding the square root gives $$\lambda_+\approx-\frac{\omega^2}{\gamma}\Big(1+\frac{\omega^2}{\gamma^2}\Big),\qquad \lambda_-\approx-\gamma .
+\tag{5}$$ The fast part of the motion, $e^{\lambda_-t}$, is over after a time of order $1/\gamma$. Afterwards the particle relaxes as $$x(t)\approx\Big(x_0+\frac{v_0}{\gamma}\Big)\,e^{\lambda_+t}.
+\tag{6}$$ To leading order such a trajectory depends on $\omega$ and $\gamma$ only through the combination $\omega^2/\gamma$. The two parameters enter separately through three small effects, the short initial transient, the shift $v_0/\gamma$ of the amplitude and the relative correction $\omega^2/\gamma^2$ of the rate. A measurement deep in the overdamped regime therefore determines $\omega^2/\gamma$ well and each of $\omega$ and $\gamma$ poorly.
+
+![**Figure 1.** (a) Exact solutions (3) for $\omega=1.5$, $x_0=1$, $v_0=0$ and three damping rates. The dotted lines are the envelope $\pm e^{-\gamma t/2}$ of the underdamped curve. (b) The parameter plane. The shaded rectangle is the range of the training data, and the line $\gamma=2\omega$ separates oscillating from creeping trajectories. The $\gamma$ axis is logarithmic. (c) One trajectory of the data set, the exact solution and the $100$ measured positions with noise of standard deviation $\sigma=0.03$.](figures/project-01/fig-1.png)
+
+## 3 The data
+
+The frequency $\omega$ of every trajectory is uniform in $[1,2]$. The damping rate $\gamma$ is log-uniform in $[0.2,6]$, which means that $\ln\gamma$ is uniform, so that every factor of two in the damping is equally represented. The initial position $x_0$ is uniform in $[0.5,1.5]$ and the initial velocity $v_0$ is uniform in $[-0.5,0.5]$. Figure 1(b) shows which part of this range is overdamped.
+
+The position is measured at the $n=100$ times $t_i=0.06\,(i-1)$, $i=1,\dots,100$. The observation window $[0,5.94]$ contains about two oscillation periods for the fastest oscillators and less than one for the slowest. The noise is an independent Gaussian measurement error of every recorded position, $$x_i=x(t_i;\boldsymbol\theta)+\sigma\xi_i,\qquad \xi_i\sim\mathcal N(0,1),\qquad \boldsymbol\theta=(\omega,\gamma,x_0,v_0),
+\tag{7}$$ where $x(t;\boldsymbol\theta)$ is the exact solution (3) and $\sigma$ is the noise level. We use $\sigma=0.03$ unless stated otherwise, a small but visible perturbation of a signal of order one (Figure 1(c)).
+
+The function `make_data(n, sigma, seed)` of the starter returns such trajectories as an array $\mathsf X$ with one row per trajectory. It also returns an array $\mathsf F$ of their true parameters with the columns $(\omega,\gamma,x_0,v_0)$. The initial conditions also shape the trajectory, but only $\omega$ and $\gamma$ are properties of the oscillator, so the estimators report these two.
+
+## 4 The least-squares fit
+
+The fit chooses the parameters for which the exact solution passes closest to the measured points $(x_1,\dots,x_n)$ of one trajectory. The distance is the sum of squared differences, $$S(\boldsymbol\theta)=\sum_{i=1}^{n}\big[x_i-x(t_i;\boldsymbol\theta)\big]^2,\qquad \hat{\boldsymbol\theta}_{\rm fit}=\arg\min_{\boldsymbol\theta}S(\boldsymbol\theta).
+\tag{8}$$ All four parameters are fitted, also $x_0$ and $v_0$, because the curve cannot pass through the points without them. For the Gaussian noise of equation (7) the minimum of $S$ is the maximum-likelihood estimate.
+
+**Levenberg--Marquardt minimisation.** The function `scipy.optimize.curve_fit` of SciPy \[[4](#ref-scipy)\] minimises $S$ from a starting point $\boldsymbol\theta^{(0)}$, the argument `p0`. At the current point $\boldsymbol\theta$ it replaces the model by its linear approximation in a small change $\boldsymbol\delta$, $$x(t_i;\boldsymbol\theta+\boldsymbol\delta)\approx x(t_i;\boldsymbol\theta)+\sum_{a=1}^{4}J_{ia}\,\delta_a,\qquad J_{ia}=\frac{\partial x(t_i;\boldsymbol\theta)}{\partial\theta_a},
+\tag{9}$$ where the derivatives $J_{ia}$ form the $n\times4$ Jacobian matrix $\mathsf J$, computed by finite differences. With the linear model, $S$ is quadratic in $\boldsymbol\delta$ and its minimum follows from a $4\times4$ linear system. The step is limited to the region where the linear approximation can be trusted, and the procedure repeats until $S$ stops decreasing. We keep $\omega$ and $\gamma$ positive with bounds, for which `curve_fit` uses a trust-region variant of the same idea.
+
+The iteration uses only the local slope and curvature of $S$, so it walks downhill to the nearest minimum. Consider a trajectory without damping, $x(t)=\cos\omega_{\rm true}t$, observed for many periods. As a function of a trial frequency, $S(\omega)$ has its global minimum at $\omega_{\rm true}$ and a series of local minima beside it. A trial curve that is wrong by one full period over the window overlaps partly with the data, which creates these minima. The more periods the window contains, the narrower the valley around the true frequency. In the full fit the iteration also moves along $\gamma$, $x_0$ and $v_0$. Task 10 finds by experiment which starting points lead to the global minimum.
+
+**Error of a successful fit.** When the fit has found the right minimum and the noise is small, the linear approximation (9) around the true parameters gives the covariance matrix of the fitted parameters, $$\mathrm{Cov}(\hat{\boldsymbol\theta}_{\rm fit})\approx\sigma^2\big(\mathsf J^{\mathsf T}\mathsf J\big)^{-1},\qquad \big(\mathsf J^{\mathsf T}\mathsf J\big)_{ab}=\sum_{i=1}^nJ_{ia}J_{ib}.
+\tag{10}$$ The errors are proportional to $\sigma$. The matrix $\mathsf J^{\mathsf T}\mathsf J$ is a sum over the $n$ measured times, so it grows proportionally to $n$ when more points are measured in the same window. The errors then fall as $n^{-1/2}$. When two columns of $\mathsf J$ are almost parallel, a change of one parameter is compensated by a change of another. The matrix $\mathsf J^{\mathsf T}\mathsf J$ is then nearly singular, and the errors of these parameters become large.
+
+The second output of `curve_fit` is this matrix with $\sigma^2$ replaced by its estimate from the residuals of the fit, $$\hat\sigma^2=\frac{S(\hat{\boldsymbol\theta}_{\rm fit})}{n-4},
+\tag{11}$$ since the noise level is not passed to the function.
+
+## 5 The network
+
+A dense network maps an input vector to an output vector through layers $\boldsymbol h\mapsto\mathrm{ReLU}(\mathsf W\boldsymbol h+\boldsymbol b)$, where the rectified linear unit $\mathrm{ReLU}$ replaces every negative component by zero. The input is the vector of the $n=100$ measured positions $\boldsymbol x=(x_1,\dots,x_{100})$, and the output consists of two numbers $(\hat y_1,\hat y_2)$. The network has two hidden layers of $128$ neurons and a linear output layer (Figure 2), $$\hat{\boldsymbol y}=\mathsf W_3\,\mathrm{ReLU}\big(\mathsf W_2\,\mathrm{ReLU}(\mathsf W_1\boldsymbol x+\boldsymbol b_1)+\boldsymbol b_2\big)+\boldsymbol b_3 ,
+\tag{12}$$ with weight matrices of shapes $128\times100$, $128\times128$ and $2\times128$, about $30\,000$ trainable numbers in total.
+
+**Targets.** The first output stands for $\omega$ and the second for $\ln\gamma$, each shifted and scaled to mean zero and standard deviation one over the training set, $$y_1=\frac{\omega-\mu_1}{s_1},\qquad y_2=\frac{\ln\gamma-\mu_2}{s_2},
+\tag{13}$$ where $\mu_1,s_1$ are the mean and standard deviation of $\omega$ and $\mu_2,s_2$ those of $\ln\gamma$ in the training set. The logarithm makes a relative error of $\gamma$ cost the same at small and at large damping, and the scaling gives both outputs the same weight in the loss. The predictions are converted back by $\hat\omega=\mu_1+s_1\hat y_1$ and $\hat\gamma=\exp(\mu_2+s_2\hat y_2)$.
+
+**Loss.** For a training set of $M$ trajectories $\boldsymbol x^{(j)}$ with targets $\boldsymbol y^{(j)}$ the loss is the mean squared error $$\mathcal L=\frac1M\sum_{j=1}^{M}\frac12\Big[\big(\hat y_1(\boldsymbol x^{(j)})-y_1^{(j)}\big)^2+\big(\hat y_2(\boldsymbol x^{(j)})-y_2^{(j)}\big)^2\Big],
+\tag{14}$$ minimised with the Adam optimiser \[[5](#ref-adam)\] on mini-batches. A network that ignores its input and always returns $\hat{\boldsymbol y}=0$, the mean of the targets, has $\mathcal L=1$, because each target has variance one. The function of the input with the smallest mean squared error returns, for every input, the average of the target over all training trajectories that resemble this input.
+
+![**Figure 2.** The network (12). The $100$ measured positions of a trajectory enter as the input vector, and two hidden layers of $128$ ReLU neurons process them (only a few drawn). Two linear outputs give the standardised targets (13), from which $\hat\omega$ and $\hat\gamma$ follow.](figures/project-01/fig-2.png)
+
+## 6 Data sets, error measures and success criteria
+
+The data sets have the noise level $\sigma=0.03$ and consist of $M=20\,000$ training trajectories (seed 1), $2000$ validation trajectories (seed 2) and $1000$ test trajectories (seed 3). The network of Task 3 is trained on $90\,\%$ of the training set and validated on the remaining $10\,\%$, held out at random within each regime, a stratified split. The networks of the later tasks are validated on the validation set. Both estimators are compared on the test set only.
+
+For a test trajectory with true parameters $(\omega,\gamma)$ and estimates $(\hat\omega,\hat\gamma)$ we define the errors $$\Delta_\omega=\hat\omega-\omega,\qquad \Delta_\gamma=\ln\hat\gamma-\ln\gamma=\ln\frac{\hat\gamma}{\gamma}.
+\tag{15}$$ For small errors $\Delta_\gamma\approx(\hat\gamma-\gamma)/\gamma$ is the relative error of $\gamma$. Over a set of $N$ test trajectories we summarise them by the medians $\operatorname{med}|\Delta_\omega|$ and $\operatorname{med}|\Delta_\gamma|$ and by the root-mean-square errors $$\mathrm{RMSE}_\omega=\Big(\frac1{N}\sum_{j=1}^{N}\Delta_{\omega,j}^2\Big)^{1/2},\qquad \mathrm{RMSE}_\gamma=\Big(\frac1{N}\sum_{j=1}^{N}\Delta_{\gamma,j}^2\Big)^{1/2}.
+\tag{16}$$ The median absolute error is the typical error and is insensitive to a few very wrong estimates. The root-mean-square error (RMSE) is dominated by the largest errors. The function `errors` of the starter computes all four and counts the fits that returned no result.
+
+A successful solution meets four criteria. A single training run of a network fluctuates with its random initial weights and the order of its batches, so criteria (ii) to (iv) use the mean over three trainings with the seeds $0$, $1$ and $2$.
+
+(i) On $200$ noise-free test trajectories, $\sigma=0$, the fit started from the default point reaches $\operatorname{med}|\Delta_\omega|<10^{-5}$ and $\operatorname{med}|\Delta_\gamma|<10^{-5}$.
+
+(ii) On the test set with $\sigma=0.03$, the typical errors of the network of Task 3, averaged over the three seeds, are $\operatorname{med}|\Delta_\omega|<0.03$ and $\operatorname{med}|\Delta_\gamma|<0.06$.
+
+(iii) Averaged over the three seeds, both typical errors of the network are smaller for $20\,000$ training trajectories than for $1000$.
+
+(iv) In Task 10 the fit started from the prediction of the network finds $\omega$ within $0.1$ for at least $475$ of the $500$ test trajectories, on average over the networks of the three seeds.
+
+The reference solution meets every criterion with a wide margin, by more than two orders of magnitude for (i), about a factor of two for (ii), about a quarter of the error for (iii) and all $500$ trajectories for (iv).
+
+## 7 Tasks
+
+Tasks 1 to 3 build and verify the two estimators, and Task 4 compares them on the standard data set. Tasks 5 to 10 find which property of the data or of the oscillator decides the comparison. The complete set of tasks needs about ten minutes of computing on a CPU. Lecture 6 gives the background on reading physical parameters from trajectories.
+
+### Task 1. The exact solution and the data
+
+Both estimators rely on the exact solution, the fit as its model and the network through its training data. The function `x_exact` of the starter is therefore verified first. It switches between the three lines of equation (3), since the underdamped line alone is undefined for $\gamma>2\omega$.
+
+Four checks confirm it in all three regimes. The function returns $x_0$ at $t=0$, and a finite difference over $h=10^{-6}$ reproduces $v_0$. The residual $\ddot x+\gamma\dot x+\omega^2x$ from finite differences on a grid of spacing $10^{-4}$ is close to zero away from the ends of the grid. The trajectory agrees to numerical precision with the first component of $e^{\mathsf Gt}(x_0,v_0)^{\mathsf T}$ from `scipy.linalg.expm`, where $$\mathsf G=\begin{pmatrix}0&1\\-\omega^2&-\gamma\end{pmatrix}.
+\tag{17}$$ For $\gamma=2\omega(1\pm10^{-6})$ the underdamped and overdamped lines differ from the critical line by an amount of the order of $10^{-6}$.
+
+The starter already generates the three data sets of Section 6 with `make_data`, so this task inspects and checks them. Every trajectory is one row of a pandas table with its parameters, its damping ratio, its regime and its set. Its $100$ positions form one row of an array stored in a separate file, and the identifier `traj_id` links the two. The starter holds out $10\,\%$ of the training rows within each regime, converts the arrays to PyTorch tensors and feeds the training pairs to the network through a `DataLoader` in shuffled mini-batches.
+
+Plot five test trajectories with similar $\gamma$ and different $\omega$, and five with similar $\omega$ and different $\gamma$. Count the overdamped trajectories in the training set. Compare their fraction with the overdamped part of the area of the rectangle in Figure 1(b), measured with $\ln\gamma$ on the vertical axis.
+
+Explain how the number of zero crossings in the window depends on $\omega$ and what $\gamma$ changes. Find how many times an overdamped trajectory can cross zero. Describe the data set that a uniform distribution of $\gamma$ in $[0.2,6]$ would give.
+
+### Task 2. The least-squares fit
+
+The fit is the reference estimator, and its errors on the test set are the baseline for the network. Complete the function `fit_trajectory` of the starter, which calls `curve_fit` with the model, the times, the data, the bounds and the starting point $$\boldsymbol\theta^{(0)}=(1.5,\,1,\,x_1,\,0),
+\tag{18}$$ the middle of the parameter ranges and the first measured position.
+
+Fit $200$ noise-free test trajectories with `fit_many` and verify criterion (i). Then fit the $1000$ noisy test trajectories, measure the time, and keep the results for Tasks 4, 8 and 10. Report the four error measures for both cases. Noise-free errors near $10^{-3}$ indicate that the starting point was not passed.
+
+Plot one noisy trajectory with its fit, and below it the residuals $x_i-x(t_i;\hat{\boldsymbol\theta}_{\rm fit})$. For a good fit the root-mean-square residual equals $$\sqrt{\frac{S(\hat{\boldsymbol\theta}_{\rm fit})}{n}}\approx\sigma\sqrt{\frac{n-4}{n}},
+\tag{19}$$ slightly below $\sigma$ because four parameters are adjusted to the $n$ points. Verify this for a few hundred fits.
+
+Explain why the error on noise-free data differs from zero. Describe the residuals of a good fit and what a pattern in them indicates. State how the fitted $\omega$ and $\gamma$ change when $x_0$ is fixed at a wrong value, and why the bounds on $\omega$ and $\gamma$ are needed.
+
+### Task 3. The network and its training
+
+The second estimator is trained once on the training set. Complete the class `ParamNet` of the starter, which implements equation (12) with `nn.Sequential`.
+
+Train it with `train_network` on the loader of the kept training rows, with the held-out rows as validation data. The function minimises the loss (14) with Adam for $30$ epochs, with batches of $128$ and a learning rate of $10^{-3}$ that falls to zero along a cosine. Plot the training and the validation loss against the epoch on a logarithmic axis, with $\mathcal L=1$ as a reference line.
+
+Train two more networks on the same rows with the seeds $1$ and $2$, each with its own loader of the same seed. The loss of the untrained network is close to one. Averaged over the three seeds, the final validation loss lies at least ten times below one, and the validation loss stays close to the training loss. A loss that stays near one indicates a ReLU after the output layer.
+
+State what a validation loss that rises while the training loss falls would mean. Find how much more an error of a tenth of $\gamma$ costs at $\gamma=5$ than at $\gamma=0.2$ when the network predicts $\gamma$ itself without the logarithm.
+
+### Task 4. Network against fit
+
+This task gives the first direct comparison on the standard data set. Predict $\hat\omega$ and $\hat\gamma$ of the test set with `predict`, time the call, and take the fitted values of Task 2.
+
+Plot $\hat\omega$ against $\omega$ and $\hat\gamma$ against $\gamma$ for both estimators, with the diagonal and with underdamped and overdamped trajectories in different colours. Plot the histograms of $\Delta_\omega$ and $\Delta_\gamma$ with a logarithmic count axis. Tabulate the four error measures of both estimators for all test trajectories and for each regime. Criterion (ii) holds for the mean over the three networks of Task 3.
+
+Find which estimator has the smaller typical error and which the smaller RMSE, and which trajectories dominate each measure. Identify the trajectories whose fitted values lie far from the diagonal. Find the range of the predictions $\hat\omega$ of the network and relate it to the training data. Compare the prediction time of the network with the time of the fits.
+
+### Task 5. More training data
+
+Before the gap between network and fit is attributed to physics, the amount of training data has to be excluded as its cause. Train new networks on the first $M=1000$, $2000$, $5000$, $10\,000$ and $20\,000$ training trajectories, for $30\times20\,000/M$ epochs each, which keeps the number of optimisation steps between $4700$ and $4800$.
+
+Record the final training and validation losses and the typical errors on the test set, for all test trajectories and for the underdamped ones. Plot the typical errors against $M$ on logarithmic axes, with the typical errors of the fit as horizontal lines. Repeat $M=1000$ and $M=20\,000$ with the seeds $1$ and $2$. Criterion (iii) holds for the means over the three seeds. Neighbouring values of $M$ differ by statistical fluctuations, so the comparison rests on $M=1000$ and $M=20\,000$.
+
+Explain what limits the network at small $M$. From the trend, state how the typical error of the network compares with that of the fit at larger $M$. Name the origin of the remaining gap for underdamped trajectories.
+
+### Task 6. Noise level
+
+Equation (10) predicts how the fit degrades with noise. This task tests the prediction and finds the noise level at which the ranking of the two estimators changes.
+
+For each of $\sigma=0.003$, $0.01$, $0.03$, $0.1$ and $0.3$, generate new data sets with the seeds of Section 6, train a network and fit the $1000$ test trajectories. Compute the error measures of both estimators on all test trajectories and on the underdamped ones. Plot the typical error and the RMSE of both parameters against $\sigma$ on logarithmic axes.
+
+For the underdamped trajectories the typical error of the fit is proportional to $\sigma$, a slope of one on the logarithmic plot. A smaller slope indicates that overdamped trajectories were included.
+
+Find how the errors of the two estimators compare as $\sigma$ grows and explain the trend. Explain why the typical error of the network stops decreasing at small $\sigma$.
+
+### Task 7. Number of samples and length of the window
+
+The information in a record depends on how densely and how long the motion is observed, and this task separates the two. A new network is needed for every input size.
+
+First keep every $r$-th point of the trajectories for $r=8,4,2,1$, which gives $n=13$, $25$, $50$ and $100$ points in the same window. Then keep the first $17$, $33$ or $50$ points, which shortens the window to about $1$, $2$ or $3$ time units. In each case train a network and fit the test trajectories with the corresponding times. Plot the typical errors of both estimators against $n$ and against the window length.
+
+For the underdamped trajectories the typical error of the fit follows $n^{-1/2}$ in the first case, within the statistical scatter.
+
+Compare the effect of fewer points in the same window with that of a shorter window and explain the difference. State what a window of one time unit contains for an oscillator with $\omega=1$.
+
+### Task 8. Damping ratio and critical damping
+
+Task 4 shows that the two estimators fail on different trajectories. This task locates the failures in the damping ratio $\zeta$ and explains them with equations (5) and (6).
+
+Sort the test trajectories of Task 4 into bins of $\zeta$, for example $[0,0.3)$, $[0.3,0.7)$, $[0.7,1)$, $[1,1.5)$ and $[1.5,3]$, and compute the error measures of both estimators in each bin. Plot the typical error and the RMSE of both parameters against $\zeta$. For the overdamped trajectories compute the error of the slow rate, $$\Delta_{\rm slow}=\ln\frac{\hat\omega^2}{\hat\gamma}-\ln\frac{\omega^2}{\gamma},
+\tag{20}$$ and compare the medians of $|\Delta_{\rm slow}|$, $|\ln(\hat\omega/\omega)|$ and $|\Delta_\gamma|$, which are all relative errors.
+
+For the overdamped trajectories the typical error of $\omega^2/\gamma$ is much smaller than the typical errors of $\omega$ and $\gamma$ separately.
+
+State whether the errors of either estimator change abruptly at $\zeta=1$. Explain the growth of the errors for $\zeta>1$ with equation (6) and with the nearly parallel columns of $\mathsf J$. Find what the network predicts for a trajectory that carries almost no information about $\omega$, and how this affects its errors in the overdamped regime.
+
+### Task 9. Outside the training range
+
+The network has seen one rectangle of parameters, while the fit uses an equation valid everywhere. Generate $1000$ test trajectories with $\omega$ uniform in $[0.5,3]$ and $\gamma$ log-uniform in $[0.05,20]$, predict them with the network of Task 4 and fit them.
+
+Plot $\hat\omega$ against $\omega$ and $\hat\gamma$ against $\gamma$ for both estimators with the training range marked. Report the error measures inside and outside the training range separately, since a median over all trajectories hides the difference. Inside the training range both estimators reach the errors of Task 4.
+
+Describe what the network predicts for $\omega=3$ and explain it. Explain why the fit is unaffected by the training range. Name the estimator to trust for an oscillator with unknown parameters.
+
+### Task 10. Starting points and many oscillations
+
+The fit needs a starting point, which so far was the middle of the range. This task tests how sensitive the fit is to it, and whether the network supplies a starting point where many oscillations create local minima of $S$.
+
+Refit the test set of Task 4 from $\boldsymbol\theta^{(0)}=(\omega^{(0)},\,1,\,x_1,\,0)$ with $\omega^{(0)}=0.5$, $3$ and $5$, and count the fits whose $\hat\omega$ differs from that of Task 2 by more than $0.05$.
+
+Then generate data with many oscillations in the window, $\omega$ uniform in $[3,8]$ and $\gamma$ log-uniform in $[0.05,0.5]$. The sets hold $20\,000$, $2000$ and $500$ trajectories, and a new network is trained on them, together with two more with the seeds $1$ and $2$. Fit the test trajectories from four starting points. These are $(1.5,\,0.2,\,x_1,\,0)$ below all frequencies of the data, the middle of the range $(5.5,\,0.2,\,x_1,\,0)$, the prediction of the network $(\hat\omega,\hat\gamma,x_1,0)$ and the true parameters. A fit counts as failed for $|\Delta_\omega|>0.1$. Plot $\hat\omega$ against $\omega$ and report the number of failed fits for each starting point. Draw $S(\omega)$ for one trajectory with the other three parameters at their true values.
+
+The fit started from the true parameters fails for none or almost none of the trajectories, and criterion (iv) holds for the fits started from the networks of the three seeds.
+
+Identify the fits of the first part that move with the starting point and explain why these move. Describe where the failed fits of the second part end and what the fitted curve looks like. Count the local minima of $S(\omega)$ and state whether the full fit is caught in them. Propose a starting frequency that needs no network, for example from the zero crossings of the data. Compare the typical errors of the network alone and of the fit started from the network.
+
+::: {.callout-important icon=false}
+## Minimum for a pass
+
+
+A pass requires Tasks 1 to 5 with criteria (i) to (iii), and Tasks 6 and 8.
+
+:::
+
+The executed notebook that reaches the minimum for a pass gives the grade 4.0. The minimum together with a report, even a weak one, gives 4.5. The grade 5.0 requires all of Tasks 1 to 10 done end to end in the notebook, together with a very good report.
+
+### Ideas for further work (not required for any grade)
+
+*An uncertainty from an ensemble.* Train five networks that differ only in their seeds. The mean and the standard deviation of their predictions serve as estimate and uncertainty \[[6](#ref-ensembles)\]. Compare this spread with the actual test error, with the uncertainty of `curve_fit` from equations (10) and (11), and with the error outside the training range of Task 9. The comparison shows whether the network can tell when its own answer is unreliable.
+
+*A random force.* An oscillator in a thermal environment feels a random force in addition to friction, $$\ddot x=-\omega^2x-\gamma\dot x+\sqrt{2D}\,\eta(t),\qquad \langle\eta(t)\eta(t')\rangle=\delta(t-t'),
+\tag{21}$$ where $\eta$ is Gaussian white noise and $D$ sets its strength. The function `make_langevin_data` of the starter integrates this equation, and $D=0.002$ is a suitable value. The deviation from the noise-free solution obeys the same linear equation. It starts at zero and saturates at the standard deviation $\sqrt{D/(\gamma\omega^2)}$ after a time of order $2/\gamma$. Deviations at neighbouring times are strongly correlated, whereas measurement errors are independent at every time. A network trained on such data, compared with the fit of the exact solution and its residuals, shows which estimator copes with noise that the fitted model does not describe.
+
+## 8 The report
+
+The report is a short paper in the style of Physical Review A, written with the REVTeX template of the Projects page of the course website. The introduction states the problem of reading physical parameters from a measured trajectory and the two approaches, with citations. The preliminaries define the equation of motion (1), its solution (3), the data model (7), the least-squares problem (8) and the error measures (15) and (16). The methodology describes the fit with its starting point and the network with its targets and loss, with the numerical details in an appendix.
+
+The results contain at least the loss curves, the predicted against true parameters and the error histograms of both estimators. They also contain the errors against the number of training trajectories, against the noise level and against the damping ratio. A report for the grade 4.5 may be limited to the results of the minimum for a pass, and the results of Tasks 7, 9 and 10 are expected for 5.0. The conclusions say, without formulas, when the network is the better estimator, when the fit is, and why. The section *Use of AI tools* declares which parts were done with an AI language model.
+
+## 9 Submission
+
+The submission is one ZIP archive, named with the project number, the surname and the first name in capitals without Polish diacritics. For Jan Kowalski the archive is `PROJECT_1_KOWALSKI_JAN.zip`, and an e-mail about the submission carries the same name in its subject. The archive is uploaded through the Dropbox file request given in the course rules. The file request closes on 17 January 2027, the final deadline for every project. The archive contains the executed notebook `PROJECT_1_KOWALSKI_JAN.ipynb`, the report `PROJECT_1_KOWALSKI_JAN.pdf` and the folder `PROJECT_1_KOWALSKI_JAN_report/` with the report sources.
+
+The notebook stores its outputs, runs from top to bottom on a CPU and produces every number and figure of the report. The report is required for the grades 4.5 and 5.0. The rules and the grading are on the page Rules and grading of the Projects section of the course website.
+
+## References
+
+1.  []{#ref-iten}R. Iten, T. Metger, H. Wilming, L. del Rio, and R. Renner, Discovering physical concepts with neural networks, Phys. Rev. Lett. **124**, 010508 (2020), <https://doi.org/10.1103/PhysRevLett.124.010508>.
+
+2.  []{#ref-levenberg}K. Levenberg, A method for the solution of certain non-linear problems in least squares, Q. Appl. Math. **2**, 164 (1944), <https://doi.org/10.1090/qam/10666>.
+
+3.  []{#ref-marquardt}D. W. Marquardt, An algorithm for least-squares estimation of nonlinear parameters, J. Soc. Ind. Appl. Math. **11**, 431 (1963), <https://doi.org/10.1137/0111030>.
+
+4.  []{#ref-scipy}P. Virtanen *et al.*, SciPy 1.0: fundamental algorithms for scientific computing in Python, Nat. Methods **17**, 261 (2020), <https://doi.org/10.1038/s41592-019-0686-2>.
+
+5.  []{#ref-adam}D. P. Kingma and J. Ba, Adam: A method for stochastic optimization, arXiv:1412.6980 (2014), <https://arxiv.org/abs/1412.6980>.
+
+6.  []{#ref-ensembles}B. Lakshminarayanan, A. Pritzel, and C. Blundell, Simple and scalable predictive uncertainty estimation using deep ensembles, in *Advances in Neural Information Processing Systems 30* (2017), arXiv:1612.01474, <https://arxiv.org/abs/1612.01474>.

@@ -1,0 +1,127 @@
+---
+title: "Project example: Ising couplings learned by a convolutional network"
+toc: true
+toc-depth: 2
+code-tools: false
+---
+
+This example builds on Lectures [4](../lectures/lecture-04.qmd)–[5](../lectures/lecture-05.qmd). It is solved in full and is not offered for credit. It shows how a physics question is turned into a learning problem and answered step by step. Read the problem statement below first, try to plan your own approach, and then follow the worked notebook, which contains the complete solution with its results.
+
+[Problem statement (PDF)](files/example-inverse-ising/example-inverse-ising-description.pdf){.btn .btn-outline-primary} [Worked solution in Colab](https://colab.research.google.com/github/MarcinPlodzien/deep-learning-for-classical-and-quantum-physics/blob/main/projects/files/example-inverse-ising/example-inverse-ising-notebook.ipynb){.btn .btn-outline-primary} [Download the worked notebook](files/example-inverse-ising/example-inverse-ising-notebook.ipynb){.btn .btn-outline-primary download="example-inverse-ising-notebook.ipynb"}
+
+::: {.callout-important icon=false}
+## A project example
+
+
+This example is solved in full. Its folder contains this description and the executed notebook `notebook/Example_project_notebook.ipynb`, which carries out every step, prints every number quoted below and draws every result figure. The description states the physics, the methods and the main results, and the notebook shows how they are computed.
+
+:::
+
+## 1 The physical problem
+
+A magnet is characterised by the couplings between its spins. In many experiments and simulations the spin configurations can be observed, while the couplings that produced them are unknown. Reconstructing the couplings from observed configurations is the inverse Ising problem \[[1](#ref-nguyen)\]. It appears in physics, for example when an effective spin model is fitted to snapshots of cold atoms in optical lattices, and in biology and data science, where neurons or amino acids take the role of spins.
+
+This example studies one model throughout, a two-dimensional Ising model with long-range couplings, and recovers its couplings with a single convolutional filter. In the first part every configuration comes with its energy, and the couplings are found by regression. In the second part only the configurations are observed, and the couplings are found by maximising the pseudo-likelihood \[[2](#ref-besag), [3](#ref-aurell)\]. In both parts the learned filter can be compared with the exact couplings, so the success of the learning is measured directly.
+
+## 2 The long-range Ising model
+
+Spins $s_i=\pm1$ sit on the $N=L^2$ sites of an $L\times L$ square lattice with periodic boundaries. For an integer displacement $\boldsymbol r=(r_x,r_y)$ the symbol $i+\boldsymbol r$ denotes the site displaced from $i$ by $\boldsymbol r$. Two spins at distance $|\boldsymbol r|$ interact with the ferromagnetic coupling $$J(\boldsymbol r)=\frac{J_0}{|\boldsymbol r|^{\alpha}}\quad\text{for }0<|\boldsymbol r|\le R,\qquad J(\boldsymbol r)=0\ \text{otherwise},
+\tag{1}$$ with $J_0=1$, $\alpha=3$ and the cut-off $R=3$. Each spin interacts with 28 neighbours inside a disc of radius 3, at six distinct distances (Figure 1). The cut-off makes the couplings fit inside a convolution filter. The energy of a configuration $\boldsymbol s=(s_1,\dots,s_N)$ is $$E(\boldsymbol s)=-\frac12\sum_{i=1}^N\sum_{\boldsymbol r}J(\boldsymbol r)\,s_i\,s_{i+\boldsymbol r}.
+\tag{2}$$ The double sum visits every pair twice, once from each spin, since $J(\boldsymbol r)=J(-\boldsymbol r)$, and the factor $\tfrac12$ counts each pair once. At temperature $T$, with Boltzmann's constant equal to one and $\beta=1/T$, a configuration occurs with the probability $$P(\boldsymbol s)=\frac{e^{-\beta E(\boldsymbol s)}}{Z},\qquad Z=\sum_{\boldsymbol s}e^{-\beta E(\boldsymbol s)} .
+\tag{3}$$ We measure the magnetisation and the energy per spin, $m=\frac1N\sum_is_i$ and $e=E/N$. At low temperature most spins are parallel and $|m|$ is close to one, which is the ordered phase. At high temperature $m$ is close to zero. Mean-field theory places the transition at $T_{\rm MF}=\sum_{\boldsymbol r}J(\boldsymbol r)\approx6.95$. A Monte Carlo scan on a $16\times16$ lattice puts the maximum of the susceptibility at $T\approx\input{num_tpeak.tex}$, and all temperatures used in the inverse problems lie above this value, in the disordered phase.
+
+![**Figure 1.** Left: site $i$ and its 28 coupled neighbours within distance $R=3$, shaded by the strength of $J(\boldsymbol r)=J_0/|\boldsymbol r|^3$. Right: the forward problem, sampling configurations from given couplings, and the two inverse problems of this example.](figures/example-inverse-ising/fig-1.png)
+
+### Metropolis sampling
+
+Flipping the spin $s_i$ changes the energy (2) by $$\Delta E_i=2s_ih_i,\qquad h_i=\sum_{\boldsymbol r}J(\boldsymbol r)\,s_{i+\boldsymbol r},
+\tag{4}$$ where $h_i$ is the local field of the 28 neighbours at site $i$. The Metropolis algorithm \[[4](#ref-metropolis)\] accepts a proposed flip with probability $\min(1,e^{-\beta\Delta E_i})$. This rule satisfies detailed balance with respect to (3), so after a burn-in the chain visits configurations with the Boltzmann probability. Consecutive configurations are correlated, so configurations are stored only every few sweeps and many independent chains are run. The chessboard update often used for nearest-neighbour models does not apply here, because sites at distance 2 have the same colour and interact, so sites are updated one after another.
+
+::: {.callout-important icon=false}
+## Algorithm: Metropolis sampling of the long-range Ising model at temperature $T$
+
+
+1.  Start from a random configuration, each $s_i=\pm1$ with probability $1/2$.
+
+2.  Perform one sweep, that is, repeat $N=L^2$ times:
+
+    (a) choose a site $i$ uniformly at random;
+
+    (b) compute the local field $h_i=\sum_{\boldsymbol r}J(\boldsymbol r)s_{i+\boldsymbol r}$ over the 28 displacements with $0<|\boldsymbol r|\le R$, the lattice indices taken modulo $L$;
+
+    (c) compute the energy change of the flip, $\Delta E_i=2s_ih_i$;
+
+    (d) if $\Delta E_i\le0$, flip the spin, $s_i\to-s_i$; otherwise draw $u$ uniformly from $[0,1)$ and flip it only if $u<e^{-\beta\Delta E_i}$.
+
+3.  Repeat step 2 for $n_{\rm burn}$ sweeps without storing anything (burn-in).
+
+4.  Continue the sweeps and store the configuration after every $n_{\rm between}$ sweeps, until $n_{\rm samples}$ configurations are stored.
+
+:::
+
+The success criterion of both parts is the relative error of the recovered coupling kernel, $$\varepsilon=\frac{\|\hat J-J\|_2}{\|J\|_2},
+\tag{5}$$ with the norm taken over all entries of an $11\times11$ kernel centred at $\boldsymbol r=0$. The kernel is larger than the disc of radius $R$, so a learned kernel must also find the zeros beyond the interaction range.
+
+## 3 Part 1. The energy as a convolution
+
+The inner sum of (2) is a convolution of the configuration with the coupling kernel. A convolutional layer with an $11\times11$ filter $\mathsf W$, periodic (circular) padding and no bias computes $\phi_i=\sum_{\boldsymbol r}\mathsf W(\boldsymbol r)s_{i+\boldsymbol r}$ at every site. Multiplying by the input spin and summing gives the network energy $$\hat E_{\mathsf W}(\boldsymbol s)=\sum_is_i\,\phi_i=\sum_i\sum_{\boldsymbol r}\mathsf W(\boldsymbol r)\,s_is_{i+\boldsymbol r},
+\tag{6}$$ which coincides with (2) for $\mathsf W(\boldsymbol r)=-\tfrac12J(\boldsymbol r)$. The minus sign is the ferromagnetic sign convention, and the factor $\tfrac12$ is the double counting of each pair. The same filter acts at every site, which is the translation invariance of the couplings, and the filter has a finite size, which is the finite range $R$. The network is trained on configurations labelled with their exact energies, with the mean squared error of the energy per spin as the loss (Figure 2, top).
+
+The filter is not unique. With the pair sums $C(\boldsymbol r)=\sum_is_is_{i+\boldsymbol r}$, which satisfy $C(\boldsymbol r)=C(-\boldsymbol r)$ on a periodic lattice, $$\hat E_{\mathsf W}=\sum_{\boldsymbol r}\mathsf W(\boldsymbol r)C(\boldsymbol r)=\sum_{\boldsymbol r}\underbrace{\tfrac12\big[\mathsf W(\boldsymbol r)+\mathsf W(-\boldsymbol r)\big]}_{\mathsf W_{\rm s}(\boldsymbol r)}\,C(\boldsymbol r).
+\tag{7}$$ Only the symmetric part $\mathsf W_{\rm s}$ affects the energy. The antisymmetric part receives zero gradient and keeps its random initial value, so the physical couplings are read from $-2\mathsf W_{\rm s}$. The centre weight multiplies $C(\boldsymbol 0)=N$, a constant energy offset, which the exact energy does not contain, so the learned centre must vanish.
+
+![**Figure 2.** Top: the energy network of Part 1, one $11\times11$ circular convolution, a product with the input spins and a sum over the lattice. Bottom: the pseudo-likelihood network of Part 2, a convolution with the centre fixed to zero that produces $\theta_i\approx\beta h_i$, followed by the logistic log-probability of the observed spin.](figures/example-inverse-ising/fig-2.png)
+
+The training set contains 2500 configurations on a $16\times16$ lattice at $T=3$, 5, 7, 10, 20 and fully random ones. One of the four Markov chains at every temperature and a quarter of the random configurations are held out for validation, which leaves 1875 configurations for the fit, and a test set at the temperatures $T=4$, 6.5 and 15 checks the predictions on unseen data once, after training. The loss is quadratic in the weights. We first train with the Adam optimiser on shuffled mini-batches of 128 configurations for 100 epochs, which lowers the training and validation losses together but leaves the couplings with the error $\varepsilon=\input{num_part1_adam_eps.tex}$. The problem is ill-conditioned, because in ordered configurations the pair sums $C(\boldsymbol r)$ at all distances are close to $N$. The full-batch quasi-Newton method L-BFGS (limited-memory Broyden--Fletcher--Goldfarb--Shanno), which builds a curvature estimate from recent gradients, then reaches the minimum. The energy per spin is reproduced with a root-mean-square error of $6.6\times10^{-8}$ on the test set, and the learned couplings agree with the exact kernel with $\varepsilon=\input{num_part1_eps.tex}$, at the level of floating-point rounding (Figure 3). The entries beyond $R$ and the centre are zero within rounding, and the antisymmetric part, up to 0.08 in size, did not change during training. The regression succeeds because each labelled configuration is one linear equation for the 61 symmetric unknowns.
+
+![**Figure 3.** Part 1. (a) Learned filter $\mathsf W$, (b) its symmetric part, (c) the exact filter $-J/2$, (d) the learned couplings $-2\mathsf W_{\rm s}(\boldsymbol r)$ against $|\boldsymbol r|$ for all 120 off-centre entries, with the exact values.](figures/example-inverse-ising/fig-3.png)
+
+## 4 Part 2. Couplings from samples only
+
+Without energies the natural method is maximum likelihood, but $P(\boldsymbol s)$ contains the partition function, a sum over $2^N$ configurations. The conditional probability of one spin given all the others does not contain $Z$. The configurations with $s_i=\pm1$ and the rest fixed differ in energy by $2h_i$, so $$P(s_i\,|\,\text{rest})=\frac{e^{\beta s_ih_i}}{e^{\beta h_i}+e^{-\beta h_i}}=\sigma(2\beta s_ih_i),\qquad\sigma(z)=\frac1{1+e^{-z}} .
+\tag{8}$$ The local field is a convolution with a filter $\mathsf K$ whose centre is fixed to zero, $\theta_i=(\mathsf K\star\boldsymbol s)_i$, and (8) is a logistic output (Figure 2, bottom). The pseudo-likelihood \[[2](#ref-besag)\] replaces the likelihood by the product of all conditionals, and its negative logarithm per spin is the loss $$\mathcal L_{\rm PL}(\mathsf K)=-\frac1{MN}\sum_{m=1}^M\sum_{i=1}^N\log\sigma\big(2s_i^{(m)}\theta_i^{(m)}\big).
+\tag{9}$$ Each spin is the label of its own site and its neighbours are the input, so this is logistic regression with 120 weights shared over the lattice. The estimator is consistent, which means that its minimum approaches the true couplings as $M\to\infty$ \[[3](#ref-aurell), [1](#ref-nguyen)\]. The observed data are the $M$ snapshots, the learned quantity is $\mathsf K$, and the success criterion is (5) applied to $\mathsf K$ and $\beta J$.
+
+The data determine only the product $\beta J$, because $P(\boldsymbol s)$ and (8) are unchanged under $\beta\to c\beta$, $J\to J/c$. The network therefore learns $\mathsf K(\boldsymbol r)=\beta J(\boldsymbol r)$, and the couplings in energy units follow from $T\mathsf K$ only when the temperature is known.
+
+As a baseline we use the naive mean-field inversion \[[1](#ref-nguyen)\]. The connected correlation $C_{ij}=\langle s_is_j\rangle-\langle s_i\rangle\langle s_j\rangle$ is measured from the snapshots, and mean-field theory gives $\beta J_{ij}\approx-(C^{-1})_{ij}$ for $i\ne j$. The relation is exact for Gaussian variables with $P(\boldsymbol s)\propto\exp(-\tfrac12\boldsymbol s^{\mathsf T}\mathsf A\boldsymbol s)$, whose covariance is $\mathsf C=\mathsf A^{-1}$, since comparison with $e^{-\beta E}=\exp(\tfrac12\sum_{i\ne j}\beta J_{ij}s_is_j)$ gives $A_{ij}=-\beta J_{ij}$. For Ising spins it is an approximation, accurate at weak coupling. In a translation-invariant system $C_{ij}$ depends only on $\boldsymbol x_j-\boldsymbol x_i$, so the matrix acts as a convolution and is diagonal in Fourier space. Its inverse follows by inverting the Fourier transform $\tilde C(\boldsymbol k)$ mode by mode. Mean-field theory neglects correlated fluctuations, so the estimate is expected to be biased when correlations are strong.
+
+We sample three independent data sets of $10^4$ snapshots on a $20\times20$ lattice at $T=6.5$, where clusters of aligned spins extend over several sites, and at $T=10$, where correlations are weak. Each data set comes from 20 chains with 1000 burn-in sweeps and 10 sweeps between snapshots. Both methods are applied to the first $M$ snapshots of each data set.
+
+![**Figure 4.** Part 2. (a) Relative coupling error (5) against the number of snapshots for the pseudo-likelihood and the mean-field inversion at $T=6.5$ and $T=10$, mean and spread over three data sets. (b), (c) Estimates of $\beta J(\boldsymbol r)$ from $M=10^4$ snapshots against $|\boldsymbol r|$, with the exact values.](figures/example-inverse-ising/fig-4.png)
+
+Table [1](#tab:errors){reference-type="ref" reference="tab:errors"} and Figure [\[fig:part2\]](#fig:part2){reference-type="ref" reference="fig:part2"} show the coupling errors. The pseudo-likelihood error decreases as $M^{-1/2}$ at both temperatures, from 0.208 at $M=100$ to 0.0219 at $M=10^4$ for $T=6.5$, so no bias is visible at these sample sizes. The relative error is larger at $T=10$, where $\beta J$ is smaller and the spins are closer to independent. The mean-field inversion is close to the pseudo-likelihood at $T=10$, with 0.0330 against 0.0286 at $M=10^4$. At $T=6.5$ its error levels off at 0.0660, about 3.0 times the pseudo-likelihood error, because it overestimates the couplings, for example the nearest-neighbour coupling as 0.1639 against the exact $\beta J_0=0.1538$, while the pseudo-likelihood gives 0.1538.
+
+::: {#tab:errors}
+  ------- ------------------- ------------ ------------------- ------------
+                $T=6.5$                          $T=10$        
+      $M$  pseudo-likelihood   mean field   pseudo-likelihood   mean field
+      100       0.2080           0.2322          0.2571           0.2605
+      300       0.1359           0.1536          0.1502           0.1512
+     1000       0.0702           0.0936          0.0917           0.0935
+     3000       0.0385           0.0727          0.0518           0.0546
+    10000       0.0219           0.0660          0.0286           0.0330
+  ------- ------------------- ------------ ------------------- ------------
+
+  : Relative coupling error [\[eq:eps\]](#eq:eps){reference-type="eqref" reference="eq:eps"} averaged over three independent data sets of a $20\times20$ lattice.
+:::
+
+Converting the learned kernels with the known temperatures gives the nearest-neighbour coupling $J_0=0.999\pm0.005$ from $T=6.5$ and $J_0=1.003\pm0.004$ from $T=10$, both consistent with the exact value 1. Beyond the range $R$ the pseudo-likelihood entries stay below 0.002 at $T=6.5$, at the level of the statistical noise.
+
+A small $\varepsilon$ is a statement about the kernel. To test the physics of the learned model we sample new configurations at $T=6.5$ from both learned kernels and compare observables with the original data. The energy per spin, computed with the true couplings, is $-0.7165\pm0.0030$ for the pseudo-likelihood model and $-0.7216\pm0.0008$ for the data, and $\langle|m|\rangle$ is $0.1223\pm0.0014$ against $0.1220\pm0.0006$, where the uncertainties are standard errors from the scatter between independent Markov chains. The differences are 1.6 and 0.2 combined standard errors, and the largest difference among the observables we compare is about two standard errors, a marginal difference that 3000 re-sampled snapshots do not resolve. The mean-field model gives $-0.8084$ and 0.1429, 35 and 10 standard errors away from the data, because its couplings are too strong. Figure [\[fig:validation\]](#fig:validation){reference-type="ref" reference="fig:validation"} compares the correlation function $G(r)=\frac{1}{2N}\sum_i\langle s_is_{i+r\boldsymbol e_x}+s_is_{i+r\boldsymbol e_y}\rangle$ of the three sets of configurations, with the unit lattice vectors $\boldsymbol e_x$ and $\boldsymbol e_y$.
+
+![**Figure 5.** Spin correlation $G(r)$ along a lattice axis at $T=6.5$ in the original data and in configurations re-sampled from the couplings learned by pseudo-likelihood and by mean-field inversion.](figures/example-inverse-ising/fig-5.png)
+
+## 5 Conclusions
+
+A single convolutional filter has the structure of a translation-invariant pair interaction of finite range. With energy labels the filter reproduces the couplings up to the factor $-\tfrac12$ fixed by the sign convention and the double counting, and only its symmetric part is determined. With samples alone the same filter, followed by a logistic output, models the conditional probability of each spin, and maximising the pseudo-likelihood recovers $\beta J$ with a statistical error that falls as $M^{-1/2}$. The mean-field inversion is a good estimate at weak correlations and is biased near the transition. Re-sampling from the learned couplings tests a learned model on observables, which is how a physicist would check it when the exact couplings are not available.
+
+## References
+
+1.  []{#ref-nguyen}H. C. Nguyen, R. Zecchina and J. Berg, Inverse statistical problems: from the inverse Ising problem to data science, *Adv. Phys.* **66**, 197 (2017).
+
+2.  []{#ref-besag}J. Besag, Statistical analysis of non-lattice data, *The Statistician* **24**, 179 (1975).
+
+3.  []{#ref-aurell}E. Aurell and M. Ekeberg, Inverse Ising inference using all the data, *Phys. Rev. Lett.* **108**, 090201 (2012).
+
+4.  []{#ref-metropolis}N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, Equation of state calculations by fast computing machines, *J. Chem. Phys.* **21**, 1087 (1953).
